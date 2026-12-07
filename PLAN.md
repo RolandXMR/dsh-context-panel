@@ -36,6 +36,8 @@ Status: step 1 (skills) implemented in 0.1.0. See README.md for the shipped desi
 
 0.8.8: the source column of Library keeps one side note only, the package version (`v0.8.8`); "not created", "empty" and "`Claude Code` also uses it" are gone, along with the three `root.*` strings. A folder with no skills is already drawn in the tertiary colour, and the skill's detail view still names the other agents sharing the folder (`d.shared`) and a linked entry (`d.linkedTo`), so nothing is lost that the column was the only place for.
 
+0.8.9: a skill folder that holds no skills is parked in one **Empty** group (zh 空目录) at the foot of the Library's source column, folded by default and greyed like the empty entries it collects, instead of sitting inside its own kind. The Library therefore reads like the Tools column — only sources with something in them stay open — while the folders DSH reads remain one click away as a place to put skills. The Tools column keeps its own rule (it lists only sources the session has tools from: there is no registry of empty tool sources, and an idle MCP server is shown in the MCP view instead).
+
 ## 1. Purpose
 
 One place to control **what goes into an agent's context**: skills, tools and the system prompt. Control works at two levels:
