@@ -48,7 +48,6 @@ window.__ModuleLoader__.load({
         'budget.tokens': '~{tokens} tokens',
         'budget.saved': '{count} hidden · ~{tokens} tokens kept out of context',
         'budget.all': 'Every skill is listed.',
-        'preset.label': 'Preset',
         'preset.all': 'All',
         'preset.none': 'None',
         'preset.all.hint': 'Every skill',
@@ -56,7 +55,6 @@ window.__ModuleLoader__.load({
         'preset.reset': 'Reset',
         'preset.reset.hint': 'Back to the new-session selection',
         'select.label': 'Select',
-        'preset.custom': 'Custom',
         'groups': 'Skill groups',
         'group.meta': '{count} skills · ~{tokens} tokens',
         'group.start': 'new sessions',
@@ -89,7 +87,6 @@ window.__ModuleLoader__.load({
         'page.patterns': 'Skill names and globs',
         'page.patterns.hint': 'For example bytedance-*. Press Enter to add.',
         'page.patterns.add': 'Add a name or glob…',
-        'page.patterns.none': 'No patterns yet.',
         'page.matches': 'Matches {count} skills · ~{tokens} tokens',
         'page.unmatched': 'Matches nothing: {patterns}',
         'page.shared': '{count} of these are also in another group.',
@@ -319,7 +316,6 @@ window.__ModuleLoader__.load({
         'budget.tokens': '约 {tokens} tokens',
         'budget.saved': '已隐藏 {count} 个 · 约 {tokens} tokens 不进入上下文',
         'budget.all': '所有技能均已列出。',
-        'preset.label': '预设',
         'preset.all': '全部',
         'preset.none': '无',
         'preset.all.hint': '所有技能',
@@ -327,7 +323,6 @@ window.__ModuleLoader__.load({
         'preset.reset': '重置',
         'preset.reset.hint': '恢复新会话的默认选择',
         'select.label': '选择',
-        'preset.custom': '自定义',
         'groups': '技能分组',
         'group.meta': '{count} 个技能 · 约 {tokens} tokens',
         'group.start': '新会话',
@@ -360,7 +355,6 @@ window.__ModuleLoader__.load({
         'page.patterns': '技能名和通配符',
         'page.patterns.hint': '例如 bytedance-*。按回车添加。',
         'page.patterns.add': '添加技能名或通配符…',
-        'page.patterns.none': '还没有规则。',
         'page.matches': '匹配 {count} 个技能 · 约 {tokens} tokens',
         'page.unmatched': '未匹配任何技能：{patterns}',
         'page.shared': '其中 {count} 个同时属于其他分组。',
@@ -717,7 +711,6 @@ window.__ModuleLoader__.load({
 /* budget */
 .dcp-budget{display:flex;flex-direction:column;gap:6px}
 .dcp-budget-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.dcp-budget-label{font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary,inherit)}
 .dcp-budget-value{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
 .dcp-budget-tokens{margin-left:auto;font-size:12px;color:var(--dsw-alias-label-secondary,inherit);font-variant-numeric:tabular-nums}
 .dcp-meter{position:relative;height:6px;border-radius:3px;background:var(--dsw-alias-interactive-bg-active,rgba(127,127,127,.16));overflow:hidden}
@@ -725,11 +718,6 @@ window.__ModuleLoader__.load({
 
 /* presets */
 .dcp-presets{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.dcp-seg{display:inline-flex;flex:1;min-width:0;max-width:280px;padding:2px;gap:2px;border-radius:9px;background:var(--dsw-alias-card-fill,rgba(127,127,127,.08))}
-.dcp-seg button{flex:1;min-width:0;border:0;background:transparent;padding:4px 8px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:500;color:var(--dsw-alias-label-secondary,inherit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .12s,color .12s}
-.dcp-seg button:hover:not(:disabled){color:var(--dsw-alias-label-primary,inherit)}
-.dcp-seg button[aria-checked="true"]{background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dsw-alias-label-primary,inherit);box-shadow:0 0 0 1px ${BORDER},0 1px 2px rgba(0,0,0,.06)}
-.dcp-seg button:disabled{cursor:default;opacity:.6}
 
 /* headings + search */
 .dcp-head{display:flex;align-items:center;gap:8px;min-height:24px}
@@ -824,11 +812,6 @@ window.__ModuleLoader__.load({
 .dcp-grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .dcp-field{display:flex;flex-direction:column;gap:5px;min-width:0}
 .dcp-label{font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary,inherit)}
-.dcp-toggles{display:flex;flex-direction:column;border:1px solid ${BORDER};border-radius:10px}
-.dcp-toggle{display:flex;align-items:center;gap:12px;padding:10px 12px}
-.dcp-toggle+.dcp-toggle{border-top:1px solid ${BORDER}}
-.dcp-toggle-text{flex:1;min-width:0}
-.dcp-toggle-title{font-weight:500}
 .dcp-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;border:1px solid var(--dsw-alias-border-l3,rgba(127,127,127,.3));border-radius:8px;background:var(--dsw-alias-bg-layer-1,transparent);cursor:text;transition:border-color .12s,box-shadow .12s}
 .dcp-tags:focus-within{border-color:var(--dsw-alias-brand-primary,#3b82f6);box-shadow:0 0 0 3px var(--dsw-alias-interactive-bg-active,rgba(59,130,246,.15))}
 .dcp-chip{display:inline-flex;align-items:center;gap:2px;height:24px;padding:0 2px 0 8px;border-radius:6px;background:var(--dsw-alias-card-fill,rgba(127,127,127,.12));border:1px solid ${BORDER}}
@@ -996,7 +979,6 @@ window.__ModuleLoader__.load({
 @container dcp (max-width:300px){
   .dcp-tab{padding:10px 8px 16px;gap:12px}
   .dcp-presets .dcp-head-title{display:none}
-  .dcp-seg{max-width:none}
   .dcp-group-row{padding-right:8px}
   .dcp-skill{padding-left:28px}
 }
@@ -1049,7 +1031,6 @@ window.__ModuleLoader__.load({
 .dcp-pop-head{display:flex;align-items:baseline;gap:8px}
 .dcp-pop-title{flex:1;font-weight:600}
 .dcp-pop-stat{font-size:12px;color:var(--dsw-alias-label-secondary,inherit);font-variant-numeric:tabular-nums}
-.dcp-pop .dcp-seg{max-width:none;flex:none}
 .dcp-pop-list{display:flex;flex-direction:column;gap:2px;margin:0 -4px}
 .dcp-pop-row{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:7px 8px;border-radius:8px;cursor:pointer}
 .dcp-pop-row:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.08))}
@@ -1348,8 +1329,15 @@ window.__ModuleLoader__.load({
         || x.name.localeCompare(y.name)
     }
 
-    /** Sources column: every kind and entry with its count; known empty folders stay visible. */
-    function buildFacets(skills, roots, t) {
+    /**
+     * Sources column: every kind and entry with its count, label and side note.
+     * Known folders are seeded first (that keeps their precedence rank and lets a
+     * folder entry merge with its skills), then a folder that holds no skills is
+     * dropped, exactly like the Tools column. Only one note is kept: the package
+     * version. An empty or missing folder is already drawn in the tertiary colour
+     * and the detail view says the rest.
+     */
+    function buildFacets(skills, roots, t, cwd) {
       const kinds = new Map(KIND_ORDER.map(kind => [kind, { kind, count: 0, entries: new Map() }]))
       const ensure = (kind, key, init) => {
         const bucket = kinds.get(kind) ?? kinds.get('other')
@@ -1373,13 +1361,21 @@ window.__ModuleLoader__.load({
         .filter(bucket => bucket.entries.size > 0)
         .map(bucket => ({
           ...bucket,
+          label: t(`kind.${bucket.kind}`),
+          hint: t(`kind.${bucket.kind}.hint`, { cwd: cwd ?? '' }),
           entries: [...bucket.entries.values()].sort((a, b) => (b.count - a.count)
             || ((a.root?.rank ?? 99) - (b.root?.rank ?? 99))
             || String(a.label).localeCompare(String(b.label))),
         }))
       // Like the Tools column, only a source that holds something is listed: a
       // folder with no skills is where skills could go, not a source of anything.
-      for (const bucket of buckets) bucket.entries = bucket.entries.filter(entry => entry.count > 0)
+      for (const bucket of buckets) {
+        bucket.entries = bucket.entries.filter(entry => entry.count > 0).map(entry => ({
+          ...entry,
+          note: entry.origin?.package?.version ? `v${entry.origin.package.version}` : undefined,
+          title: entry.root?.display ?? originTooltip(entry.origin, t),
+        }))
+      }
       return buckets.filter(bucket => bucket.entries.length > 0)
     }
 
@@ -1540,6 +1536,59 @@ window.__ModuleLoader__.load({
       }, h(UnfoldIcon), h('span', null, t('lib.sources')))
     }
 
+    /** One source entry in the column: label, count and an optional side note. */
+    function sourceEntry({ key, label, count, note, title, current, onPick, empty }) {
+      return h('button', {
+        key,
+        type: 'button',
+        className: 'dcp-facet',
+        'aria-current': current === key ? 'true' : 'false',
+        ...(empty ? { 'data-empty': count === 0 ? 'true' : 'false' } : {}),
+        title,
+        onClick: () => onPick(key),
+      },
+      h('span', { className: 'dcp-facet-main' },
+        h('span', { className: 'dcp-facet-label' }, label),
+        note ? h('span', { className: 'dcp-facet-note' }, note) : null),
+      h('span', { className: 'dcp-facet-n' }, count))
+    }
+
+    /**
+     * The source column shared by Library and Tools: the fold control, the "all
+     * sources" entry, and one kind group per source kind. Each facet builder
+     * supplies its kinds' labels and hints and its entries' notes and tooltips.
+     */
+    function SourcesColumn({ t, facets, current, onPick, folds, onFold, headRef, allCount, allNote, empty }) {
+      const entry = (key, label, count, note, title) => sourceEntry({ key, label, count, note, title, current, onPick, empty })
+      return h('nav', { className: 'dcp-facets', id: 'dcp-sources', 'aria-label': t('lib.sources') },
+        h(SourcesHead, { t, onFold, buttonRef: headRef }),
+        entry('all', t('lib.allSources'), allCount, allNote),
+        ...facets.flatMap(bucket => facetGroup({
+          t,
+          kind: bucket.kind,
+          label: bucket.label,
+          title: bucket.hint,
+          count: bucket.count,
+          current,
+          folded: folds.folded(bucket.kind),
+          onFold: () => folds.toggle(bucket.kind),
+          entries: bucket.entries.map(item => entry(item.key, item.label, item.count, item.note, item.title)),
+        })))
+    }
+
+    /** The same sources as the column, folded into a select on narrow layouts. */
+    function SourcesSelect({ t, facets, value, onChange, allCount }) {
+      return h('select', {
+        className: 'dcp-select dcp-facets-select', 'aria-label': t('lib.sources'), value,
+        onChange: event => onChange(event.target.value),
+      },
+      h('option', { value: 'all' }, `${t('lib.allSources')} (${allCount})`),
+      ...facets.flatMap(bucket => [
+        h('option', { key: `kind:${bucket.kind}`, value: `kind:${bucket.kind}` }, `${bucket.label} (${bucket.count})`),
+        ...bucket.entries.map(entry => h('option', { key: entry.key, value: entry.key }, `\u00a0\u00a0\u00a0${entry.label} (${entry.count})`)),
+      ]))
+    }
+
     function SkillLibrary({ t, data, draft, editable, onDraft, onNotice }) {
       const [query, setQuery] = useState('')
       const [facet, setFacet] = useState('all')
@@ -1552,7 +1601,7 @@ window.__ModuleLoader__.load({
 
       const all = useMemo(() => [...(data.skills ?? [])].sort((x, y) => x.name.localeCompare(y.name)), [data])
       const memberOf = useMemo(() => new Map(all.map(skill => [skill.name, skillsetsOf(skill.name, draft)])), [all, draft])
-      const facets = useMemo(() => buildFacets(all, data.roots, t), [all, data, t])
+      const facets = useMemo(() => buildFacets(all, data.roots, t, data.cwd), [all, data, t])
 
       const shown = useMemo(() => {
         const needle = query.trim().toLowerCase()
@@ -1589,38 +1638,15 @@ window.__ModuleLoader__.load({
 
       if (all.length === 0 && (data.roots ?? []).length === 0) return h(Callout, null, t('lib.noAgent'))
 
-      const facetButton = (key, current, label, count, extra, note, title) => h('button', {
-        key, type: 'button', className: 'dcp-facet', 'aria-current': current ? 'true' : 'false', 'data-empty': count === 0 ? 'true' : 'false', title,
-        onClick: () => { setFacet(key); setOpenName(null); setLimit(200) },
-      }, extra, h('span', { className: 'dcp-facet-main' }, h('span', { className: 'dcp-facet-label' }, label), note ? h('span', { className: 'dcp-facet-note' }, note) : null),
-      h('span', { className: 'dcp-facet-n' }, count))
-
-      const column = h('nav', { className: 'dcp-facets', id: 'dcp-sources', 'aria-label': t('lib.sources') },
-        h(SourcesHead, { t, onFold: sources.fold, buttonRef: sources.headRef }),
-        facetButton('all', facet === 'all', t('lib.allSources'), all.length, null),
-        ...facets.flatMap(bucket => facetGroup({
-          t, kind: bucket.kind, label: t(`kind.${bucket.kind}`), title: t(`kind.${bucket.kind}.hint`, { cwd: data.cwd ?? '' }),
-          count: bucket.count, current: facet, folded: folds.folded(bucket.kind),
-          onFold: () => folds.toggle(bucket.kind),
-          entries: bucket.entries.map(entry => {
-            // One note only: the package version. An empty or missing folder is
-            // already drawn in the tertiary colour; the detail view says the rest.
-            const note = entry.origin?.package?.version ? `v${entry.origin.package.version}` : undefined
-            return facetButton(entry.key, facet === entry.key, entry.label, entry.count, null, note,
-              entry.root?.display ?? originTooltip(entry.origin, t))
-          }),
-        })))
-
-      const activeKind = facet.startsWith('kind:') ? facet.slice(5) : facet === 'all' ? null : facets.find(bucket => bucket.entries.some(entry => entry.key === facet))?.kind
       const pickFacet = key => { setFacet(key); setOpenName(null); setLimit(200) }
+      const column = h(SourcesColumn, {
+        t, facets, current: facet, onPick: pickFacet, folds, onFold: sources.fold, headRef: sources.headRef,
+        allCount: all.length, empty: true,
+      })
+      const activeKind = facet.startsWith('kind:') ? facet.slice(5) : facet === 'all' ? null : facets.find(bucket => bucket.entries.some(entry => entry.key === facet))?.kind
       const tools = h('div', { className: 'dcp-lib-tools' },
         sources.open ? null : h(SourcesOpen, { t, onUnfold: sources.unfold, buttonRef: sources.openRef }),
-        h('select', { className: 'dcp-select dcp-facets-select', 'aria-label': t('lib.sources'), value: facet, onChange: event => pickFacet(event.target.value) },
-          h('option', { value: 'all' }, `${t('lib.allSources')} (${all.length})`),
-          ...facets.flatMap(bucket => [
-            h('option', { key: `kind:${bucket.kind}`, value: `kind:${bucket.kind}` }, `${t(`kind.${bucket.kind}`)} (${bucket.count})`),
-            ...bucket.entries.map(entry => h('option', { key: entry.key, value: entry.key }, `\u00a0\u00a0\u00a0${entry.label} (${entry.count})`)),
-          ])),
+        h(SourcesSelect, { t, facets, value: facet, onChange: pickFacet, allCount: all.length }),
         h(SearchBox, { value: query, onChange: value => { setQuery(value); setLimit(200) }, placeholder: t('lib.search') }),
         h('select', { className: 'dcp-select', 'aria-label': t('col.groups'), value: group, onChange: event => setGroup(event.target.value) },
           h('option', { value: 'any' }, t('lib.group.any')),
@@ -1770,7 +1796,15 @@ window.__ModuleLoader__.load({
       }
       return [...kinds.values()].filter(bucket => bucket.count > 0).map(bucket => ({
         ...bucket,
-        entries: [...bucket.entries.values()].sort((a, b) => (b.tokens - a.tokens) || a.label.localeCompare(b.label)),
+        label: t(`tkind.${bucket.kind}`),
+        hint: t(`tkind.${bucket.kind}.hint`),
+        entries: [...bucket.entries.values()]
+          .sort((a, b) => (b.tokens - a.tokens) || a.label.localeCompare(b.label))
+          .map(entry => ({
+            ...entry,
+            note: `~${formatTokens(entry.tokens)}${bucket.kind === 'plugin' && entry.origin?.package?.version ? ` · v${entry.origin.package.version}` : ''}`,
+            title: originTooltip(entry.origin, t),
+          })),
       }))
     }
 
@@ -1889,29 +1923,14 @@ window.__ModuleLoader__.load({
       const folds = useFoldedGroups('tools')
       const pick = key => { setFacet(key); setOpenName(null) }
 
-      const facetButton = (key, label, count, extra, note, title) => h('button', {
-        key, type: 'button', className: 'dcp-facet', 'aria-current': facet === key ? 'true' : 'false', title, onClick: () => pick(key),
-      }, extra, h('span', { className: 'dcp-facet-main' }, h('span', { className: 'dcp-facet-label' }, label), note ? h('span', { className: 'dcp-facet-note' }, note) : null),
-      h('span', { className: 'dcp-facet-n' }, count))
-      const column = h('nav', { className: 'dcp-facets', id: 'dcp-sources', 'aria-label': t('lib.sources') },
-        h(SourcesHead, { t, onFold: sources.fold, buttonRef: sources.headRef }),
-        facetButton('all', t('lib.allSources'), data.tools.length, null, `~${formatTokens(data.total.tokens)}`),
-        ...facets.flatMap(bucket => facetGroup({
-          t, kind: bucket.kind, label: t(`tkind.${bucket.kind}`), title: t(`tkind.${bucket.kind}.hint`),
-          count: bucket.count, current: facet, folded: folds.folded(bucket.kind),
-          onFold: () => folds.toggle(bucket.kind),
-          entries: bucket.entries.map(entry => facetButton(entry.key, entry.label, entry.count, null,
-            `~${formatTokens(entry.tokens)}${bucket.kind === 'plugin' && entry.origin?.package?.version ? ` · v${entry.origin.package.version}` : ''}`, originTooltip(entry.origin, t))),
-        })))
+      const column = h(SourcesColumn, {
+        t, facets, current: facet, onPick: pick, folds, onFold: sources.fold, headRef: sources.headRef,
+        allCount: data.tools.length, allNote: `~${formatTokens(data.total.tokens)}`,
+      })
 
       const bar = h('div', { className: 'dcp-lib-tools' },
         sources.open ? null : h(SourcesOpen, { t, onUnfold: sources.unfold, buttonRef: sources.openRef }),
-        h('select', { className: 'dcp-select dcp-facets-select', 'aria-label': t('lib.sources'), value: facet, onChange: event => pick(event.target.value) },
-          h('option', { value: 'all' }, `${t('lib.allSources')} (${data.tools.length})`),
-          ...facets.flatMap(bucket => [
-            h('option', { key: `kind:${bucket.kind}`, value: `kind:${bucket.kind}` }, `${t(`tkind.${bucket.kind}`)} (${bucket.count})`),
-            ...bucket.entries.map(entry => h('option', { key: entry.key, value: entry.key }, `\u00a0\u00a0\u00a0${entry.label} (${entry.count})`)),
-          ])),
+        h(SourcesSelect, { t, facets, value: facet, onChange: pick, allCount: data.tools.length }),
         h(SearchBox, { value: query, onChange: setQuery, placeholder: t('tools.search') }),
         data.layers ? h('select', { className: 'dcp-select', 'aria-label': t('col.layer'), value: layer, onChange: event => setLayer(event.target.value) },
           h('option', { value: 'any' }, t('tools.layer.any')),
@@ -2108,10 +2127,10 @@ window.__ModuleLoader__.load({
       return h(React.Fragment, null,
         h(ToolsSummary, { data, t }),
         h(SearchBox, { value: query, onChange: setQuery, placeholder: t('tools.search') }),
-        buckets.length === 0 ? h('div', { className: 'dcp-faint' }, t('tools.empty')) : buckets.map(bucket => h('section', { key: bucket.kind, className: 'dcp-tkind', 'aria-label': t(`tkind.${bucket.kind}`) },
-          h('div', { className: 'dcp-head', title: t(`tkind.${bucket.kind}.hint`) },
+        buckets.length === 0 ? h('div', { className: 'dcp-faint' }, t('tools.empty')) : buckets.map(bucket => h('section', { key: bucket.kind, className: 'dcp-tkind', 'aria-label': bucket.label },
+          h('div', { className: 'dcp-head', title: bucket.hint },
             h(KindIcon, { kind: bucket.kind }),
-            h('span', { className: 'dcp-head-title' }, t(`tkind.${bucket.kind}`)),
+            h('span', { className: 'dcp-head-title' }, bucket.label),
             h('span', { className: 'dcp-faint' }, t('mcp.tools', { count: bucket.count, tokens: formatTokens(bucket.tokens) }))),
           h('div', { className: 'dcp-tgroups' }, bucket.entries.map(entry => entryRow(bucket, entry))))),
         (data.hidden ?? []).length > 0 ? h('div', { className: 'dcp-faint' }, `${t('tools.hiddenHead', { count: data.hidden.length })}: ${data.hidden.map(tool => tool.name).join(', ')}`) : null,

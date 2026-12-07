@@ -3,11 +3,12 @@
 import assert from 'node:assert/strict'
 import { hiddenPredicate, matchesPattern, parseSkillsets, presetOf, skillsetsOf } from '../lib/core/skillsets.js'
 import { EMPTY_VIEW, foldEvent, parseSkillsCommand, projectionDefinition, toolMeta } from '../lib/core/state.js'
-import { catalogEntryTokens, estimateTokens } from '../lib/core/tokens.js'
+import { catalogEntryTokens, cjkCount, estimateTokens } from '../lib/core/tokens.js'
 import { SkillsRuntime } from '../lib/skills/runtime.js'
 import { installMask } from '../lib/skills/mask.js'
 import { createTool, searchSkills } from '../lib/skills/tool.js'
 import { statusText } from '../lib/skills/format.js'
+import { SKILL_NAME } from '../lib/skills/routes.js'
 
 let passed = 0
 const test = async (name, fn) => {
@@ -65,6 +66,12 @@ await test('command parsing', () => {
   assert.equal(parseSkillsCommand('default').op, 'invalid', '"default" is a group id, not a verb')
 })
 
+await test('route guards', () => {
+  // A name the catalog can list must reach the detail route: patterns allow "_".
+  for (const name of ['bytedance-tce', 'bytedance_tce', 'dsh-doc', 'a1']) assert.ok(SKILL_NAME.test(name), name)
+  for (const name of ['', '-x', '.hidden', 'a b', 'a/b', '../etc/passwd', 'x'.repeat(129)]) assert.equal(SKILL_NAME.test(name), false, name)
+})
+
 await test('projection fold', () => {
   const def = projectionDefinition()
   let state = def.init({}, 0)
@@ -102,6 +109,7 @@ await test('token estimates', () => {
   assert.equal(estimateTokens(''), 0)
   assert.equal(estimateTokens('abcd'), 1)
   assert.equal(estimateTokens('中文'), 2)
+  assert.equal(cjkCount('中文ab'), 2, 'one CJK counter for every estimate')
   assert.ok(catalogEntryTokens({ name: 'x', description: 'y'.repeat(2000) }) < 140, 'description is cut at 500')
 })
 
@@ -220,6 +228,29 @@ await test('runtime, mask, command text, tool', async () => {
   assert.equal(agentProviders.has(parent), false)
   assert.equal(runtime.masks.has(parent), false)
   delete globalThis.__contextPanelTestScope
+})
+
+await test('brief describe: the same counts, no skill entries', async () => {
+  const { registry, agentSkills } = fakeRegistry()
+  const states = new Map()
+  const parent = { id: 'p', session: { header: {} } }
+  parent.ctx = { get: name => (name === 'skills' ? agentSkills(parent) : undefined) }
+  const ctx = { skills: registry, logger: { warn() {}, info() {} }, get: () => undefined }
+  globalThis.__contextPanelTestScope = PRESET
+  try {
+    const runtime = new SkillsRuntime(ctx, { readSkillsets: () => RAW, stateOf: session => states.get(session), maskingAvailable: true })
+    const full = await runtime.describe(parent)
+    const brief = await runtime.describe(parent, undefined, { brief: true })
+    assert.equal(brief.skills.length, 0, 'brief builds no skill entries')
+    for (const key of ['total', 'listed', 'hidden', 'ungrouped']) assert.deepEqual(brief[key], full[key], key)
+    assert.deepEqual(brief.skillsets.map(set => set.count), full.skillsets.map(set => set.count))
+    assert.equal(brief.preset, full.preset)
+    const lightSources = await runtime.describe(parent, undefined, { brief: true, sources: true })
+    assert.equal(lightSources.skills.length, 0)
+    assert.equal(lightSources.cwd, undefined, 'a brief view carries no paths')
+  } finally {
+    delete globalThis.__contextPanelTestScope
+  }
 })
 
 // ---- skill sources ------------------------------------------------------------

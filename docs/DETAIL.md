@@ -36,7 +36,7 @@ The **Context Panel** entry in the left sidebar opens a page with two views, sta
 - **Library:** every skill DSH can load, with where it comes from. The groups are named like the Tools sources — one short word each, with the explanation as the heading's tooltip:
   - **Project:** `.dsh/skills` and `.agents/skills` in the session's workspace;
   - **Custom:** folders configured on the skill loader — an agent preset that ships skills points this at its own packaged `skills/` folder, which is how `dsh-doc` reaches the catalog;
-  - **User:** `~/.dsh/skills` and `~/.agents/skills` (with a note when another agent, such as Claude Code, links to the same folder);
+  - **User:** `~/.dsh/skills` and `~/.agents/skills`; the skill's detail view says when another agent (Claude Code, Codex) links to the same folder;
   - **Plugin:** installed plugins, by package name and version;
   - **Builtin:** skill files read from inside the app (`app.asar`) or a provider registered by an `@deepseek-ai/*` package the profile did not install: the Office skills, and provider-only skills such as the DSH badge when its bundle is mounted.
 
