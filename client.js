@@ -817,9 +817,10 @@ window.__ModuleLoader__.load({
 .dcp-facet-caret{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border:0;border-radius:5px;background:transparent;color:var(--dsw-alias-label-tertiary,inherit);cursor:pointer}
 .dcp-facet-caret:hover{color:var(--dsw-alias-label-primary,inherit);background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.1))}
 .dcp-facet-caret:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:1px}
+.dcp-facet-caret-empty{pointer-events:none}
 .dcp-facet-entries{display:flex;flex-direction:column;gap:1px}
 .dcp-facet-kind{font-weight:600}
-.dcp-facet-indent{flex:none;width:14px}
+.dcp-facet-indent{flex:none;width:40px}
 .dcp-facet-main{flex:1;min-width:0;display:flex;flex-direction:column}
 .dcp-facet-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dcp-facet-note{font-size:11px;color:var(--dsw-alias-label-tertiary,inherit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1424,15 +1425,17 @@ window.__ModuleLoader__.load({
       const hidden = folded && !entries.some(entry => entry.key === current)
       return [
         h('div', { key: `row:${kind}`, className: 'dcp-facet-row' },
+          entries.length > 0
+            ? h('button', {
+              key: 'fold', type: 'button', className: 'dcp-facet-caret', 'aria-expanded': hidden ? 'false' : 'true', 'aria-controls': id,
+              title: t(hidden ? 'lib.groupOpen' : 'lib.groupFold', { label }), 'aria-label': t(hidden ? 'lib.groupOpen' : 'lib.groupFold', { label }),
+              onClick: onFold,
+            }, h(Chevron, { 'data-open': hidden ? 'false' : 'true', className: 'dcp-icon dcp-chev' }))
+            : h('span', { key: 'fold', className: 'dcp-facet-caret dcp-facet-caret-empty', 'aria-hidden': true }),
           h('button', {
             key: 'pick', type: 'button', className: 'dcp-facet dcp-facet-kind', 'aria-current': current === `kind:${kind}` ? 'true' : 'false',
             title, onClick: onSelect,
-          }, h(KindIcon, { kind }), h('span', { className: 'dcp-facet-label' }, label), h('span', { className: 'dcp-facet-n' }, count)),
-          entries.length > 0 ? h('button', {
-            key: 'fold', type: 'button', className: 'dcp-facet-caret', 'aria-expanded': hidden ? 'false' : 'true', 'aria-controls': id,
-            title: t(hidden ? 'lib.groupOpen' : 'lib.groupFold', { label }), 'aria-label': t(hidden ? 'lib.groupOpen' : 'lib.groupFold', { label }),
-            onClick: onFold,
-          }, h(Chevron, { 'data-open': hidden ? 'false' : 'true', className: 'dcp-icon dcp-chev' })) : null),
+          }, h(KindIcon, { kind }), h('span', { className: 'dcp-facet-label' }, label), h('span', { className: 'dcp-facet-n' }, count))),
         hidden ? null : h('div', { key: `entries:${kind}`, id, className: 'dcp-facet-entries' }, ...entries),
       ]
     }
