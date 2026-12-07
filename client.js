@@ -128,6 +128,8 @@ window.__ModuleLoader__.load({
         'lib.sources': 'Sources',
         'lib.sources.hide': 'Collapse the sources column',
         'lib.sources.show': 'Show the sources column',
+        'lib.groupFold': 'Hide the sources in {label}',
+        'lib.groupOpen': 'Show the sources in {label}',
         'lib.allSources': 'All sources',
         'kind.project': 'This project',
         'kind.custom': 'Custom folders',
@@ -383,6 +385,8 @@ window.__ModuleLoader__.load({
         'lib.sources': '来源',
         'lib.sources.hide': '收起来源栏',
         'lib.sources.show': '显示来源栏',
+        'lib.groupFold': '收起「{label}」下的来源',
+        'lib.groupOpen': '展开「{label}」下的来源',
         'lib.allSources': '全部来源',
         'kind.project': '当前项目',
         'kind.custom': '自定义目录',
@@ -808,7 +812,13 @@ window.__ModuleLoader__.load({
 .dcp-facet{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;text-align:left;padding:5px 10px;border-radius:7px;cursor:pointer;font-size:13px}
 .dcp-facet:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.08))}
 .dcp-facet[aria-current="true"]{background:var(--dsw-alias-interactive-bg-active,rgba(127,127,127,.16))}
-.dcp-facet-kind{margin-top:8px;font-weight:600}
+.dcp-facet-row{display:flex;align-items:center;gap:2px;margin-top:8px}
+.dcp-facet-row>.dcp-facet{flex:1;min-width:0}
+.dcp-facet-caret{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border:0;border-radius:5px;background:transparent;color:var(--dsw-alias-label-tertiary,inherit);cursor:pointer}
+.dcp-facet-caret:hover{color:var(--dsw-alias-label-primary,inherit);background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.1))}
+.dcp-facet-caret:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:1px}
+.dcp-facet-entries{display:flex;flex-direction:column;gap:1px}
+.dcp-facet-kind{font-weight:600}
 .dcp-facet-indent{flex:none;width:14px}
 .dcp-facet-main{flex:1;min-width:0;display:flex;flex-direction:column}
 .dcp-facet-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1388,6 +1398,45 @@ window.__ModuleLoader__.load({
       return { open, openRef, fold: () => { pending.current = true; setOpen(false) }, unfold: () => setOpen(true) }
     }
 
+    /** Folded source groups per section, kept while the page stays open. */
+    const foldedGroups = { skills: new Set(), tools: new Set() }
+
+    /** Fold state of the groups inside the column: one Set per section, with a re-render tick. */
+    function useFoldedGroups(section) {
+      const [, setTick] = useState(0)
+      const folded = foldedGroups[section] ?? (foldedGroups[section] = new Set())
+      return {
+        folded: kind => folded.has(kind),
+        toggle: kind => {
+          if (folded.has(kind)) folded.delete(kind)
+          else folded.add(kind)
+          setTick(n => n + 1)
+        },
+      }
+    }
+
+    /**
+     * One source group in the column: the row filters by that source, the caret
+     * beside it folds the entries away. A group holding the current entry stays open.
+     */
+    function facetGroup({ t, kind, label, title, count, current, entries, folded, onSelect, onFold }) {
+      const id = `dcp-src-${kind}`
+      const hidden = folded && !entries.some(entry => entry.key === current)
+      return [
+        h('div', { key: `row:${kind}`, className: 'dcp-facet-row' },
+          h('button', {
+            key: 'pick', type: 'button', className: 'dcp-facet dcp-facet-kind', 'aria-current': current === `kind:${kind}` ? 'true' : 'false',
+            title, onClick: onSelect,
+          }, h(KindIcon, { kind }), h('span', { className: 'dcp-facet-label' }, label), h('span', { className: 'dcp-facet-n' }, count)),
+          entries.length > 0 ? h('button', {
+            key: 'fold', type: 'button', className: 'dcp-facet-caret', 'aria-expanded': hidden ? 'false' : 'true', 'aria-controls': id,
+            title: t(hidden ? 'lib.groupOpen' : 'lib.groupFold', { label }), 'aria-label': t(hidden ? 'lib.groupOpen' : 'lib.groupFold', { label }),
+            onClick: onFold,
+          }, h(Chevron, { 'data-open': hidden ? 'false' : 'true', className: 'dcp-icon dcp-chev' })) : null),
+        hidden ? null : h('div', { key: `entries:${kind}`, id, className: 'dcp-facet-entries' }, ...entries),
+      ]
+    }
+
     /** The column's own header: label plus the button that folds it away. */
     function SourcesHead({ t, onFold }) {
       return h('div', { className: 'dcp-facets-head' },
@@ -1414,6 +1463,7 @@ window.__ModuleLoader__.load({
       const [openName, setOpenName] = useState(null)
       const [limit, setLimit] = useState(200)
       const sources = useSourcesColumn()
+      const folds = useFoldedGroups('skills')
 
       const all = useMemo(() => [...(data.skills ?? [])].sort((x, y) => x.name.localeCompare(y.name)), [data])
       const memberOf = useMemo(() => new Map(all.map(skill => [skill.name, skillsetsOf(skill.name, draft)])), [all, draft])
@@ -1463,13 +1513,12 @@ window.__ModuleLoader__.load({
       const column = h('nav', { className: 'dcp-facets', id: 'dcp-sources', 'aria-label': t('lib.sources') },
         h(SourcesHead, { t, onFold: sources.fold }),
         facetButton('all', facet === 'all', t('lib.allSources'), all.length, null),
-        ...facets.flatMap(bucket => [
-          h('button', {
-            key: `kind:${bucket.kind}`, type: 'button', className: 'dcp-facet dcp-facet-kind', 'aria-current': facet === `kind:${bucket.kind}` ? 'true' : 'false',
-            title: t(`kind.${bucket.kind}.hint`, { cwd: data.cwd ?? '' }),
-            onClick: () => { setFacet(`kind:${bucket.kind}`); setOpenName(null); setLimit(200) },
-          }, h(KindIcon, { kind: bucket.kind }), h('span', { className: 'dcp-facet-label' }, t(`kind.${bucket.kind}`)), h('span', { className: 'dcp-facet-n' }, bucket.count)),
-          ...bucket.entries.map(entry => {
+        ...facets.flatMap(bucket => facetGroup({
+          t, kind: bucket.kind, label: t(`kind.${bucket.kind}`), title: t(`kind.${bucket.kind}.hint`, { cwd: data.cwd ?? '' }),
+          count: bucket.count, current: facet, folded: folds.folded(bucket.kind),
+          onSelect: () => { setFacet(`kind:${bucket.kind}`); setOpenName(null); setLimit(200) },
+          onFold: () => folds.toggle(bucket.kind),
+          entries: bucket.entries.map(entry => {
             let note
             if (entry.root !== undefined && entry.count === 0) note = entry.root.exists ? t('root.empty') : t('root.missing')
             else if (entry.root?.sharedWith?.length > 0) note = t('root.shared', { apps: entry.root.sharedWith.join(', ') })
@@ -1477,7 +1526,7 @@ window.__ModuleLoader__.load({
             return facetButton(entry.key, facet === entry.key, entry.label, entry.count, h('span', { className: 'dcp-facet-indent', 'aria-hidden': true }), note,
               entry.root?.display ?? entry.origin?.package?.name)
           }),
-        ]),
+        })),
         h('div', { className: 'dcp-faint dcp-facets-foot' }, t('lib.precedence')))
 
       const activeKind = facet.startsWith('kind:') ? facet.slice(5) : facet === 'all' ? null : facets.find(bucket => bucket.entries.some(entry => entry.key === facet))?.kind
@@ -1755,6 +1804,7 @@ window.__ModuleLoader__.load({
       const hiddenShown = useMemo(() => filter(data.hidden ?? []), [filter, data])
       const shownTokens = shown.reduce((sum, tool) => sum + tool.tokens, 0)
       const sources = useSourcesColumn()
+      const folds = useFoldedGroups('tools')
       const pick = key => { setFacet(key); setOpenName(null) }
 
       const facetButton = (key, label, count, extra, note, title) => h('button', {
@@ -1764,14 +1814,14 @@ window.__ModuleLoader__.load({
       const column = h('nav', { className: 'dcp-facets', id: 'dcp-sources', 'aria-label': t('lib.sources') },
         h(SourcesHead, { t, onFold: sources.fold }),
         facetButton('all', t('lib.allSources'), data.tools.length, null, `~${formatTokens(data.total.tokens)}`),
-        ...facets.flatMap(bucket => [
-          h('button', {
-            key: `kind:${bucket.kind}`, type: 'button', className: 'dcp-facet dcp-facet-kind', 'aria-current': facet === `kind:${bucket.kind}` ? 'true' : 'false',
-            title: t(`tkind.${bucket.kind}.hint`), onClick: () => pick(`kind:${bucket.kind}`),
-          }, h(KindIcon, { kind: bucket.kind }), h('span', { className: 'dcp-facet-label' }, t(`tkind.${bucket.kind}`)), h('span', { className: 'dcp-facet-n' }, bucket.count)),
-          ...bucket.entries.map(entry => facetButton(entry.key, entry.label, entry.count, h('span', { className: 'dcp-facet-indent', 'aria-hidden': true }),
+        ...facets.flatMap(bucket => facetGroup({
+          t, kind: bucket.kind, label: t(`tkind.${bucket.kind}`), title: t(`tkind.${bucket.kind}.hint`),
+          count: bucket.count, current: facet, folded: folds.folded(bucket.kind),
+          onSelect: () => pick(`kind:${bucket.kind}`),
+          onFold: () => folds.toggle(bucket.kind),
+          entries: bucket.entries.map(entry => facetButton(entry.key, entry.label, entry.count, h('span', { className: 'dcp-facet-indent', 'aria-hidden': true }),
             `~${formatTokens(entry.tokens)}${bucket.kind === 'plugin' && entry.origin?.package?.version ? ` · v${entry.origin.package.version}` : ''}`, entry.origin?.package?.name)),
-        ]),
+        })),
         h('div', { className: 'dcp-faint dcp-facets-foot' }, t('tools.precedence')))
 
       const bar = h('div', { className: 'dcp-lib-tools' },
