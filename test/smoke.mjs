@@ -222,4 +222,95 @@ await test('runtime, mask, command text, tool', async () => {
   delete globalThis.__contextPanelTestScope
 })
 
+// ---- skill sources ------------------------------------------------------------
+
+const { SourceResolver } = await import('../lib/skills/sources.js')
+const fs = await import('node:fs')
+const os = await import('node:os')
+const path = await import('node:path')
+
+await test('skill sources', async () => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'dcp-src-')))
+  try {
+    const home = path.join(root, 'home')
+    const write = (file, text) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text) }
+    write(path.join(home, '.agents/skills/foo/SKILL.md'), '---\nname: foo\ndescription: x\n---\n')
+    write(path.join(root, 'elsewhere/linked/SKILL.md'), '---\nname: linked\ndescription: x\n---\n')
+    fs.symlinkSync(path.join(root, 'elsewhere/linked'), path.join(home, '.agents/skills/linked'))
+    fs.mkdirSync(path.join(home, '.claude'), { recursive: true })
+    fs.symlinkSync(path.join(home, '.agents/skills'), path.join(home, '.claude/skills'))
+    const plugin = path.join(root, 'plugsrc')
+    write(path.join(plugin, 'package.json'), JSON.stringify({ name: 'plug', version: '1.2.3' }))
+    write(path.join(plugin, 'locale/en.json'), JSON.stringify({ meta: { title: 'Plug' } }))
+    write(path.join(plugin, 'skills/bar/SKILL.md'), '---\nname: bar\ndescription: x\n---\n')
+    const profile = path.join(root, 'profile')
+    write(path.join(profile, 'package.json'), JSON.stringify({ dependencies: { plug: `link:${plugin}` }, dsh: { profile: { bundles: ['plug'] } } }))
+    fs.mkdirSync(path.join(profile, 'node_modules'), { recursive: true })
+    fs.symlinkSync(plugin, path.join(profile, 'node_modules/plug'))
+    const project = path.join(root, 'repo')
+    fs.mkdirSync(path.join(project, '.git'), { recursive: true })
+    fs.mkdirSync(path.join(project, 'sub'), { recursive: true })
+
+    const r = new SourceResolver({ profileDir: () => profile, home, env: {} })
+    const cwd = path.join(project, 'sub')
+    const user = r.originOf({ name: 'foo', source: 'user-agents', provider: 'filesystem', path: path.join(home, '.agents/skills/foo/SKILL.md'), resourceBase: { kind: 'directory', path: path.join(home, '.agents/skills/foo') } }, { cwd })
+    assert.equal(user.kind, 'user')
+    assert.equal(user.root, '~/.agents/skills')
+    assert.deepEqual(user.sharedWith, ['Claude Code'])
+    const linked = r.originOf({ name: 'linked', source: 'user-agents', provider: 'filesystem', path: path.join(root, 'elsewhere/linked/SKILL.md'), resourceBase: { kind: 'directory', path: path.join(home, '.agents/skills/linked') } }, { cwd })
+    assert.equal(linked.kind, 'user', 'the registry source wins over where the link points')
+    assert.equal(linked.linkedTo, path.join(root, 'elsewhere/linked'))
+    const viaPlugin = r.originOf({ name: 'bar', source: 'bundled', provider: 'plug-skills', path: path.join(plugin, 'skills/bar/SKILL.md') })
+    assert.equal(viaPlugin.kind, 'plugin')
+    assert.equal(viaPlugin.key, 'plugin:plug')
+    assert.equal(viaPlugin.title.en, 'Plug')
+    assert.equal(viaPlugin.package.version, '1.2.3')
+    assert.equal(viaPlugin.package.bundle, true)
+    assert.equal(viaPlugin.package.linked, plugin, 'a link: install reports where it is developed')
+    assert.equal(r.originOf({ name: 'baz', source: 'bundled', provider: 'plug' }).key, 'plugin:plug', 'provider name falls back to the package')
+    const office = r.originOf({ name: 'office', source: 'bundled', provider: 'dsh-office' })
+    assert.equal(office.kind, 'builtin')
+    assert.equal(r.originOf({ name: 'x', source: 'runtime', provider: 'mystery' }).kind, 'other')
+    const proj = r.originOf({ name: 'p', source: 'project-dsh', provider: 'filesystem', path: path.join(project, '.dsh/skills/p/SKILL.md') }, { cwd })
+    assert.equal(proj.kind, 'project')
+    assert.equal(proj.root, path.join(project, '.dsh/skills'), 'project root is the nearest .git ancestor')
+    const roots = r.folderRoots(cwd)
+    assert.deepEqual(roots.map(item => item.source), ['project-dsh', 'project-agents', 'user-dsh', 'user-agents'])
+    assert.equal(roots.find(item => item.source === 'user-agents').exists, true)
+    assert.equal(roots.find(item => item.source === 'project-dsh').exists, false)
+    assert.equal(roots.some(item => 'path' in item), false, 'absolute paths stay on the host')
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true })
+  }
+})
+
+await test('describe with sources: layers and shadowed skills', async () => {
+  const preset = { preset: true }
+  const local = { name: 'office', description: 'mine', invocation: { modelInvocable: true, userInvocable: true }, source: 'user-agents', provider: 'filesystem', path: '/u/.agents/skills/office/SKILL.md' }
+  const shared = { name: 'shared', description: 'plugin', invocation: { modelInvocable: true, userInvocable: true }, source: 'bundled', provider: 'dsh-office' }
+  const builtinOffice = { name: 'office', description: 'built in', invocation: { modelInvocable: true, userInvocable: true }, source: 'bundled', provider: 'dsh-office' }
+  const ctx = {
+    skills: { async snapshot({ scope }) { return { skills: scope === preset ? [local, shared] : [builtinOffice, shared], complete: true } } },
+    logger: { warn() {} },
+    get: () => undefined,
+  }
+  globalThis.__contextPanelTestScope = preset
+  try {
+    const runtime = new SkillsRuntime(ctx, { readSkillsets: () => [], stateOf: () => undefined, maskingAvailable: true, sources: new SourceResolver({ home: '/u', env: {} }) })
+    const agent = { id: 'a', session: { header: { cwd: '/tmp', agentPreset: 'standard' } } }
+    const plain = await runtime.describe(agent)
+    assert.equal(plain.skills[0].layer, undefined, 'layers only with sources')
+    assert.equal(plain.skills[0].origin.kind, 'user', 'origin is always present')
+    const view = await runtime.describe(agent, undefined, { sources: true })
+    const office = view.skills.find(skill => skill.name === 'office')
+    assert.equal(office.layer, 'preset')
+    assert.equal(office.shadows.origin.kind, 'builtin', 'the user folder copy hides the built-in one')
+    assert.equal(view.skills.find(skill => skill.name === 'shared').layer, 'profile')
+    assert.equal(view.agentPreset, 'standard')
+    assert.equal(view.layers, true)
+  } finally {
+    delete globalThis.__contextPanelTestScope
+  }
+})
+
 console.log(`ok - ${passed} smoke tests passed`)

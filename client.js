@@ -118,6 +118,77 @@ window.__ModuleLoader__.load({
         'cmd.off': 'off',
         'cmd.turnOn': 'Select to turn on',
         'cmd.turnOff': 'Select to turn off',
+        'lang': 'en',
+        'view.groups': 'Groups',
+        'view.library': 'All skills',
+        'lib.subtitle': 'Every skill DSH can load here, where it comes from, and which groups list it. Group changes made here are saved with the Save button below.',
+        'lib.search': 'Search names and descriptions',
+        'lib.sources': 'Sources',
+        'lib.allSources': 'All sources',
+        'kind.project': 'This project',
+        'kind.custom': 'Custom folders',
+        'kind.user': 'Your skills folders',
+        'kind.plugin': 'Installed plugins',
+        'kind.builtin': 'Built into DSH',
+        'kind.other': 'Other',
+        'kind.project.hint': 'Skill folders inside the workspace {cwd}. Only sessions in this workspace see them.',
+        'kind.custom.hint': 'Extra folders configured on the skill loader.',
+        'kind.user.hint': 'Folders in your home directory, read in every workspace.',
+        'kind.plugin.hint': 'Plugins you installed that bring their own skills. Removing the plugin removes them.',
+        'kind.builtin.hint': 'Packaged with the app and updated with DSH.',
+        'kind.other.hint': 'Registered by a plugin while running, without a file DSH can trace.',
+        'root.missing': 'not created',
+        'root.empty': 'empty',
+        'root.shared': 'also {apps}',
+        'lib.precedence': 'When two sources have a skill with the same name, one wins: this project, then custom folders, then your folders, then skills from DSH and plugins.',
+        'lib.noAgent': 'Open a session to see the skills: they are read through a session\'s agent preset and workspace.',
+        'lib.group.any': 'Any group',
+        'lib.group.none': 'In no group',
+        'lib.sort': 'Sort',
+        'lib.sort.name': 'Name',
+        'lib.sort.source': 'Source',
+        'lib.sort.tokens': 'Catalog size',
+        'lib.count': '{shown} of {total} skills · ~{tokens} tokens while listed',
+        'lib.bulk': 'Add {count} to group…',
+        'lib.bulk.done': 'Added {count} to {group}. Save to keep it.',
+        'lib.empty': 'No skill matches these filters.',
+        'lib.workspace': 'Project folders are read from {cwd}.',
+        'col.skill': 'Skill',
+        'col.source': 'Source',
+        'col.groups': 'Groups',
+        'col.size': 'Size',
+        'tag.userOnly': '/name only',
+        'tag.modelOnly': 'model only',
+        'tag.wins': 'replaces another',
+        'd.source': 'Source',
+        'd.package': 'Package',
+        'd.linked': 'Linked from {path}',
+        'd.folder': 'Folder',
+        'd.linkedTo': 'This entry is a link to {path}',
+        'd.shared': 'This folder is also used by {apps}.',
+        'd.file': 'File',
+        'd.copy': 'Copy path',
+        'd.copied': 'Copied',
+        'd.provider': 'Loaded by',
+        'd.scope': 'Available to',
+        'd.scope.profile': 'Every agent preset',
+        'd.scope.preset': 'The agent preset of the session ({preset})',
+        'd.shadows': 'Replaces a skill with the same name from {source}.',
+        'd.use': 'Who can use it',
+        'd.use.both': 'The model (from the catalog) and you, as /{name}',
+        'd.use.model': 'The model only',
+        'd.use.user': 'Only you, as /{name}',
+        'd.groups': 'Groups',
+        'd.via': 'via {pattern}',
+        'd.noGroups': 'No groups yet.',
+        'd.whenToUse': 'When to use',
+        'd.catalog': 'Catalog entry ~{tokens} tokens while listed',
+        'd.show': 'Show instructions',
+        'd.hide': 'Hide instructions',
+        'd.loaded': '~{tokens} tokens when loaded',
+        'd.truncated': 'Showing the first {chars} characters.',
+        'd.resources': 'Resources in {path}',
+        'tip.source': 'Source: {source}',
       },
       zh: {
         'title': '上下文面板',
@@ -206,6 +277,77 @@ window.__ModuleLoader__.load({
         'cmd.off': '关',
         'cmd.turnOn': '选择以开启',
         'cmd.turnOff': '选择以关闭',
+        'lang': 'zh',
+        'view.groups': '分组',
+        'view.library': '全部技能',
+        'lib.subtitle': 'DSH 在这里能加载的每个技能、它的来源，以及哪些分组会列出它。在这里修改分组后，用下方的「保存」按钮保存。',
+        'lib.search': '搜索名称和描述',
+        'lib.sources': '来源',
+        'lib.allSources': '全部来源',
+        'kind.project': '当前项目',
+        'kind.custom': '自定义目录',
+        'kind.user': '你的技能目录',
+        'kind.plugin': '已安装插件',
+        'kind.builtin': 'DSH 内置',
+        'kind.other': '其他',
+        'kind.project.hint': '工作区 {cwd} 里的技能目录，只有这个工作区的会话能看到。',
+        'kind.custom.hint': '在技能加载器上额外配置的目录。',
+        'kind.user.hint': '主目录下的文件夹，在所有工作区都会读取。',
+        'kind.plugin.hint': '你安装的插件自带的技能，移除插件后这些技能也会消失。',
+        'kind.builtin.hint': '随应用打包，随 DSH 更新。',
+        'kind.other.hint': '插件在运行时注册的技能，没有可追溯的文件。',
+        'root.missing': '未创建',
+        'root.empty': '空',
+        'root.shared': '{apps} 也在用',
+        'lib.precedence': '多个来源有同名技能时只有一个生效，顺序为：当前项目、自定义目录、你的技能目录，最后是 DSH 和插件自带的技能。',
+        'lib.noAgent': '请先打开一个会话：技能要通过会话的 Agent 预设和工作区读取。',
+        'lib.group.any': '任意分组',
+        'lib.group.none': '不在任何分组',
+        'lib.sort': '排序',
+        'lib.sort.name': '名称',
+        'lib.sort.source': '来源',
+        'lib.sort.tokens': '目录占用',
+        'lib.count': '显示 {shown}/{total} 个技能 · 列出时约 {tokens} tokens',
+        'lib.bulk': '将 {count} 个加入分组…',
+        'lib.bulk.done': '已将 {count} 个加入 {group}，保存后生效。',
+        'lib.empty': '没有符合筛选条件的技能。',
+        'lib.workspace': '项目目录读取自 {cwd}。',
+        'col.skill': '技能',
+        'col.source': '来源',
+        'col.groups': '分组',
+        'col.size': '大小',
+        'tag.userOnly': '仅 /名称',
+        'tag.modelOnly': '仅模型',
+        'tag.wins': '覆盖同名',
+        'd.source': '来源',
+        'd.package': '包',
+        'd.linked': '链接自 {path}',
+        'd.folder': '目录',
+        'd.linkedTo': '这个条目是指向 {path} 的链接',
+        'd.shared': '{apps} 也在使用这个目录。',
+        'd.file': '文件',
+        'd.copy': '复制路径',
+        'd.copied': '已复制',
+        'd.provider': '加载者',
+        'd.scope': '适用范围',
+        'd.scope.profile': '所有 Agent 预设',
+        'd.scope.preset': '会话的 Agent 预设（{preset}）',
+        'd.shadows': '覆盖了来自 {source} 的同名技能。',
+        'd.use': '谁能使用',
+        'd.use.both': '模型（通过技能目录）和你（/{name}）',
+        'd.use.model': '仅模型',
+        'd.use.user': '仅你，通过 /{name}',
+        'd.groups': '分组',
+        'd.via': '通过 {pattern}',
+        'd.noGroups': '还没有分组。',
+        'd.whenToUse': '使用时机',
+        'd.catalog': '列出时目录条目约 {tokens} tokens',
+        'd.show': '查看指令',
+        'd.hide': '收起指令',
+        'd.loaded': '加载后约 {tokens} tokens',
+        'd.truncated': '仅显示前 {chars} 个字符。',
+        'd.resources': '资源目录 {path}',
+        'tip.source': '来源：{source}',
       },
     }
 
@@ -244,6 +386,39 @@ window.__ModuleLoader__.load({
     }
     function groupTitle(set) {
       return set.title || set.id
+    }
+
+    // ---- skill sources -----------------------------------------------------------
+
+    /** Source kinds in the order the loader prefers them for a duplicate name. */
+    const KIND_ORDER = ['project', 'custom', 'user', 'plugin', 'builtin', 'other']
+    const FOLDER_KINDS = ['project', 'custom', 'user']
+    function pickTitle(title, t) {
+      if (title === undefined || title === null) return ''
+      if (typeof title === 'string') return title
+      return title[t('lang')] ?? title.en ?? Object.values(title)[0] ?? ''
+    }
+    /** Short label of one source entry: the folder path, or the plugin / package title. */
+    function originLabel(origin, t) {
+      if (origin === undefined || origin === null) return ''
+      if (FOLDER_KINDS.includes(origin.kind)) return origin.root ?? t(`kind.${origin.kind}`)
+      return pickTitle(origin.title, t)
+    }
+    /** Label with its kind, for tooltips: "Installed plugins · Session handoff". */
+    function originText(origin, t) {
+      if (origin === undefined || origin === null) return ''
+      return `${t(`kind.${origin.kind}`)} · ${originLabel(origin, t)}`
+    }
+    function KindIcon({ kind }) {
+      const paths = {
+        project: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z M9 14l2 2 4-4',
+        custom: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z M12 11v5M9.5 13.5h5',
+        user: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z',
+        plugin: 'M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0V7ZM12 16v5',
+        builtin: 'M12 3 4 7v10l8 4 8-4V7l-8-4Zm0 0v18M4 7l8 4 8-4',
+        other: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-2.5 7a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 17h.01',
+      }
+      return h(Icon, { size: 14, d: paths[kind] ?? paths.other, className: 'dcp-icon dcp-kind-icon', 'data-kind': kind })
     }
 
     async function call(route, body) {
@@ -412,6 +587,64 @@ window.__ModuleLoader__.load({
 .dcp-page-budget{flex:1;min-width:240px;display:flex;flex-direction:column;gap:6px}
 .dcp-page-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 
+/* page views: Groups | All skills */
+.dcp-subtabs{display:flex;gap:20px;border-bottom:1px solid ${BORDER}}
+.dcp-subtab{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;padding:6px 0 9px;margin-bottom:-1px;border-bottom:2px solid transparent;font-size:13px;font-weight:500;cursor:pointer;color:var(--dsw-alias-label-secondary,inherit)}
+.dcp-subtab:hover{color:var(--dsw-alias-label-primary,inherit)}
+.dcp-subtab[aria-selected="true"]{color:var(--dsw-alias-label-primary,inherit);border-bottom-color:var(--dsw-alias-label-primary,currentColor)}
+.dcp-count{font-size:11px;font-weight:500;color:var(--dsw-alias-label-tertiary,inherit);font-variant-numeric:tabular-nums}
+.dcp-tag[data-tone="warn"]{background:var(--dsw-alias-state-warn-tertiary,rgba(220,160,0,.14));color:var(--dsw-alias-state-warn-label,inherit)}
+
+/* all skills */
+.dcp-lib{display:grid;grid-template-columns:minmax(210px,250px) minmax(0,1fr);gap:20px;align-items:start}
+.dcp-facets{display:flex;flex-direction:column;gap:1px;position:sticky;top:0}
+.dcp-facet{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;text-align:left;padding:5px 10px;border-radius:7px;cursor:pointer;font-size:13px}
+.dcp-facet:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.08))}
+.dcp-facet[aria-current="true"]{background:var(--dsw-alias-interactive-bg-active,rgba(127,127,127,.16))}
+.dcp-facet-kind{margin-top:8px;font-weight:600}
+.dcp-facet-indent{flex:none;width:14px}
+.dcp-facet-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.dcp-facet-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcp-facet-note{font-size:11px;color:var(--dsw-alias-label-tertiary,inherit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcp-facet-n{flex:none;font-size:11px;color:var(--dsw-alias-label-tertiary,inherit);font-variant-numeric:tabular-nums}
+.dcp-facet[data-empty="true"] .dcp-facet-label{color:var(--dsw-alias-label-tertiary,inherit)}
+.dcp-facets-foot{padding:12px 10px 0;border-top:1px solid ${BORDER};margin-top:10px;font-size:11.5px}
+.dcp-kind-icon{color:var(--dsw-alias-label-tertiary,inherit)}
+.dcp-lib-main{display:flex;flex-direction:column;gap:10px;min-width:0}
+.dcp-lib-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dcp-lib-tools .dcp-search{flex:1;min-width:200px}
+.dcp-select{font:inherit;font-size:12px;color:inherit;background:var(--dsw-alias-bg-layer-1,transparent);border:1px solid var(--dsw-alias-border-l3,rgba(127,127,127,.3));border-radius:8px;padding:5px 8px;cursor:pointer;max-width:220px}
+.dcp-facets-select{display:none}
+.dcp-select:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:1px}
+.dcp-lib-meta{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:12px}
+.dcp-lib-list{border:1px solid ${BORDER};border-radius:10px;background:var(--dsw-alias-bg-layer-1,transparent);overflow:hidden}
+.dcp-lib-cols,.dcp-lib-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,190px) minmax(90px,160px) 52px;gap:12px;align-items:center;padding:8px 12px}
+.dcp-lib-cols{font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--dsw-alias-label-tertiary,inherit);padding-top:7px;padding-bottom:7px;border-bottom:1px solid ${BORDER}}
+.dcp-lib-item+.dcp-lib-item{border-top:1px solid ${BORDER}}
+.dcp-lib-row{width:100%;border:0;background:transparent;text-align:left;cursor:pointer}
+.dcp-lib-row:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.06))}
+.dcp-lib-row:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:-2px}
+.dcp-lib-item[data-open="true"]>.dcp-lib-row{background:var(--dsw-alias-card-fill,rgba(127,127,127,.06))}
+.dcp-lib-name{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dcp-lib-title{display:flex;align-items:center;gap:6px;min-width:0}
+.dcp-lib-title>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;font-size:12.5px}
+.dcp-lib-desc{font-size:12px;color:var(--dsw-alias-label-secondary,inherit);overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+.dcp-lib-src{display:flex;align-items:center;gap:6px;min-width:0;font-size:12px;color:var(--dsw-alias-label-secondary,inherit)}
+.dcp-lib-src>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcp-lib-groups{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.dcp-lib-size{text-align:right;font-size:12px;color:var(--dsw-alias-label-tertiary,inherit);font-variant-numeric:tabular-nums}
+.dcp-detail{display:flex;flex-direction:column;gap:14px;padding:6px 16px 16px;background:var(--dsw-alias-card-fill,rgba(127,127,127,.06))}
+.dcp-detail-desc{max-width:760px}
+.dcp-facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 18px;margin:0;font-size:12.5px}
+.dcp-facts dt{color:var(--dsw-alias-label-secondary,inherit)}
+.dcp-facts dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.dcp-path{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.dcp-checks{display:flex;flex-wrap:wrap;gap:6px 18px}
+.dcp-checkrow{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.dcp-checkrow[data-disabled="true"]{cursor:default}
+.dcp-checkrow input{margin:0;accent-color:var(--dsw-alias-brand-primary,#3b82f6)}
+.dcp-code{margin:0;max-height:380px;overflow:auto;padding:10px 12px;border-radius:8px;border:1px solid ${BORDER};background:var(--dsw-alias-bg-layer-1,transparent);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+
 /* rescale to the width each view gets */
 @container dcp (max-width:300px){
   .dcp-tab{padding:10px 8px 16px;gap:12px}
@@ -432,6 +665,18 @@ window.__ModuleLoader__.load({
   .dcp-page-head{padding:16px 16px 0}
   .dcp-page-inner{padding:12px 16px 20px}
   .dcp-page-foot-inner{padding:10px 16px}
+  .dcp-lib{grid-template-columns:1fr}
+  .dcp-facets{display:none}
+  .dcp-lib-tools .dcp-facets-select{display:block;max-width:none;flex:1 1 100%}
+}
+@container dcp (max-width:640px){
+  .dcp-lib-cols{display:none}
+  .dcp-lib-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+  .dcp-lib-size{grid-row:1;grid-column:2}
+  .dcp-lib-src,.dcp-lib-groups{grid-column:1/-1}
+  .dcp-facts{grid-template-columns:1fr;gap:2px}
+  .dcp-facts dd{margin-bottom:6px}
+  .dcp-subtabs{gap:14px}
 }
 @container dcp (max-width:560px){
   .dcp-grid2{grid-template-columns:1fr}
@@ -549,7 +794,12 @@ window.__ModuleLoader__.load({
     function SkillRows({ skills, t, limit, onMore, dim = true }) {
       const shown = limit === undefined ? skills : skills.slice(0, limit)
       return [
-        ...shown.map(skill => h('li', { key: skill.name, className: 'dcp-skill', 'data-hidden': dim && skill.hidden ? 'true' : 'false', title: skill.description },
+        ...shown.map(skill => h('li', {
+          key: skill.name,
+          className: 'dcp-skill',
+          'data-hidden': dim && skill.hidden ? 'true' : 'false',
+          title: skill.origin ? `${skill.description}\n\n${t('tip.source', { source: originText(skill.origin, t) })}` : skill.description,
+        },
           h('span', { className: 'dcp-skill-name dcp-mono' }, skill.name),
           h('span', { className: 'dcp-skill-tokens' }, `~${formatTokens(skill.tokens)}`))),
         shown.length < skills.length
@@ -724,6 +974,255 @@ window.__ModuleLoader__.load({
       return SKILLSET_ID.test(id) && !RESERVED.includes(id) && sets.filter(set => set.id === id).length === 1
     }
 
+    // ---- all skills (library) ---------------------------------------------------------
+
+    function bySource(t) {
+      return (x, y) => (KIND_ORDER.indexOf(x.origin?.kind) - KIND_ORDER.indexOf(y.origin?.kind))
+        || originLabel(x.origin, t).localeCompare(originLabel(y.origin, t))
+        || x.name.localeCompare(y.name)
+    }
+
+    /** Sources column: every kind and entry with its count; known empty folders stay visible. */
+    function buildFacets(skills, roots, t) {
+      const kinds = new Map(KIND_ORDER.map(kind => [kind, { kind, count: 0, entries: new Map() }]))
+      const ensure = (kind, key, init) => {
+        const bucket = kinds.get(kind) ?? kinds.get('other')
+        let entry = bucket.entries.get(key)
+        if (entry === undefined) {
+          entry = { key, count: 0, ...init }
+          bucket.entries.set(key, entry)
+        }
+        return entry
+      }
+      for (const root of roots ?? []) ensure(root.kind, root.key, { label: root.display, root })
+      for (const skill of skills) {
+        const origin = skill.origin ?? { kind: 'other', key: 'other:unknown', title: '?' }
+        const kind = kinds.has(origin.kind) ? origin.kind : 'other'
+        kinds.get(kind).count += 1
+        const entry = ensure(kind, origin.key, { label: originLabel(origin, t) })
+        entry.count += 1
+        if (entry.origin === undefined) entry.origin = origin
+      }
+      return [...kinds.values()]
+        .filter(bucket => bucket.entries.size > 0)
+        .map(bucket => ({
+          ...bucket,
+          entries: [...bucket.entries.values()].sort((a, b) => (b.count - a.count)
+            || ((a.root?.rank ?? 99) - (b.root?.rank ?? 99))
+            || String(a.label).localeCompare(String(b.label))),
+        }))
+    }
+
+    function copyText(text) {
+      try {
+        if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text)
+      } catch { /* fall through */ }
+      return Promise.reject(new Error('clipboard unavailable'))
+    }
+
+    function SkillDetail({ skill, t, ids, draft, editable, onToggle, data }) {
+      const [copied, setCopied] = useState(false)
+      const [body, setBody] = useState(null)
+      const [showBody, setShowBody] = useState(false)
+      const [error, setError] = useState(null)
+      const origin = skill.origin ?? { kind: 'other' }
+      const folder = FOLDER_KINDS.includes(origin.kind)
+
+      const toggleBody = () => {
+        const next = !showBody
+        setShowBody(next)
+        if (next && body === null) {
+          call('skills/detail', { name: skill.name }).then(value => { setBody(value); setError(null) }, err => setError(err.message))
+        }
+      }
+
+      const facts = []
+      const fact = (key, label, ...value) => facts.push(h('dt', { key: `${key}:t` }, label), h('dd', { key: `${key}:d` }, ...value))
+      fact('source', t('d.source'),
+        h('span', { className: 'dcp-path' }, h(KindIcon, { kind: origin.kind }), h('strong', null, t(`kind.${origin.kind}`)), folder ? null : h('span', null, `· ${originLabel(origin, t)}`)),
+        h('div', { className: 'dcp-faint' }, t(`kind.${origin.kind}.hint`, { cwd: data.cwd ?? '' })))
+      if (origin.package !== undefined) {
+        fact('package', t('d.package'),
+          h('span', { className: 'dcp-mono' }, origin.package.version ? `${origin.package.name}@${origin.package.version}` : origin.package.name),
+          origin.package.linked ? h('div', { className: 'dcp-faint' }, t('d.linked', { path: origin.package.linked })) : null)
+      }
+      if (folder) {
+        fact('folder', t('d.folder'),
+          h('span', { className: 'dcp-mono' }, origin.root ?? '—'),
+          origin.linkedTo ? h('div', { className: 'dcp-faint' }, t('d.linkedTo', { path: origin.linkedTo })) : null,
+          origin.sharedWith?.length > 0 ? h('div', { className: 'dcp-faint' }, t('d.shared', { apps: origin.sharedWith.join(', ') })) : null)
+      }
+      if (skill.path) {
+        fact('file', t('d.file'), h('span', { className: 'dcp-path' },
+          h('span', { className: 'dcp-mono' }, skill.path),
+          h('button', {
+            type: 'button', className: 'dcp-link',
+            onClick: () => copyText(skill.path).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) }, () => {}),
+          }, copied ? t('d.copied') : t('d.copy'))))
+      }
+      fact('provider', t('d.provider'), h('span', { className: 'dcp-mono' }, `${skill.provider ?? '?'} · ${skill.source ?? '?'}`))
+      if (data.layers && skill.layer) {
+        fact('scope', t('d.scope'), skill.layer === 'profile' ? t('d.scope.profile') : t('d.scope.preset', { preset: data.agentPreset ?? 'default' }))
+      }
+      fact('use', t('d.use'), skill.model && skill.user ? t('d.use.both', { name: skill.name }) : skill.model ? t('d.use.model') : t('d.use.user', { name: skill.name }))
+      if (skill.model) fact('catalog', t('col.size'), t('d.catalog', { tokens: formatTokens(skill.tokens) }))
+
+      return h('div', { className: 'dcp-detail' },
+        h('div', { className: 'dcp-detail-desc' }, skill.description),
+        skill.whenToUse ? h('div', null, h('span', { className: 'dcp-label' }, `${t('d.whenToUse')}: `), skill.whenToUse) : null,
+        skill.shadows ? h(Callout, { tone: 'warn' }, t('d.shadows', { source: originText(skill.shadows.origin, t) }), skill.shadows.path ? h('div', { className: 'dcp-mono' }, skill.shadows.path) : null) : null,
+        h('dl', { className: 'dcp-facts' }, ...facts),
+        h('div', { className: 'dcp-field' },
+          h('div', { className: 'dcp-label' }, t('d.groups')),
+          draft.length === 0 ? h('div', { className: 'dcp-faint' }, t('d.noGroups')) : h('div', { className: 'dcp-checks' }, draft.map(set => {
+            const checked = ids.includes(set.id)
+            const exact = set.include.includes(skill.name)
+            const via = checked && !exact ? set.include.find(pattern => matchesPattern(skill.name, pattern)) : undefined
+            return h('label', { key: set.id, className: 'dcp-checkrow', 'data-disabled': via !== undefined || !editable ? 'true' : 'false' },
+              h('input', { type: 'checkbox', checked, disabled: via !== undefined || !editable, onChange: event => onToggle(skill.name, set.id, event.target.checked) }),
+              h('span', null, groupTitle(set)),
+              via !== undefined ? h('span', { className: 'dcp-faint dcp-mono' }, t('d.via', { pattern: via })) : null)
+          }))),
+        h('div', { className: 'dcp-field' },
+          h('div', null, h('button', { type: 'button', className: 'dcp-btn', 'aria-expanded': showBody ? 'true' : 'false', onClick: toggleBody },
+            h(Chevron, { 'data-open': showBody ? 'true' : 'false', className: 'dcp-icon dcp-chev' }), showBody ? t('d.hide') : t('d.show'))),
+          showBody && error !== null ? h('div', { className: 'dcp-error' }, error) : null,
+          showBody && body === null && error === null ? h('div', { className: 'dcp-faint' }, t('loading')) : null,
+          showBody && body !== null ? h('div', { className: 'dcp-faint' },
+            [t('d.loaded', { tokens: formatTokens(body.tokens) }), body.resources ? t('d.resources', { path: body.resources }) : null, body.truncated ? t('d.truncated', { chars: body.content.length }) : null].filter(Boolean).join(' · ')) : null,
+          showBody && body !== null ? h('pre', { className: 'dcp-code dcp-mono' }, body.content) : null))
+    }
+
+    function SkillLibrary({ t, data, draft, editable, onDraft, onNotice }) {
+      const [query, setQuery] = useState('')
+      const [facet, setFacet] = useState('all')
+      const [group, setGroup] = useState('any')
+      const [sort, setSort] = useState('name')
+      const [openName, setOpenName] = useState(null)
+      const [limit, setLimit] = useState(200)
+
+      const all = useMemo(() => [...(data.skills ?? [])].sort((x, y) => x.name.localeCompare(y.name)), [data])
+      const memberOf = useMemo(() => new Map(all.map(skill => [skill.name, skillsetsOf(skill.name, draft)])), [all, draft])
+      const facets = useMemo(() => buildFacets(all, data.roots, t), [all, data, t])
+
+      const shown = useMemo(() => {
+        const needle = query.trim().toLowerCase()
+        const list = all.filter(skill => {
+          if (facet.startsWith('kind:')) { if ((skill.origin?.kind ?? 'other') !== facet.slice(5)) return false }
+          else if (facet !== 'all' && skill.origin?.key !== facet) return false
+          const ids = memberOf.get(skill.name) ?? []
+          if (group === 'none' && ids.length > 0) return false
+          if (group !== 'any' && group !== 'none' && !ids.includes(group)) return false
+          return needle === '' || skill.name.includes(needle) || skill.description.toLowerCase().includes(needle)
+        })
+        if (sort === 'source') list.sort(bySource(t))
+        else if (sort === 'tokens') list.sort((x, y) => (y.tokens - x.tokens) || x.name.localeCompare(y.name))
+        return list
+      }, [all, facet, group, query, sort, memberOf, t])
+      const shownTokens = shown.reduce((sum, skill) => sum + (skill.model ? skill.tokens : 0), 0)
+
+      const toggle = (name, id, on) => {
+        onNotice(null)
+        onDraft(sets => sets.map(set => {
+          if (set.id !== id) return set
+          if (on) return set.include.some(pattern => matchesPattern(name, pattern)) ? set : { ...set, include: [...set.include, name] }
+          return { ...set, include: set.include.filter(pattern => pattern !== name) }
+        }))
+      }
+      const addShown = id => {
+        const target = draft.find(set => set.id === id)
+        if (target === undefined) return
+        const names = shown.filter(skill => !(memberOf.get(skill.name) ?? []).includes(id)).map(skill => skill.name)
+        if (names.length === 0) return
+        onDraft(sets => sets.map(set => (set.id === id ? { ...set, include: [...set.include, ...names] } : set)))
+        onNotice({ tone: 'ok', text: t('lib.bulk.done', { count: names.length, group: groupTitle(target) }) })
+      }
+
+      if (all.length === 0 && (data.roots ?? []).length === 0) return h(Callout, null, t('lib.noAgent'))
+
+      const facetButton = (key, current, label, count, extra, note, title) => h('button', {
+        key, type: 'button', className: 'dcp-facet', 'aria-current': current ? 'true' : 'false', 'data-empty': count === 0 ? 'true' : 'false', title,
+        onClick: () => { setFacet(key); setOpenName(null); setLimit(200) },
+      }, extra, h('span', { className: 'dcp-facet-main' }, h('span', { className: 'dcp-facet-label' }, label), note ? h('span', { className: 'dcp-facet-note' }, note) : null),
+      h('span', { className: 'dcp-facet-n' }, count))
+
+      const column = h('nav', { className: 'dcp-facets', 'aria-label': t('lib.sources') },
+        h('div', { className: 'dcp-nav-label' }, t('lib.sources')),
+        facetButton('all', facet === 'all', t('lib.allSources'), all.length, null),
+        ...facets.flatMap(bucket => [
+          h('button', {
+            key: `kind:${bucket.kind}`, type: 'button', className: 'dcp-facet dcp-facet-kind', 'aria-current': facet === `kind:${bucket.kind}` ? 'true' : 'false',
+            title: t(`kind.${bucket.kind}.hint`, { cwd: data.cwd ?? '' }),
+            onClick: () => { setFacet(`kind:${bucket.kind}`); setOpenName(null); setLimit(200) },
+          }, h(KindIcon, { kind: bucket.kind }), h('span', { className: 'dcp-facet-label' }, t(`kind.${bucket.kind}`)), h('span', { className: 'dcp-facet-n' }, bucket.count)),
+          ...bucket.entries.map(entry => {
+            let note
+            if (entry.root !== undefined && entry.count === 0) note = entry.root.exists ? t('root.empty') : t('root.missing')
+            else if (entry.root?.sharedWith?.length > 0) note = t('root.shared', { apps: entry.root.sharedWith.join(', ') })
+            else if (entry.origin?.package?.version) note = `v${entry.origin.package.version}`
+            return facetButton(entry.key, facet === entry.key, entry.label, entry.count, h('span', { className: 'dcp-facet-indent', 'aria-hidden': true }), note,
+              entry.root?.display ?? entry.origin?.package?.name)
+          }),
+        ]),
+        h('div', { className: 'dcp-faint dcp-facets-foot' }, t('lib.precedence')))
+
+      const activeKind = facet.startsWith('kind:') ? facet.slice(5) : facet === 'all' ? null : facets.find(bucket => bucket.entries.some(entry => entry.key === facet))?.kind
+      const pickFacet = key => { setFacet(key); setOpenName(null); setLimit(200) }
+      const tools = h('div', { className: 'dcp-lib-tools' },
+        h('select', { className: 'dcp-select dcp-facets-select', 'aria-label': t('lib.sources'), value: facet, onChange: event => pickFacet(event.target.value) },
+          h('option', { value: 'all' }, `${t('lib.allSources')} (${all.length})`),
+          ...facets.flatMap(bucket => [
+            h('option', { key: `kind:${bucket.kind}`, value: `kind:${bucket.kind}` }, `${t(`kind.${bucket.kind}`)} (${bucket.count})`),
+            ...bucket.entries.map(entry => h('option', { key: entry.key, value: entry.key }, `\u00a0\u00a0\u00a0${entry.label} (${entry.count})`)),
+          ])),
+        h(SearchBox, { value: query, onChange: value => { setQuery(value); setLimit(200) }, placeholder: t('lib.search') }),
+        h('select', { className: 'dcp-select', 'aria-label': t('col.groups'), value: group, onChange: event => setGroup(event.target.value) },
+          h('option', { value: 'any' }, t('lib.group.any')),
+          ...draft.map(set => h('option', { key: set.id, value: set.id }, groupTitle(set))),
+          h('option', { value: 'none' }, t('lib.group.none'))),
+        h('select', { className: 'dcp-select', 'aria-label': t('lib.sort'), value: sort, onChange: event => setSort(event.target.value) },
+          ['name', 'source', 'tokens'].map(key => h('option', { key, value: key }, `${t('lib.sort')}: ${t(`lib.sort.${key}`)}`))),
+        editable && draft.length > 0 && shown.length > 0 && shown.length < all.length ? h('select', {
+          className: 'dcp-select', 'aria-label': t('lib.bulk', { count: shown.length }), value: '',
+          onChange: event => { addShown(event.target.value); event.target.value = '' },
+        }, h('option', { value: '' }, t('lib.bulk', { count: shown.length })), ...draft.map(set => h('option', { key: set.id, value: set.id }, groupTitle(set)))) : null)
+
+      const rows = shown.slice(0, limit).map(skill => {
+        const ids = memberOf.get(skill.name) ?? []
+        const open = openName === skill.name
+        const tags = []
+        if (!skill.model) tags.push(h('span', { key: 'u', className: 'dcp-tag' }, t('tag.userOnly')))
+        else if (!skill.user) tags.push(h('span', { key: 'm', className: 'dcp-tag' }, t('tag.modelOnly')))
+        if (skill.shadows) tags.push(h('span', { key: 's', className: 'dcp-tag', 'data-tone': 'warn' }, t('tag.wins')))
+        return h('div', { key: skill.name, className: 'dcp-lib-item', role: 'listitem', 'data-open': open ? 'true' : 'false' },
+          h('button', { type: 'button', className: 'dcp-lib-row', 'aria-expanded': open ? 'true' : 'false', onClick: () => setOpenName(open ? null : skill.name) },
+            h('span', { className: 'dcp-lib-name' },
+              h('span', { className: 'dcp-lib-title' }, h('span', { className: 'dcp-mono' }, skill.name), ...tags),
+              h('span', { className: 'dcp-lib-desc' }, skill.description)),
+            h('span', { className: 'dcp-lib-src', title: originText(skill.origin, t) }, h(KindIcon, { kind: skill.origin?.kind ?? 'other' }), h('span', null, originLabel(skill.origin, t))),
+            h('span', { className: 'dcp-lib-groups' }, ids.length === 0
+              ? h('span', { className: 'dcp-faint' }, '—')
+              : ids.map(id => h('span', { key: id, className: 'dcp-tag' }, groupTitle(draft.find(set => set.id === id) ?? { id })))),
+            h('span', { className: 'dcp-lib-size' }, skill.model ? `~${formatTokens(skill.tokens)}` : '—')),
+          open ? h(SkillDetail, { skill, t, ids, draft, editable, onToggle: toggle, data }) : null)
+      })
+
+      const main = h('div', { className: 'dcp-lib-main' },
+        tools,
+        h('div', { className: 'dcp-lib-meta' },
+          h('span', { className: 'dcp-muted' }, t('lib.count', { shown: shown.length, total: all.length, tokens: formatTokens(shownTokens) })),
+          activeKind ? h('span', { className: 'dcp-faint' }, t(`kind.${activeKind}.hint`, { cwd: data.cwd ?? '' })) : (data.cwd ? h('span', { className: 'dcp-faint' }, t('lib.workspace', { cwd: data.cwd })) : null)),
+        shown.length === 0
+          ? h('div', { className: 'dcp-empty dcp-muted' }, t('lib.empty'))
+          : h('div', { className: 'dcp-lib-list', role: 'list' },
+            h('div', { className: 'dcp-lib-cols', 'aria-hidden': true },
+              h('span', null, t('col.skill')), h('span', null, t('col.source')), h('span', null, t('col.groups')), h('span', { style: { textAlign: 'right' } }, t('col.size'))),
+            ...rows,
+            shown.length > limit ? h('button', { key: '__more', type: 'button', className: 'dcp-more', onClick: () => setLimit(Infinity) }, t('showAll', { count: shown.length })) : null))
+
+      return h('div', { className: 'dcp-lib' }, column, main)
+    }
+
     function makePage(ctx, bound) {
       return function Page(props) {
         const t = useTranslate(props, bound)
@@ -736,12 +1235,13 @@ window.__ModuleLoader__.load({
         const [saving, setSaving] = useState(false)
         const [notice, setNotice] = useState(null)
         const [tick, setTick] = useState(0)
+        const [view, setView] = useState('groups')
         const savedRef = useRef([])
         const patternRef = useRef(null)
 
         useEffect(() => {
           let live = true
-          call('skills/state', { profile: true }).then(value => {
+          call('skills/state', { profile: true, sources: true }).then(value => {
             if (!live) return
             const sets = cloneSets(value.skillsets)
             savedRef.current = sets
@@ -830,7 +1330,7 @@ window.__ModuleLoader__.load({
           setSaving(true)
           setNotice(null)
           try {
-            const value = await call('skills/save', { skillsets: draft })
+            const value = await call('skills/save', { skillsets: draft, sources: true })
             const sets = cloneSets(value.skillsets)
             savedRef.current = sets
             setData(value)
@@ -845,8 +1345,11 @@ window.__ModuleLoader__.load({
 
         const head = h('header', { className: 'dcp-page-head' },
           h('div', { className: 'dcp-page-titlebar' }, h(PanelIcon, { size: 22 }), h('h1', { className: 'dcp-page-title' }, t('title'))),
-          h('div', { className: 'dcp-page-sub' }, t('page.subtitle')),
-          h(SectionTabs, { t }))
+          h('div', { className: 'dcp-page-sub' }, t(view === 'library' ? 'lib.subtitle' : 'page.subtitle')),
+          h(SectionTabs, { t }),
+          h('div', { className: 'dcp-subtabs', role: 'tablist' }, ['groups', 'library'].map(key => h('button', {
+            key, type: 'button', role: 'tab', className: 'dcp-subtab', 'aria-selected': view === key ? 'true' : 'false', onClick: () => setView(key),
+          }, t(`view.${key}`), h('span', { className: 'dcp-count' }, key === 'groups' ? draft.length : (data?.skills?.length ?? ''))))))
         const shell = (inner, foot) => h('div', { className: 'dcp-root dcp-page' }, h(Style), head,
           h('div', { className: 'dcp-page-body' }, h('div', { className: 'dcp-page-inner' }, inner)), foot ?? null)
 
@@ -960,6 +1463,13 @@ window.__ModuleLoader__.load({
               h('button', { type: 'button', className: 'dcp-btn dcp-btn-ghost', disabled: !dirty || saving, onClick: () => { setDraft(cloneSets(savedRef.current)); setNotice(null) } }, t('page.revert')),
               h('button', { type: 'button', className: 'dcp-btn dcp-btn-primary', disabled: !dirty || saving || !allValid || !data.configWritable, onClick: save }, saving ? t('page.saving') : t('page.save')))))
 
+        if (view === 'library') {
+          return shell(h(SkillLibrary, {
+            t, data, draft, editable: data.configWritable,
+            onDraft: next => setDraft(next),
+            onNotice: setNotice,
+          }), foot)
+        }
         return shell(h('div', { className: 'dcp-cols' }, nav, editor), foot)
       }
     }

@@ -31,4 +31,14 @@ Every change is recorded in the session log, so it survives restarts and is copi
 
 ## Profile
 
-The **Context Panel** entry in the left sidebar opens the page where you define groups: title, id and name patterns (with skill-name suggestions), plus a live preview of the matched skills and their token cost. Saving writes the `context-panel` row of the profile's `cordis.patch.yml`; open sessions pick up the new definitions at their next step.
+The **Context Panel** entry in the left sidebar opens a page with two views.
+
+- **Groups:** define groups: title, id and name patterns (with skill-name suggestions), plus a live preview of the matched skills and their token cost. Saving writes the `context-panel` row of the profile's `cordis.patch.yml`; open sessions pick up the new definitions at their next step.
+- **All skills:** every skill DSH can load, with where it comes from:
+  - **This project:** `.dsh/skills` and `.agents/skills` in the session's workspace;
+  - **Your skills folders:** `~/.dsh/skills` and `~/.agents/skills` (with a note when another agent, such as Claude Code, links to the same folder);
+  - **Custom folders** configured on the skill loader;
+  - **Installed plugins**, by plugin name and version;
+  - **Built into DSH**, such as the Office skills and the agent preset's dsh-doc.
+
+  Filter by source, group or text. Open a skill to see its package, folder and file, whether it is available to every agent preset, whether it replaces a same-name skill from another source, who can invoke it, and its full instructions. Group membership can be changed per skill, or for every shown skill at once, and is saved with the same Save button.

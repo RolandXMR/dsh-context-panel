@@ -12,6 +12,8 @@ Status: step 1 (skills) implemented in 0.1.0. See README.md for the shipped desi
 
 0.4.0: groups are plain lists (`id`, `title`, `include`); `enabled` and `rest` are gone. New sessions start with the `default` group (or every group if none is named so). The catalog is the union of the selected groups, each skill once. None lists nothing, and skills in no group are listed while any group is selected. The skills button and `/skills` show one checklist: All, each group, None.
 
+0.5.0: the page has two views, Groups and **All skills**. All skills lists every skill with its source (this project, custom folders, your skills folders, installed plugins, built into DSH, other), filters by source, group and text, and opens a detail view (package, folder, file, loader, preset or profile layer, shadowed same-name skill, invocation, instructions via `skills/detail`) with per-skill group checkboxes and a bulk add. Sources come from `lib/skills/sources.js`.
+
 ## 1. Purpose
 
 One place to control **what goes into an agent's context**: skills, tools and the system prompt. Control works at two levels:
