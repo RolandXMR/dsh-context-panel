@@ -251,11 +251,11 @@ window.__ModuleLoader__.load({
         'td.schema': 'Show JSON schema',
         'td.hideSchema': 'Hide JSON schema',
         'td.truncated': 'Truncated.',
-        'mcp.subtitle': 'MCP servers in this profile, whether they are connected, and the tools each adds to every request. MCP servers add tools, not skills. This view is read-only.',
+        'mcp.subtitle': 'MCP servers in this profile, whether they are connected, and the tools each adds to every request. Turn a server on or off, or connect it again. MCP servers add tools, not skills.',
         'mcp.empty': 'No MCP servers are set up. Add one with a configuration bundle (the dsh-doc skill explains how) or in Settings.',
         'mcp.summary': '{count} servers · {tools} tools · ~{tokens} of the ~{all} tokens all tools take per request',
         'mcp.tools': '{count} tools · ~{tokens} tokens',
-        'mcp.noTools': 'No tools from this server right now.',
+        'mcp.noTools': 'No tools right now.',
         'mcp.refresh': 'Refresh',
         'mcp.statusUnknown': 'Live status is not available here; the status shown is inferred from the registered tools.',
         'mcp.s.connected': 'Connected',
@@ -289,6 +289,25 @@ window.__ModuleLoader__.load({
         'mcp.nextRetry': 'Next attempt',
         'mcp.error': 'Last error',
         'mcp.toolsHead': 'Tools',
+        'mcp.turnOn': 'Turn {name} on',
+        'mcp.turnOff': 'Turn {name} off',
+        'mcp.connect': 'Connect',
+        'mcp.reconnect': 'Reconnect',
+        'mcp.retryNow': 'Retry now',
+        'mcp.busy.connect': 'Connecting…',
+        'mcp.busy.enable': 'Turning on…',
+        'mcp.busy.disable': 'Turning off…',
+        'mcp.saved.restart': 'Saved. It takes effect the next time DSH starts.',
+        'mcp.scope': 'On/off is saved in your profile and applies to every session. Connect opens a new connection and resets the retry count.',
+        'mcp.offHint': 'Off: this server is not running and adds no tools.',
+        'mcp.credHint': 'The server is waiting for credentials it references. Add them, then connect.',
+        'mcp.note.plugin': 'A plugin adds this server while it runs. To turn the server off, turn off that plugin in Plugins.',
+        'mcp.note.preset': 'This server comes from an agent preset or is defined more than once, so it cannot be switched here.',
+        'mcp.note.protected': 'This server cannot be switched off here.',
+        'mcp.note.no-manager': 'Plugin management is not available in this profile, so this server cannot be switched here.',
+        'mcp.note.no-editor': 'MCP settings cannot be edited in this profile, so this server cannot be switched here.',
+        'mcp.note.removed': 'This server was removed; DSH is still cleaning up after it.',
+        'mcp.note.unknown': 'The panel cannot tell what runs this server, so it cannot control it.',
       },
       zh: {
         'title': '上下文面板',
@@ -508,11 +527,11 @@ window.__ModuleLoader__.load({
         'td.schema': '查看 JSON Schema',
         'td.hideSchema': '收起 JSON Schema',
         'td.truncated': '已截断。',
-        'mcp.subtitle': '此配置档中的 MCP 服务器、连接状态，以及每个服务器在每次请求中添加的工具。MCP 服务器提供工具，不提供技能。此视图只读。',
+        'mcp.subtitle': '此配置档中的 MCP 服务器、连接状态，以及每个服务器在每次请求中添加的工具。可以开关服务器，或重新连接。MCP 服务器提供工具，不提供技能。',
         'mcp.empty': '还没有设置 MCP 服务器。可以用配置包添加（dsh-doc 技能有说明），或在设置中添加。',
         'mcp.summary': '{count} 个服务器 · {tools} 个工具 · 占全部工具每次请求约 {all} tokens 中的约 {tokens}',
         'mcp.tools': '{count} 个工具 · 约 {tokens} tokens',
-        'mcp.noTools': '这个服务器目前没有工具。',
+        'mcp.noTools': '目前没有工具。',
         'mcp.refresh': '刷新',
         'mcp.statusUnknown': '此处无法读取实时状态；显示的状态是根据已注册的工具推断的。',
         'mcp.s.connected': '已连接',
@@ -546,6 +565,25 @@ window.__ModuleLoader__.load({
         'mcp.nextRetry': '下次尝试',
         'mcp.error': '最近错误',
         'mcp.toolsHead': '工具',
+        'mcp.turnOn': '开启 {name}',
+        'mcp.turnOff': '关闭 {name}',
+        'mcp.connect': '连接',
+        'mcp.reconnect': '重新连接',
+        'mcp.retryNow': '立即重试',
+        'mcp.busy.connect': '连接中…',
+        'mcp.busy.enable': '开启中…',
+        'mcp.busy.disable': '关闭中…',
+        'mcp.saved.restart': '已保存，下次启动 DSH 时生效。',
+        'mcp.scope': '开关会保存到你的配置档，对所有会话生效。“连接”会建立新连接并重置重试次数。',
+        'mcp.offHint': '已关闭：这个服务器没有运行，不提供任何工具。',
+        'mcp.credHint': '服务器在等待它引用的凭据。添加凭据后再连接。',
+        'mcp.note.plugin': '这个服务器由某个插件在运行时添加。要关闭它，请在插件页关闭那个插件。',
+        'mcp.note.preset': '这个服务器来自智能体预设，或被定义了不止一次，因此无法在这里开关。',
+        'mcp.note.protected': '这个服务器无法在这里关闭。',
+        'mcp.note.no-manager': '此配置档不支持插件管理，因此无法在这里开关这个服务器。',
+        'mcp.note.no-editor': '此配置档无法编辑 MCP 设置，因此无法在这里开关这个服务器。',
+        'mcp.note.removed': '这个服务器已被移除，DSH 仍在清理。',
+        'mcp.note.unknown': '面板无法确定是什么在运行这个服务器，因此无法控制它。',
       },
     }
 
@@ -898,6 +936,13 @@ window.__ModuleLoader__.load({
 .dcp-mcp-view{display:flex;flex-direction:column;gap:12px}
 .dcp-mcp .dcp-mcp-body{border-top:1px solid ${BORDER};padding-top:12px}
 .dcp-mcp-tools{max-height:300px}
+.dcp-mcp-connect{padding:3px 10px;flex:none}
+.dcp-mcp-actions{display:flex;gap:8px;flex-wrap:wrap}
+.dcp-mcp-msg{padding:0 12px 10px}
+.dcp-mcp-inline{padding:0 12px 10px 42px;margin-top:-6px}
+.dcp-mcp[data-off="true"] .dcp-group-title .dcp-mono{opacity:.6}
+.dcp-mcp .dcp-group-title{flex-wrap:wrap;row-gap:2px}
+.dcp-mcp .dcp-group-title>span:first-child{flex:0 1 auto;min-width:3ch}
 .dcp-skill-btn{border:0;background:transparent;padding:0;text-align:left;cursor:pointer}
 .dcp-skill-btn:hover{text-decoration:underline}
 .dcp-tab-detail{border-top:1px solid ${BORDER}}
@@ -1868,8 +1913,12 @@ window.__ModuleLoader__.load({
       return 'off'
     }
 
-    function McpServerCard({ server, t, open, onToggle, compact }) {
-      const status = server.status ?? { state: 'unknown' }
+    const MCP_TRANSITIONAL = new Set(['connecting', 'reconnecting'])
+
+    function McpServerCard({ server, t, open, onToggle, compact, busy, failure, notice, onAction }) {
+      // While a connect or turn-on is in flight, show it as connecting rather than the stale state.
+      const status = busy === 'connect' || busy === 'enable' ? { state: 'connecting' } : server.status ?? { state: 'unknown' }
+      const control = server.control ?? { enabled: true, toggle: false, connect: false }
       const visible = server.tools.filter(tool => !tool.hidden)
       const statusText = [t(`mcp.s.${status.state}`) || status.state]
       if (status.state === 'reconnecting' && typeof status.attempt === 'number') statusText.push(t('mcp.attempt', { attempt: status.attempt, max: status.maxAttempts ?? '?' }))
@@ -1887,20 +1936,45 @@ window.__ModuleLoader__.load({
       if (status.connectedAt) fact('at', t('mcp.connected'), whenText(status.connectedAt, t))
       if (status.nextRetryAtMs) fact('retry', t('mcp.nextRetry'), whenText(status.nextRetryAtMs, t))
       const reason = status.reason ? t(`mcp.reason.${status.reason}`) : ''
-      return h('div', { className: 'dcp-group dcp-mcp', 'data-active': status.state === 'connected' ? 'true' : 'false' },
+
+      // Connect is offered in the row whenever the server should be running but is not connected.
+      const canConnect = control.connect && busy === undefined
+      const rowConnect = canConnect && status.state !== 'connected' && status.state !== 'connecting'
+      const connectLabel = status.state === 'reconnecting' ? t('mcp.retryNow') : status.state === 'connected' ? t('mcp.reconnect') : t('mcp.connect')
+      const connectButton = (extra) => h('button', {
+        type: 'button', className: `dcp-btn${extra ?? ''}`, disabled: !canConnect, onClick: () => onAction(server.name, 'connect'),
+      }, connectLabel)
+
+      return h('div', { className: 'dcp-group dcp-mcp', 'data-active': status.state === 'connected' ? 'true' : 'false', 'data-off': control.enabled ? 'false' : 'true' },
         h('div', { className: 'dcp-group-row' },
           h('button', { type: 'button', className: 'dcp-group-toggle', 'aria-expanded': open ? 'true' : 'false', onClick: onToggle },
             h(Chevron, { 'data-open': open ? 'true' : 'false', className: 'dcp-icon dcp-chev' }),
             h('span', { className: 'dcp-status-dot', 'data-tone': statusTone(status.state), 'aria-hidden': true }),
             h('span', { className: 'dcp-group-text' },
               h('span', { className: 'dcp-group-title' }, h('span', { className: 'dcp-mono' }, server.name), h('span', { className: 'dcp-tag', 'data-tone': statusTone(status.state) }, statusText.join(' · '))),
-              h('span', { className: 'dcp-group-sub' }, visible.length > 0 ? t('mcp.tools', { count: visible.length, tokens: formatTokens(server.tokens) }) : t('mcp.noTools'))))),
+              h('span', { className: 'dcp-group-sub' }, busy !== undefined ? t(`mcp.busy.${busy}`)
+                : visible.length > 0 ? t('mcp.tools', { count: visible.length, tokens: formatTokens(server.tokens) }) : t('mcp.noTools')))),
+          rowConnect && !compact ? connectButton(' dcp-mcp-connect') : null,
+          control.toggle ? h(Switch, {
+            checked: control.enabled,
+            busy: busy === 'enable' || busy === 'disable',
+            disabled: busy !== undefined,
+            label: t(control.enabled ? 'mcp.turnOff' : 'mcp.turnOn', { name: server.name }),
+            onChange: on => onAction(server.name, on ? 'enable' : 'disable'),
+          }) : null),
+        rowConnect && compact ? h('div', { className: 'dcp-mcp-inline' }, connectButton(' dcp-mcp-connect')) : null,
+        failure ? h('div', { className: 'dcp-mcp-msg' }, h(Callout, { tone: 'error' }, failure)) : null,
+        notice ? h('div', { className: 'dcp-mcp-msg' }, h(Callout, { tone: 'info' }, notice)) : null,
         open ? h('div', { className: 'dcp-detail dcp-mcp-body' },
-          reason || status.lastError ? h(Callout, { tone: statusTone(status.state) === 'error' ? 'error' : 'warn' },
+          !control.enabled ? h('div', { className: 'dcp-muted' }, t('mcp.offHint')) : null,
+          control.enabled && (reason || status.lastError) ? h(Callout, { tone: statusTone(status.state) === 'error' ? 'error' : 'warn' },
             reason ? h('div', null, reason) : null,
             status.lastError ? h('div', null, h('strong', null, `${t('mcp.error')}: `), h('span', { className: 'dcp-mono' }, status.lastError)) : null) : null,
+          status.state === 'waiting-credentials' ? h('div', { className: 'dcp-muted' }, t('mcp.credHint')) : null,
           status.derived ? h('div', { className: 'dcp-faint' }, t('mcp.statusUnknown')) : null,
           h('dl', { className: 'dcp-facts' }, ...facts),
+          control.connect && status.state === 'connected' ? h('div', { className: 'dcp-mcp-actions' }, connectButton()) : null,
+          control.note ? h('div', { className: 'dcp-faint' }, t(`mcp.note.${control.note}`)) : null,
           server.tools.length > 0 ? h('div', { className: 'dcp-field' },
             h('div', { className: 'dcp-label' }, t('mcp.toolsHead')),
             h('ul', { className: compact ? 'dcp-skills dcp-mcp-tools' : 'dcp-preview dcp-mcp-tools', style: { listStyle: 'none', margin: 0 } }, server.tools.map(tool => h('li', {
@@ -1911,6 +1985,36 @@ window.__ModuleLoader__.load({
     function McpView({ t, sessionId, compact }) {
       const { data, error, loading, reload } = useRoute('mcp/state', { sessionId }, [sessionId])
       const [open, setOpen] = useState({})
+      const [busy, setBusy] = useState({})
+      const [failures, setFailures] = useState({})
+      const [notices, setNotices] = useState({})
+      const [pollUntil, setPollUntil] = useState(0)
+
+      // After an action, follow the status until no server is still connecting (at most 45 s).
+      const transitional = data !== null && data.servers.some(server => MCP_TRANSITIONAL.has(server.status?.state))
+      useEffect(() => {
+        if (loading || Date.now() >= pollUntil || (!transitional && Object.keys(busy).length === 0)) return undefined
+        const timer = setTimeout(reload, 1500)
+        return () => clearTimeout(timer)
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      }, [data, loading, pollUntil, busy])
+
+      const act = (name, action) => {
+        setBusy(state => ({ ...state, [name]: action }))
+        setFailures(state => { const next = { ...state }; delete next[name]; return next })
+        setNotices(state => { const next = { ...state }; delete next[name]; return next })
+        call('mcp/set', { name, action }).then(result => {
+          if (result?.restart) setNotices(state => ({ ...state, [name]: t('mcp.saved.restart') }))
+          if (action !== 'disable') setOpen(state => ({ ...state, [name]: true }))
+        }, err => {
+          setFailures(state => ({ ...state, [name]: err.message }))
+        }).finally(() => {
+          setBusy(state => { const next = { ...state }; delete next[name]; return next })
+          setPollUntil(Date.now() + 45_000)
+          reload()
+        })
+      }
+
       if (data === null) {
         return error !== null
           ? h(Callout, { tone: 'error' }, error, ' ', h('button', { type: 'button', className: 'dcp-link', onClick: reload }, t('retry')))
@@ -1918,6 +2022,7 @@ window.__ModuleLoader__.load({
       }
       const tools = data.servers.reduce((sum, server) => sum + server.tools.filter(tool => !tool.hidden).length, 0)
       const tokens = data.servers.reduce((sum, server) => sum + server.tokens, 0)
+      const controllable = data.servers.some(server => server.control?.toggle || server.control?.connect)
       return h('div', { className: 'dcp-mcp-view' },
         h('div', { className: 'dcp-budget-head' },
           h('span', { className: 'dcp-muted', style: { flex: 1, minWidth: 0 } }, t('mcp.summary', { count: data.servers.length, tools, tokens: formatTokens(tokens), all: formatTokens(data.total.tokens) })),
@@ -1928,9 +2033,11 @@ window.__ModuleLoader__.load({
           ? h('div', { className: 'dcp-empty dcp-muted' }, t('mcp.empty'))
           : h('div', { className: 'dcp-groups' }, data.servers.map(server => h(McpServerCard, {
             key: server.name, server, t, compact,
+            busy: busy[server.name], failure: failures[server.name], notice: notices[server.name], onAction: act,
             open: open[server.name] ?? (!compact && data.servers.length <= 3),
             onToggle: () => setOpen(state => ({ ...state, [server.name]: !(state[server.name] ?? (!compact && data.servers.length <= 3)) })),
-          }))))
+          }))),
+        controllable ? h('div', { className: 'dcp-faint' }, t('mcp.scope')) : null)
     }
 
     /** Session tab: tools grouped by source, each group expandable. */

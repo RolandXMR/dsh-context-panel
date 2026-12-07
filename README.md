@@ -1,6 +1,6 @@
 # dsh-context-panel
 
-A [DeepSeek Harness](https://github.com/deepseek-ai) plugin for choosing what goes into an agent's context. Skills can be grouped and switched per session. Tools and MCP servers have read-only views. A system prompt section is planned.
+A [DeepSeek Harness](https://github.com/deepseek-ai) plugin for choosing what goes into an agent's context. Skills can be grouped and switched per session. The Tools view is read-only; MCP servers can be turned on or off and connected again. A system prompt section is planned.
 
 ## Why
 
@@ -41,7 +41,7 @@ When two sources have a skill with the same name, one wins: this project, then c
 
 Skill files are never moved or edited, so Claude Code and other tools that share `~/.agents/skills` are unaffected.
 
-## Tools and MCP (0.6, read-only)
+## Tools (0.6, read-only) and MCP (0.8, with controls)
 
 The page and the right-sidebar tab have three sections: **Skills**, **Tools** and **MCP**.
 
@@ -63,7 +63,12 @@ The page and the right-sidebar tab have three sections: **Skills**, **Tools** an
   - its transport and endpoint or command. Header and environment values are never shown;
   - its tools and their size.
 
-  MCP servers add tools, not skills.
+  Each server can be controlled from its card:
+  - **On/off switch.** Saved in your profile and applied to every session. A server that is its own Loader entry (for example one in your `cordis.patch.yml`) is switched through the plugin manager, like Settings → Plugins does. A server in the MCP server settings has its `enabled` field changed through the config editor; its other fields are kept.
+  - **Connect** (shown as **Retry now** while reconnecting, and **Reconnect** in a connected server's details). It opens a new connection and resets the retry count: the MCP manager's `restart(name)` for managed servers, or a restart of the server's plugin for a Loader entry.
+  - A server that a plugin registers while it runs can be connected again but not switched off here; turn off that plugin instead. Servers from an agent preset cannot be switched here either; the card says why.
+
+  After an action the view follows the status until the server stops connecting. MCP servers add tools, not skills.
 
 ### Where tools come from
 
@@ -91,7 +96,7 @@ The search index is built once per package and cached until the package changes.
 | Catalog updates | A change invalidates the registry cache once. The host appends one replacement catalog at the next step, so the cached prefix stays intact. |
 | Sources | `lib/skills/sources.js` classifies each registry summary from its `source` label, its file or resource folder (the owning package, profile packages first, app paths are built in) and its provider name; results are cached for a few seconds. A second registry read of the global layer alone tells preset skills from host ones and finds shadowed duplicates; it runs only for the All Skills view. |
 | Definitions | Volatile `skillsets` config, saved through the host config editor. Open sessions pick it up without a plugin restart. |
-| Tools and MCP | `lib/tools/`: `runtime.js` reads `ctx.tools.definitions()` for the global layer, the preset scope and the agent. Comparing the three gives each tool's layer, tools it shadows, and tools the agent is restricted from. The session's last `request/header` shows which tools were actually sent. `origins.js` attributes tools to packages. MCP status comes from `connectionStatusOf(fiber)` of the installation's `@deepseek-ai/dsh-mcp-client` for Loader entries and from `mcpManager.list()` for managed servers. Header values, environment values, URL credentials and query strings never leave the Host. Routes: `POST /api/context-panel/tools/{state,detail}` and `mcp/state`. |
+| Tools and MCP | `lib/tools/`: `runtime.js` reads `ctx.tools.definitions()` for the global layer, the preset scope and the agent. Comparing the three gives each tool's layer, tools it shadows, and tools the agent is restricted from. The session's last `request/header` shows which tools were actually sent. `origins.js` attributes tools to packages. MCP status comes from `connectionStatusOf(fiber)` of the installation's `@deepseek-ai/dsh-mcp-client` for Loader entries and from `mcpManager.list()` for managed servers. Header values, environment values, URL credentials and query strings never leave the Host. `mcp-control.js` turns servers on or off and connects them through the owning service: `pluginManager.setPluginEnabled` or `fiber.restart()` for Loader entries, `configEditor.edit` (`servers.<name>.enabled`) or `mcpManager.restart` for managed servers. Routes: `POST /api/context-panel/tools/{state,detail}` and `mcp/{state,set}`. |
 | UI | `client.js` (no build step): a `conversation.input.left` composer button with a portal popover, a `commandUi.decorate` popupSelect on `/skills`, a keyed right-sidebar tab, a `sidebar.panellist` entry plus a `main` page, `--dsw-alias-*` tokens, container queries so both views rescale to their width, and zh/en locale. It talks to `POST /api/context-panel/skills/{state,detail,switch,preset,reset,save}`. A switch runs `/skills` through the command runtime, so it is logged like a typed command. |
 
 ## Layout
@@ -101,7 +106,7 @@ index.js                 Host entry: Config, projection, skills and tools module
 client.js                browser half (right tab + page)
 lib/core/                skillsets (pure matching), state (projection), agents, scope, tokens, api
 lib/skills/              runtime, sources, mask, command, tool, routes, format
-lib/tools/               runtime (tools, layers, MCP servers), origins (tool → package), routes
+lib/tools/               runtime (tools, layers, MCP servers), origins (tool → package), mcp-control (on/off, connect), routes
 test/smoke.mjs           pure + fake-registry tests (npm run check)
 ```
 

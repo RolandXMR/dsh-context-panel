@@ -317,6 +317,7 @@ await test('describe with sources: layers and shadowed skills', async () => {
 
 const { ToolOrigins, literalIndex, mcpParts } = await import('../lib/tools/origins.js')
 const { ToolsRuntime, jsonTokens, parameterRows, plainStatus } = await import('../lib/tools/runtime.js')
+const { McpControl } = await import('../lib/tools/mcp-control.js')
 
 await test('tool origins', async () => {
   const index = literalIndex(`export default { name: 'read' }\nconst TOOL_NAME = "skillset"\ntoolName: z.string().default('workflow')\nif (x === 'grep') {}`)
@@ -441,6 +442,62 @@ await test('tools runtime: layers, hidden, sent, MCP servers', async () => {
   assert.equal(jsonTokens({ a: 'x'.repeat(34) }) > 10, true)
   assert.deepEqual(parameterRows({ properties: { mode: { enum: ['a', 'b'] }, list: { type: 'array', items: { type: 'object', properties: {} } } } }).map(row => row.type), ['"a" | "b"', 'object[]'])
   assert.equal(plainStatus({ state: 'failed', reason: 'gave-up', lastError: 'Authorization: Bearer abcdefghijkl failed' }).lastError.includes('abcdefghijkl'), false)
+})
+
+await test('MCP controls: on/off and connect through the owning service', async () => {
+  const calls = []
+  const restartFiber = { state: 2, restart: async () => { calls.push(['restart-entry']) }, config: { serverName: 'notion', transport: 'streamable-http', url: 'https://mcp.example.com/mcp', headers: { Authorization: 'bearer secret-value' } } }
+  const entry = { id: 'include/panel-mcp-notion', options: { name: '@deepseek-ai/dsh-mcp-client', id: 'panel-mcp-notion', disabled: false }, get disabled() { return this.options.disabled }, fiber: restartFiber }
+  const managerConfig = { servers: { linear: { transport: 'streamable-http', url: 'https://l.example/mcp', headers: {}, enabled: false } } }
+  const managerRow = { options: { name: '@deepseek-ai/dsh-mcp-manager', config: managerConfig }, fiber: {} }
+  const services = {
+    loader: { entries: () => [entry] },
+    pluginManager: {
+      listPlugins: async () => [{ entryId: 'include/panel-mcp-notion', moduleName: '@deepseek-ai/dsh-mcp-client', patchId: 'panel-mcp-notion' }],
+      setPluginEnabled: async (id, enabled) => { calls.push(['plugin', id, enabled]); entry.options.disabled = !enabled; return { application: 'applied', changed: true } },
+    },
+    mcpManager: {
+      config: { servers: { get: () => managerConfig.servers } },
+      list: () => [
+        { name: 'linear', configured: true, status: managerConfig.servers.linear.enabled ? { state: 'connecting', attempt: 0 } : { state: 'disabled' } },
+        { name: 'figma', configured: true, status: { state: 'failed', reason: 'gave-up' } },
+      ],
+      restart: async name => { calls.push(['manager-restart', name]) },
+    },
+    configEditor: {
+      entries: () => [managerRow],
+      edit: async (row, change) => { const next = change(structuredClone(row.options.config), {}); calls.push(['edit', next.servers.linear.enabled]); managerConfig.servers = next.servers },
+    },
+  }
+  const ctx = { tools: { definitions: () => [], get: () => undefined }, get: name => services[name], logger: { warn() {}, debug() {} } }
+  const sources = new SourceResolver({ home: '/u', env: {} })
+  const runtime = new ToolsRuntime(ctx, { sources, origins: new ToolOrigins(ctx, sources, { candidates: () => [] }), mcpStatus: () => () => ({ current: () => ({ state: 'failed', reason: 'gave-up' }) }) })
+  runtime.definedIn = () => ({ kind: 'profile', file: '~/p.yml' })
+  const control = new McpControl(ctx, runtime)
+  const state = await runtime.servers(undefined)
+  await control.annotate(state.servers)
+  const by = new Map(state.servers.map(server => [server.name, server.control]))
+  assert.deepEqual(by.get('notion'), { enabled: true, toggle: true, connect: true })
+  assert.deepEqual(by.get('linear'), { enabled: false, toggle: true, connect: false })
+  assert.deepEqual(by.get('figma'), { enabled: true, toggle: false, connect: true, note: 'plugin' })
+  assert.equal(JSON.stringify(state).includes('secret'), false)
+
+  assert.deepEqual(await control.run('notion', 'connect'), { ok: true, pending: false })
+  await control.run('notion', 'disable')
+  assert.equal(entry.disabled, true)
+  await assert.rejects(control.run('notion', 'connect'), /turned off/u)
+  await control.run('notion', 'enable')
+  await control.run('linear', 'enable')
+  assert.equal(managerConfig.servers.linear.enabled, true)
+  assert.equal(managerConfig.servers.linear.url, 'https://l.example/mcp', 'other fields are kept')
+  await control.run('figma', 'connect')
+  await assert.rejects(control.run('figma', 'disable'), /plugin/u)
+  await assert.rejects(control.run('nope', 'connect'), /not found/u)
+  await assert.rejects(control.run('notion', 'explode'), /Unknown action/u)
+  assert.deepEqual(calls, [['restart-entry'], ['plugin', 'include/panel-mcp-notion', false], ['plugin', 'include/panel-mcp-notion', true], ['edit', true], ['manager-restart', 'figma']])
+
+  services.pluginManager.setPluginEnabled = async () => ({ application: 'failed', error: { code: 'unaddressable' } })
+  await assert.rejects(control.run('notion', 'disable'), /cannot be switched here/u)
 })
 
 console.log(`ok - ${passed} smoke tests passed`)

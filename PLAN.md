@@ -18,6 +18,8 @@ Status: step 1 (skills) implemented in 0.1.0. See README.md for the shipped desi
 
 0.7.0: the All Skills and Tools list views own the page height instead of the page body scrolling: the source column and the list scroll independently, and the column folds away with a chevron in its header (a **Sources** button in the toolbar restores it). Every source group in the column folds its own entries with a caret, because the Tools view lists many plugin sources; fold state is remembered per section. The composer chip's All preset label is title-cased to match the view name.
 
+0.8.0: MCP controls (`lib/tools/mcp-control.js`, route `mcp/set`). On/off is global and saved: Loader-entry servers through `pluginManager.setPluginEnabled`, MCP-manager servers through `configEditor.edit` of `servers.<name>.enabled`. Connect restarts the entry's fiber or calls `mcpManager.restart`. Plugin-registered servers get connect only. The client polls `mcp/state` after an action while any server is connecting.
+
 ## 1. Purpose
 
 One place to control **what goes into an agent's context**: skills, tools and the system prompt. Control works at two levels:

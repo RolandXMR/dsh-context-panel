@@ -1,6 +1,6 @@
 # Context Panel
 
-Choose what goes into an agent's context. **Skills** can be grouped and switched per session. **Tools** and **MCP** servers have read-only views. A system prompt section is planned.
+Choose what goes into an agent's context. **Skills** can be grouped and switched per session. **Tools** has a read-only view, and **MCP** servers can be turned on or off and connected again. A system prompt section is planned.
 
 ## Skill groups
 
@@ -69,5 +69,7 @@ The **MCP** section lists each MCP server with:
 - where it is set up: your profile, a bundle, the MCP settings, or a plugin;
 - its transport and endpoint or command. Header and environment values are hidden;
 - the tools it adds and their size.
+
+Each card has an **on/off switch**, saved in your profile for every session, and a **Connect** button when the server is not connected (**Retry now** while it is reconnecting). Connecting opens a new connection and resets the retry count. A server that a plugin adds while it runs can be connected again but is turned off by turning off that plugin.
 
 MCP servers add tools, not skills.
