@@ -33,7 +33,7 @@ The skill registry merges several providers. The panel names each skill's source
 | This project | `<project>/.dsh/skills`, `<project>/.agents/skills` | The project is the nearest ancestor of the session's folder with `.git`. Only sessions in that workspace see them. |
 | Custom folders | `customSkillDirs` of the skill loader | Shown by folder. A preset that ships its own skills points this at its packaged `skills/` folder, so those skills (`dsh-doc` in the standard preset) are listed here. |
 | Your skills folders | `~/.dsh/skills`, `~/.agents/skills` | Read in every workspace. The panel notes when another agent's folder (for example `~/.claude/skills`) is a link to `~/.agents/skills`, and when a skill entry is itself a link. |
-| Installed plugins | a plugin package in the profile | Found from the skill file's package, or the provider name. Shows the plugin title, version, and the source folder of a `link:` install. |
+| Installed plugins | a plugin package in the profile | Found from the skill file's package, or the provider name. Named by its package (`dsh-session-handoff`), with the plugin's own title in the tooltip, plus the version and the source folder of a `link:` install. |
 | Built into DSH | skill files packaged in the app (`app.asar`), or a provider named by an `@deepseek-ai/*` package that is not installed in the profile | The Office skills (`@deepseek-ai/dsh-skill-office`, provider `dsh-office`, `source: bundled`), and provider-only skills such as the DSH badge and plugin recommendations when their bundles are mounted. |
 | Other | anything else | A provider the panel cannot trace to a file or package. |
 
@@ -76,7 +76,7 @@ The page and the right-sidebar tab have three sections: **Skills**, **Tools** an
 |---|---|
 | MCP | The tool name `mcp__<server>__<tool>`, matched against the servers known to the Loader and the MCP manager. |
 | Builtin | The owning package is inside the app or is an `@deepseek-ai/*` package. Most of these are mounted by the agent preset, for example `dsh-tool-fs` or `dsh-tool-subagent`. |
-| Plugin | The owning package is installed in the profile, for example dsh-browser, ui-ux-pro-max or Session handoff. |
+| Plugin | The owning package is installed in the profile, for example `dsh-browser`, `dsh-ui-ux-pro-max` or `dsh-session-handoff`. A plugin is listed by its package name; its display title is in the tooltip. |
 | Other | Nothing running claims the tool. |
 
 The tool registry does not record which plugin registered a tool, so the panel works it out:

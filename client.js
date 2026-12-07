@@ -630,16 +630,43 @@ window.__ModuleLoader__.load({
       if (typeof title === 'string') return title
       return title[t('lang')] ?? title.en ?? Object.values(title)[0] ?? ''
     }
-    /** Short label of one source entry: the folder path, or the plugin / package title. */
+    /**
+     * Package name of a plugin source, or undefined for the other kinds. A plugin
+     * is labelled by its package, so two plugins with similar titles stay apart.
+     */
+    function pluginName(origin) {
+      if (origin?.kind !== 'plugin') return undefined
+      const name = origin.package?.name
+      return typeof name === 'string' && name !== '' ? name : undefined
+    }
+    /** The package's display title, when the label is not already it. */
+    function originTitle(origin, t) {
+      if (origin === undefined || origin === null) return ''
+      const title = pickTitle(origin.title, t)
+      return title === (pluginName(origin) ?? '') ? '' : title
+    }
+    /** Short label of one source entry: the folder path, the plugin's package, or a title. */
     function originLabel(origin, t) {
       if (origin === undefined || origin === null) return ''
       if (FOLDER_KINDS.includes(origin.kind)) return origin.root ?? t(`kind.${origin.kind}`)
-      return pickTitle(origin.title, t)
+      return pluginName(origin) ?? pickTitle(origin.title, t)
     }
-    /** Label with its kind, for tooltips: "Installed plugins · Session handoff". */
+    /** Tooltip of a source entry: the folder path, or the package behind a title. */
+    function originTooltip(origin, t) {
+      if (origin === undefined || origin === null) return undefined
+      if (origin.kind === 'mcp') return origin.server
+      const name = origin.package?.name
+      const title = pickTitle(origin.title, t)
+      if (name === undefined) return title
+      // A plugin is labelled by its package, so the tooltip adds the title; a
+      // built-in is labelled by its title, so the tooltip adds the package.
+      if (origin.kind !== 'plugin') return name
+      return title === '' || title === name ? name : `${name} · ${title}`
+    }
+    /** Label with its kind, for tooltips: "Installed plugins · dsh-session-handoff · Session handoff". */
     function originText(origin, t) {
       if (origin === undefined || origin === null) return ''
-      return `${t(`kind.${origin.kind}`)} · ${originLabel(origin, t)}`
+      return [t(`kind.${origin.kind}`), originLabel(origin, t), originTitle(origin, t)].filter(Boolean).join(' · ')
     }
     function KindIcon({ kind }) {
       const paths = {
@@ -1577,7 +1604,7 @@ window.__ModuleLoader__.load({
             else if (entry.root?.sharedWith?.length > 0) note = t('root.shared', { apps: entry.root.sharedWith.join(', ') })
             else if (entry.origin?.package?.version) note = `v${entry.origin.package.version}`
             return facetButton(entry.key, facet === entry.key, entry.label, entry.count, null, note,
-              entry.root?.display ?? entry.origin?.package?.name)
+              entry.root?.display ?? originTooltip(entry.origin, t))
           }),
         })))
 
@@ -1650,11 +1677,11 @@ window.__ModuleLoader__.load({
     function toolOriginLabel(origin, t) {
       if (origin === undefined || origin === null) return ''
       if (origin.kind === 'mcp') return origin.server ?? pickTitle(origin.title, t)
-      return pickTitle(origin.title, t)
+      return pluginName(origin) ?? pickTitle(origin.title, t)
     }
     function toolOriginText(origin, t) {
       if (origin === undefined || origin === null) return ''
-      return `${t(`tkind.${origin.kind}`)} · ${toolOriginLabel(origin, t)}`
+      return [t(`tkind.${origin.kind}`), toolOriginLabel(origin, t), originTitle(origin, t)].filter(Boolean).join(' · ')
     }
     function shortId(id) {
       return typeof id === 'string' && id.length > 14 ? `${id.replace(/^session-/u, '').slice(0, 8)}…` : String(id ?? '')
@@ -1871,7 +1898,7 @@ window.__ModuleLoader__.load({
           count: bucket.count, current: facet, folded: folds.folded(bucket.kind),
           onFold: () => folds.toggle(bucket.kind),
           entries: bucket.entries.map(entry => facetButton(entry.key, entry.label, entry.count, null,
-            `~${formatTokens(entry.tokens)}${bucket.kind === 'plugin' && entry.origin?.package?.version ? ` · v${entry.origin.package.version}` : ''}`, entry.origin?.package?.name)),
+            `~${formatTokens(entry.tokens)}${bucket.kind === 'plugin' && entry.origin?.package?.version ? ` · v${entry.origin.package.version}` : ''}`, originTooltip(entry.origin, t))),
         })))
 
       const bar = h('div', { className: 'dcp-lib-tools' },

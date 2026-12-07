@@ -30,6 +30,8 @@ Status: step 1 (skills) implemented in 0.1.0. See README.md for the shipped desi
 
 0.8.5: the tool source buckets are named Builtin, Plugin, MCP and Other (zh 内置 / 插件 / MCP / 其他) instead of Built into DSH / Installed plugins / MCP servers / Other, which reads better under the small-caps headings and in the narrow column. Skill sources keep their own names.
 
+0.8.6: plugin sources are labelled by package name (`dsh-context-panel`, `dsh-session-handoff`) instead of the package's `locale/*.json` title (Context Panel, Session handoff), in both the Library and the Tools column and in the skill and tool rows; the title moves into the tooltip, so `Installed plugins · dsh-session-handoff · Session handoff`. Built-in packages keep their English title as the label, with the package name in the tooltip.
+
 ## 1. Purpose
 
 One place to control **what goes into an agent's context**: skills, tools and the system prompt. Control works at two levels:
