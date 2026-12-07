@@ -862,6 +862,8 @@ window.__ModuleLoader__.load({
 .dcp-lib{--dcp-src-w:250px;display:grid;grid-template-columns:var(--dcp-src-w) minmax(0,1fr);gap:20px;align-items:stretch;flex:1;min-height:0;transition:--dcp-src-w var(--dcp-dur-slow) var(--dcp-ease),gap var(--dcp-dur-slow) var(--dcp-ease)}
 .dcp-lib[data-sources="closed"]{--dcp-src-w:0px;gap:0}
 .dcp-facets{display:flex;flex-direction:column;gap:1px;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;padding:0 8px 8px 0;border-right:1px solid ${BORDER};transition:opacity var(--dcp-dur-fast) var(--dcp-ease),border-color var(--dcp-dur-fast) var(--dcp-ease),visibility 0s linear 0s}
+/* Same reason as .dcp-lib-scroll: a long source list has to grow and scroll, not squash. */
+.dcp-facets>*{flex:none}
 .dcp-lib[data-sources="closed"]>.dcp-facets{overflow:hidden;opacity:0;visibility:hidden;border-right-color:transparent;transition:opacity var(--dcp-dur-fast) var(--dcp-ease),border-color var(--dcp-dur-fast) var(--dcp-ease),visibility 0s linear var(--dcp-dur-slow)}
 .dcp-facets-head{display:flex;align-items:center;gap:6px;padding:4px 4px 2px 10px}
 .dcp-facets-head .dcp-nav-label{flex:1;min-width:0;padding:6px 0 4px}
@@ -893,7 +895,11 @@ window.__ModuleLoader__.load({
 .dcp-facet[data-empty="true"] .dcp-facet-label{color:var(--dsw-alias-label-tertiary,inherit)}
 .dcp-kind-icon{color:var(--dsw-alias-label-tertiary,inherit)}
 .dcp-lib-main{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+/* The column is a flex container, so its children would shrink to fit instead of
+   overflowing: the list would be clipped and the column could never scroll. Keep
+   every child at its natural height and let this element do the scrolling. */
 .dcp-lib-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding-right:6px}
+.dcp-lib-scroll>*{flex:none}
 .dcp-lib-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dcp-lib-tools .dcp-search{flex:1;min-width:200px}
 .dcp-select{font:inherit;font-size:12px;color:inherit;background:var(--dsw-alias-bg-layer-1,transparent);border:1px solid var(--dsw-alias-border-l3,rgba(127,127,127,.3));border-radius:8px;padding:5px 8px;cursor:pointer;max-width:220px}

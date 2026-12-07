@@ -40,6 +40,8 @@ Status: step 1 (skills) implemented in 0.1.0. See README.md for the shipped desi
 
 0.8.10: the **Empty** group goes away again: a folder with no skills is not listed at all, so the Library column carries only sources that hold skills, the same rule the Tools column follows. The `kind.empty` strings and the icon that went with them are gone, and the folders DSH reads are still seeded into the column (that is what keeps their precedence rank and lets a folder entry merge with its skills), but zero-count entries are filtered out before rendering. The README table stays the reference for which folders DSH reads.
 
+0.8.11: the Library list scrolls again. `.dcp-lib-scroll` is a flex column, and a flex child shrinks before it overflows, so with 212 skills the list was squeezed to the height of the column, cut off by `overflow:hidden`, and the column had nothing to scroll (`scrollHeight === clientHeight`). Its children now keep their natural height (`flex:none`) and the column owns the y-axis as intended; the Tools list shares that column and is fixed with it. The source column gets the same rule so a long source list cannot squash its own rows.
+
 ## 1. Purpose
 
 One place to control **what goes into an agent's context**: skills, tools and the system prompt. Control works at two levels:
