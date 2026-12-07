@@ -669,6 +669,10 @@ window.__ModuleLoader__.load({
     const BORDER = 'var(--dsw-alias-border-l2,rgba(127,127,127,.2))'
     const CSS = `
 .dcp-root{container-type:inline-size;container-name:dcp;min-height:100%;font-size:13px;line-height:1.45;color:var(--dsw-alias-label-primary,inherit);box-sizing:border-box;-webkit-font-smoothing:antialiased}
+/* motion: DSH's own durations and easing, with literal fallbacks for the web build */
+.dcp-root{--dcp-dur:var(--ds-transition-duration,.2s);--dcp-dur-fast:var(--ds-transition-duration-fast,.1s);--dcp-dur-slow:var(--ds-transition-duration-slow,.3s);--dcp-ease:var(--ds-ease-in-out,cubic-bezier(.4,0,.2,1));--dcp-ease-out:cubic-bezier(.2,.8,.2,1)}
+@keyframes dcp-view-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+@keyframes dcp-reveal{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:none}}
 .dcp-root *,.dcp-root *::before,.dcp-root *::after{box-sizing:border-box}
 .dcp-root button{font:inherit;color:inherit}
 .dcp-tab{display:flex;flex-direction:column;gap:14px;padding:12px 12px 20px}
@@ -721,10 +725,10 @@ window.__ModuleLoader__.load({
 .dcp-group{border:1px solid ${BORDER};border-radius:10px;background:var(--dsw-alias-bg-layer-1,transparent);overflow:hidden;transition:border-color .15s}
 .dcp-group[data-active="true"]{border-color:var(--dsw-alias-border-l3,rgba(127,127,127,.35))}
 .dcp-group-row{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;min-height:52px}
-.dcp-group-toggle{flex:1;min-width:0;display:flex;align-items:center;gap:6px;border:0;background:transparent;text-align:left;padding:6px 6px;border-radius:7px;cursor:pointer}
+.dcp-group-toggle{flex:1;min-width:0;display:flex;align-items:center;gap:6px;border:0;background:transparent;text-align:left;padding:6px 6px;border-radius:7px;cursor:pointer;transition:background var(--dcp-dur-fast) var(--dcp-ease)}
 .dcp-group-toggle:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.08))}
 .dcp-group-toggle:disabled{cursor:default;background:transparent}
-.dcp-chev{color:var(--dsw-alias-label-tertiary,inherit);transition:transform .15s}
+.dcp-chev{color:var(--dsw-alias-label-tertiary,inherit);transition:transform var(--dcp-dur) var(--dcp-ease)}
 .dcp-chev[data-open="true"]{transform:rotate(90deg)}
 .dcp-group-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .dcp-group-title{display:flex;align-items:center;gap:6px;min-width:0;font-weight:600}
@@ -774,7 +778,7 @@ window.__ModuleLoader__.load({
 /* List views own the height: the sources column and the list scroll apart. */
 .dcp-page-body[data-split="true"]{overflow:hidden}
 .dcp-page-body[data-split="true"]>.dcp-page-inner{height:100%;display:flex;flex-direction:column;min-height:0}
-.dcp-page-inner{max-width:1120px;margin:0 auto;padding:16px 32px 24px}
+.dcp-page-inner{max-width:1120px;margin:0 auto;padding:16px 32px 24px;animation:dcp-view-in var(--dcp-dur-fast) var(--dcp-ease-out) 1}
 .dcp-cols{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:20px;align-items:start}
 .dcp-nav{display:flex;flex-direction:column;gap:2px;position:sticky;top:0}
 .dcp-nav-label{font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--dsw-alias-label-tertiary,inherit);padding:10px 10px 4px}
@@ -825,29 +829,35 @@ window.__ModuleLoader__.load({
 
 /* page views: All Skills | Groups */
 .dcp-subtabs{display:flex;gap:20px;border-bottom:1px solid ${BORDER}}
-.dcp-subtab{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;padding:6px 0 9px;margin-bottom:-1px;border-bottom:2px solid transparent;font-size:13px;font-weight:500;cursor:pointer;color:var(--dsw-alias-label-secondary,inherit)}
+.dcp-subtab{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;padding:6px 0 9px;margin-bottom:-1px;border-bottom:2px solid transparent;font-size:13px;font-weight:500;cursor:pointer;color:var(--dsw-alias-label-secondary,inherit);transition:color var(--dcp-dur-fast) var(--dcp-ease),border-color var(--dcp-dur-fast) var(--dcp-ease)}
 .dcp-subtab:hover{color:var(--dsw-alias-label-primary,inherit)}
 .dcp-subtab[aria-selected="true"]{color:var(--dsw-alias-label-primary,inherit);border-bottom-color:var(--dsw-alias-label-primary,currentColor)}
 .dcp-count{font-size:11px;font-weight:500;color:var(--dsw-alias-label-tertiary,inherit);font-variant-numeric:tabular-nums}
 .dcp-tag[data-tone="warn"]{background:var(--dsw-alias-state-warn-tertiary,rgba(220,160,0,.14));color:var(--dsw-alias-state-warn-label,inherit)}
 
 /* all skills */
-.dcp-lib{display:grid;grid-template-columns:minmax(210px,250px) minmax(0,1fr);gap:20px;align-items:stretch;flex:1;min-height:0}
-.dcp-lib[data-sources="closed"]{grid-template-columns:minmax(0,1fr)}
-.dcp-facets{display:flex;flex-direction:column;gap:1px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 8px 8px 0;border-right:1px solid ${BORDER}}
+/* the column keeps its width in a registered property, so folding it can be animated */
+@property --dcp-src-w{syntax:"<length>";inherits:false;initial-value:250px}
+.dcp-lib{--dcp-src-w:250px;display:grid;grid-template-columns:var(--dcp-src-w) minmax(0,1fr);gap:20px;align-items:stretch;flex:1;min-height:0;transition:--dcp-src-w var(--dcp-dur-slow) var(--dcp-ease),gap var(--dcp-dur-slow) var(--dcp-ease)}
+.dcp-lib[data-sources="closed"]{--dcp-src-w:0px;gap:0}
+.dcp-facets{display:flex;flex-direction:column;gap:1px;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;padding:0 8px 8px 0;border-right:1px solid ${BORDER};transition:opacity var(--dcp-dur-fast) var(--dcp-ease),border-color var(--dcp-dur-fast) var(--dcp-ease),visibility 0s linear 0s}
+.dcp-lib[data-sources="closed"]>.dcp-facets{overflow:hidden;opacity:0;visibility:hidden;border-right-color:transparent;transition:opacity var(--dcp-dur-fast) var(--dcp-ease),border-color var(--dcp-dur-fast) var(--dcp-ease),visibility 0s linear var(--dcp-dur-slow)}
 .dcp-facets-head{display:flex;align-items:center;gap:6px;padding:4px 4px 2px 10px}
 .dcp-facets-head .dcp-nav-label{flex:1;min-width:0;padding:6px 0 4px}
 .dcp-facets-fold{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-tertiary,inherit);cursor:pointer}
 .dcp-facets-fold:hover{color:var(--dsw-alias-label-primary,inherit);background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.1))}
 .dcp-facets-fold:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:1px}
-.dcp-facets-open{display:inline-flex;align-items:center;gap:6px;flex:none;border:1px solid var(--dsw-alias-border-l3,rgba(127,127,127,.3));background:transparent;border-radius:8px;padding:5px 9px;font:inherit;font-size:12px;color:var(--dsw-alias-label-secondary,inherit);cursor:pointer;white-space:nowrap}
+.dcp-facets-open{display:inline-flex;align-items:center;gap:6px;flex:none;border:1px solid var(--dsw-alias-border-l3,rgba(127,127,127,.3));background:transparent;border-radius:8px;padding:5px 9px;font:inherit;font-size:12px;color:var(--dsw-alias-label-secondary,inherit);cursor:pointer;white-space:nowrap;animation:dcp-reveal var(--dcp-dur-fast) var(--dcp-ease-out) 1}
 .dcp-facets-open:hover{color:var(--dsw-alias-label-primary,inherit);background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.08))}
 .dcp-facets-open:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:1px}
-.dcp-facet{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;text-align:left;padding:5px 10px;border-radius:7px;cursor:pointer;font-size:13px}
+.dcp-facet{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;text-align:left;padding:5px 10px;border-radius:7px;cursor:pointer;font-size:13px;transition:background var(--dcp-dur-fast) var(--dcp-ease)}
 .dcp-facet:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.08))}
 .dcp-facet[aria-current="true"]{background:var(--dsw-alias-interactive-bg-active,rgba(127,127,127,.16))}
 .dcp-facet:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:-2px}
-.dcp-facet-entries{display:flex;flex-direction:column;gap:1px}
+.dcp-facet-entries{display:flex;flex-direction:column;gap:1px;min-height:0;overflow:hidden}
+/* fold: the entries collapse to their own height instead of popping in and out */
+.dcp-fold{display:grid;grid-template-rows:1fr;visibility:visible;transition:grid-template-rows var(--dcp-dur) var(--dcp-ease),visibility 0s linear 0s}
+.dcp-fold[data-open="false"]{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows var(--dcp-dur) var(--dcp-ease),visibility 0s linear var(--dcp-dur)}
 .dcp-facet-kind{margin-top:8px;font-weight:600}
 .dcp-facet-indent{flex:none;width:14px}
 .dcp-facet-main{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -868,7 +878,7 @@ window.__ModuleLoader__.load({
 .dcp-lib-cols,.dcp-lib-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,190px) minmax(90px,160px) 52px;gap:12px;align-items:center;padding:8px 12px}
 .dcp-lib-cols{font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--dsw-alias-label-tertiary,inherit);padding-top:7px;padding-bottom:7px;border-bottom:1px solid ${BORDER}}
 .dcp-lib-item+.dcp-lib-item{border-top:1px solid ${BORDER}}
-.dcp-lib-row{width:100%;border:0;background:transparent;text-align:left;cursor:pointer}
+.dcp-lib-row{width:100%;border:0;background:transparent;text-align:left;cursor:pointer;transition:background var(--dcp-dur-fast) var(--dcp-ease)}
 .dcp-lib-row:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.06))}
 .dcp-lib-row:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:-2px}
 .dcp-lib-item[data-open="true"]>.dcp-lib-row{background:var(--dsw-alias-card-fill,rgba(127,127,127,.06))}
@@ -880,7 +890,7 @@ window.__ModuleLoader__.load({
 .dcp-lib-src>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dcp-lib-groups{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
 .dcp-lib-size{text-align:right;font-size:12px;color:var(--dsw-alias-label-tertiary,inherit);font-variant-numeric:tabular-nums}
-.dcp-detail{display:flex;flex-direction:column;gap:14px;padding:6px 16px 16px;background:var(--dsw-alias-card-fill,rgba(127,127,127,.06))}
+.dcp-detail{display:flex;flex-direction:column;gap:14px;padding:6px 16px 16px;background:var(--dsw-alias-card-fill,rgba(127,127,127,.06));animation:dcp-reveal var(--dcp-dur-fast) var(--dcp-ease-out) 1}
 .dcp-detail-desc{max-width:760px}
 .dcp-facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 18px;margin:0;font-size:12.5px}
 .dcp-facts dt{color:var(--dsw-alias-label-secondary,inherit)}
@@ -970,7 +980,7 @@ window.__ModuleLoader__.load({
   .dcp-page-head{padding:16px 16px 0}
   .dcp-page-inner{padding:12px 16px 20px}
   .dcp-page-foot-inner{padding:10px 16px}
-  .dcp-lib{grid-template-columns:1fr}
+  .dcp-lib,.dcp-lib[data-sources="closed"]{grid-template-columns:1fr}
   .dcp-facets{display:none}
   .dcp-lib-tools .dcp-facets-select{display:block;max-width:none;flex:1 1 100%}
 }
@@ -997,7 +1007,7 @@ window.__ModuleLoader__.load({
 .dcp-chip-btn:disabled{color:var(--dsw-alias-label-dimmed,#999);cursor:default}
 .dcp-chip-icon{display:inline-flex;flex:none}
 .dcp-chip-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dcp-chip-chev{display:inline-flex;flex:none;color:var(--dsw-alias-label-caption,#999);transition:transform 120ms ease}
+.dcp-chip-chev{display:inline-flex;flex:none;color:var(--dsw-alias-label-caption,#999);transition:transform var(--dcp-dur) var(--dcp-ease)}
 .dcp-chip-btn[aria-expanded="true"] .dcp-chip-chev{transform:rotate(180deg)}
 @container (max-width:460px){.dcp-chip-text{display:none}}
 .dcp-pop{position:fixed;z-index:1200;width:304px;max-width:calc(100vw - 16px);display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;background:var(--dsw-specific-menu,var(--dsw-alias-bg-overlay,var(--dsw-alias-bg-layer-1,#fff)));border:1px solid ${BORDER};box-shadow:var(--dsw-elevation-prominent,0 12px 32px rgba(0,0,0,.18));color:var(--dsw-alias-label-primary,inherit);font-size:13px;line-height:1.45;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);animation:dcp-pop-in 120ms ease-out}
@@ -1424,14 +1434,19 @@ window.__ModuleLoader__.load({
     /** Fold state plus the focus hand-off, so folding never drops the keyboard somewhere else. */
     function useSourcesColumn() {
       const [open, setOpen] = useState(true)
+      const headRef = useRef(null)
       const openRef = useRef(null)
-      const pending = useRef(false)
+      const focusTarget = useRef(null)
       useEffect(() => {
-        if (!pending.current) return
-        pending.current = false
-        try { openRef.current?.focus() } catch { /* not mounted */ }
+        const target = focusTarget.current === 'open' ? openRef.current : focusTarget.current === 'head' ? headRef.current : null
+        focusTarget.current = null
+        try { target?.focus() } catch { /* not mounted */ }
       }, [open])
-      return { open, openRef, fold: () => { pending.current = true; setOpen(false) }, unfold: () => setOpen(true) }
+      return {
+        open, openRef, headRef,
+        fold: () => { focusTarget.current = 'open'; setOpen(false) },
+        unfold: () => { focusTarget.current = 'head'; setOpen(true) },
+      }
     }
 
     /** Folded source groups per section, kept while the page stays open. */
@@ -1466,16 +1481,17 @@ window.__ModuleLoader__.load({
           'aria-expanded': foldable ? (hidden ? 'false' : 'true') : undefined, 'aria-controls': foldable ? id : undefined,
           title: foldable ? t(hidden ? 'lib.groupOpen' : 'lib.groupFold', { label }) : title,
         }, h(KindIcon, { kind }), h('span', { className: 'dcp-facet-label' }, label), h('span', { className: 'dcp-facet-n' }, count)),
-        hidden ? null : h('div', { key: `entries:${kind}`, id, className: 'dcp-facet-entries' }, ...entries),
+        h('div', { key: `entries:${kind}`, className: 'dcp-fold', 'data-open': hidden ? 'false' : 'true' },
+          h('div', { id, className: 'dcp-facet-entries' }, ...entries)),
       ]
     }
 
     /** The column's own header: label plus the button that folds it away. */
-    function SourcesHead({ t, onFold }) {
+    function SourcesHead({ t, onFold, buttonRef }) {
       return h('div', { className: 'dcp-facets-head' },
         h('span', { className: 'dcp-nav-label' }, t('lib.sources')),
         h('button', {
-          type: 'button', className: 'dcp-facets-fold', 'aria-expanded': 'true', 'aria-controls': 'dcp-sources',
+          ref: buttonRef, type: 'button', className: 'dcp-facets-fold', 'aria-expanded': 'true', 'aria-controls': 'dcp-sources',
           title: t('lib.sources.hide'), 'aria-label': t('lib.sources.hide'), onClick: onFold,
         }, h(FoldIcon)))
     }
@@ -1544,7 +1560,7 @@ window.__ModuleLoader__.load({
       h('span', { className: 'dcp-facet-n' }, count))
 
       const column = h('nav', { className: 'dcp-facets', id: 'dcp-sources', 'aria-label': t('lib.sources') },
-        h(SourcesHead, { t, onFold: sources.fold }),
+        h(SourcesHead, { t, onFold: sources.fold, buttonRef: sources.headRef }),
         facetButton('all', facet === 'all', t('lib.allSources'), all.length, null),
         ...facets.flatMap(bucket => facetGroup({
           t, kind: bucket.kind, label: t(`kind.${bucket.kind}`), title: t(`kind.${bucket.kind}.hint`, { cwd: data.cwd ?? '' }),
@@ -1616,7 +1632,7 @@ window.__ModuleLoader__.load({
               ...rows,
               shown.length > limit ? h('button', { key: '__more', type: 'button', className: 'dcp-more', onClick: () => setLimit(Infinity) }, t('showAll', { count: shown.length })) : null)))
 
-      return h('div', { className: 'dcp-lib', 'data-sources': sources.open ? 'open' : 'closed' }, sources.open ? column : null, main)
+      return h('div', { className: 'dcp-lib', 'data-sources': sources.open ? 'open' : 'closed' }, column, main)
     }
 
     // ---- tools + MCP (read-only) ---------------------------------------------------------
@@ -1843,7 +1859,7 @@ window.__ModuleLoader__.load({
       }, extra, h('span', { className: 'dcp-facet-main' }, h('span', { className: 'dcp-facet-label' }, label), note ? h('span', { className: 'dcp-facet-note' }, note) : null),
       h('span', { className: 'dcp-facet-n' }, count))
       const column = h('nav', { className: 'dcp-facets', id: 'dcp-sources', 'aria-label': t('lib.sources') },
-        h(SourcesHead, { t, onFold: sources.fold }),
+        h(SourcesHead, { t, onFold: sources.fold, buttonRef: sources.headRef }),
         facetButton('all', t('lib.allSources'), data.tools.length, null, `~${formatTokens(data.total.tokens)}`),
         ...facets.flatMap(bucket => facetGroup({
           t, kind: bucket.kind, label: t(`tkind.${bucket.kind}`), title: t(`tkind.${bucket.kind}.hint`),
@@ -1884,7 +1900,7 @@ window.__ModuleLoader__.load({
             h('div', { className: 'dcp-label' }, t('tools.hiddenHead', { count: hiddenShown.length })),
             h('div', { className: 'dcp-faint' }, t('tools.hiddenNote')),
             list(hiddenShown)) : null))
-      return h('div', { className: 'dcp-lib', 'data-sources': sources.open ? 'open' : 'closed' }, sources.open ? column : null, main)
+      return h('div', { className: 'dcp-lib', 'data-sources': sources.open ? 'open' : 'closed' }, column, main)
     }
 
     function statusTone(state) {
@@ -2079,7 +2095,7 @@ window.__ModuleLoader__.load({
         const [saving, setSaving] = useState(false)
         const [notice, setNotice] = useState(null)
         const [tick, setTick] = useState(0)
-        const [view, setView] = useState('groups')
+        const [view, setView] = useState('library')
         const [section, setSection] = useState(() => {
           const initial = pendingSection ?? 'skills'
           pendingSection = null
@@ -2208,7 +2224,7 @@ window.__ModuleLoader__.load({
           }, t(`view.${key}`), h('span', { className: 'dcp-count' }, key === 'groups' ? draft.length : (data?.skills?.length ?? ''))))) : h('div', { className: 'dcp-subtabs dcp-subtabs-empty', 'aria-hidden': true }))
         const shell = (inner, foot, split) => h('div', { className: 'dcp-root dcp-page' }, h(Style), head,
           h('div', { className: 'dcp-page-body', 'data-split': split === true ? 'true' : undefined },
-            h('div', { className: 'dcp-page-inner' }, inner)), foot ?? null)
+            h('div', { className: 'dcp-page-inner', key: `${section}:${view}` }, inner)), foot ?? null)
 
         if (section === 'mcp') return shell(h(McpView, { t, sessionId: undefined }))
         if (section === 'tools') {

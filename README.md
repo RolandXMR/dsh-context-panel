@@ -19,10 +19,10 @@ Every session sends its full skill catalog with each request. With about 200 int
   - **Right sidebar → Context Panel** tab: catalog budget meter, All / Default / None presets, and one card per group with its switch, cost, and skills.
   - **Typed commands:** `/skills status` shows the status. `/skills on <id>`, `/skills off <id>`, `/skills all`, `/skills none` and `/skills reset` change the session.
   - **The agent's `skillset` tool:** `list`, `search`, `load`, `enable`, `disable` (skillset `all` switches every group).
-- **Per profile.** The **Context Panel** entry in the left sidebar opens a page with two views:
+- **Per profile.** The **Context Panel** entry in the left sidebar opens a page with two views, starting on **All Skills**:
   - **All Skills:** every skill DSH can load, with its **source**, groups and catalog size. Filter by source, group or text; open a skill for its details (package and version, folder, file path, which loader provides it, whether it is available to every agent preset or only the session's, whether it replaces a same-name skill from another source, who can invoke it) and its instructions. Tick groups per skill, or add every shown skill to a group.
   - **Groups:** define groups, with a live preview of matched skills and their cost. Saving writes the `context-panel` row of the profile's `cordis.patch.yml`.
-  - **Both list views** (All Skills and Tools) give the source column its own scroll axis, so scrolling the list leaves the column where it is, and the column folds away with the chevron in its header (the **Sources** button in the toolbar brings it back). Inside the column a source group is a heading: clicking it folds its entries away and clicking again brings them back, which matters where a plugin group is long; a group holding the selected source stays open.
+  - **Both list views** (All Skills and Tools) give the source column its own scroll axis, so scrolling the list leaves the column where it is, and the column folds away with the chevron in its header (the **Sources** button in the toolbar brings it back). Inside the column a source group is a heading: clicking it folds its entries away and clicking again brings them back, which matters where a plugin group is long; a group holding the selected source stays open. Folding is animated with the same durations and easing as the rest of DSH, and stops animating when the system asks for reduced motion.
 
 ### Where skills come from
 
