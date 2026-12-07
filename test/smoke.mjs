@@ -15,54 +15,42 @@ const test = async (name, fn) => {
 }
 
 const RAW = [
-  { id: 'bytedance', title: 'ByteDance', enabled: false, include: ['bytedance-*', 'bytedcli'] },
-  { id: 'research', title: 'Papers', enabled: false, include: ['paper-reading-workflow'] },
-  { id: 'office', enabled: true, include: ['office*'] },
+  { id: 'bytedance', title: 'Bytedance', include: ['bytedance-*', 'bytedcli'] },
+  { id: 'research', title: 'Papers', include: ['paper-reading-workflow'] },
+  { id: 'default', title: 'Default', include: ['dsh-doc', 'office*', 'paper-reading-workflow'] },
 ]
 
 await test('parse and match', () => {
-  const { skillsets, problems } = parseSkillsets([...RAW, { id: 'Bad Id' }, { id: 'office' }])
+  const { skillsets, problems } = parseSkillsets([...RAW, { id: 'Bad Id' }, { id: 'default' }, { id: 'none' }])
   assert.equal(skillsets.length, 3)
-  assert.equal(problems.length, 2)
+  assert.equal(problems.length, 3, 'bad id, duplicate, reserved')
+  assert.deepEqual(skillsets.map(set => set.enabled), [false, false, true], 'only default starts on')
+  assert.equal(parseSkillsets([{ id: 'a' }, { id: 'b' }]).skillsets.every(set => set.enabled), true, 'no default group: all start on')
   assert.ok(matchesPattern('bytedance-tce', 'bytedance-*'))
   assert.ok(!matchesPattern('bytedcli-x', 'bytedcli'))
-  assert.deepEqual(skillsetsOf('office-docx', skillsets), ['office'])
+  assert.deepEqual(skillsetsOf('office-docx', skillsets), ['default'])
+  assert.deepEqual(skillsetsOf('paper-reading-workflow', skillsets), ['research', 'default'], 'a skill may be in several groups')
+  assert.deepEqual(skillsetsOf('new-skill', skillsets), [], 'no catch-all')
   const hidden = hiddenPredicate(skillsets, {})
   assert.equal(hidden('bytedance-tce'), true)
   assert.equal(hidden('dsh-doc'), false)
-  assert.equal(hidden('office'), false)
-  assert.equal(hiddenPredicate(skillsets, { bytedance: true, research: true }), null)
-  const both = parseSkillsets([{ id: 'a', enabled: false, include: ['x-*'] }, { id: 'b', enabled: true, include: ['x-1'] }]).skillsets
-  assert.equal(hiddenPredicate(both, {})('x-1'), false, 'a skill in any active set stays listed')
-  assert.equal(hiddenPredicate(both, {})('x-2'), true)
-})
-
-await test('rest skillset and presets', () => {
-  const { skillsets, problems } = parseSkillsets([
-    { id: 'bytedance', enabled: false, include: ['bytedance-*'] },
-    { id: 'general', enabled: true, rest: true, include: [] },
-    { id: 'extra', rest: true, include: ['x'] },
-    { id: 'all', include: [] },
-  ])
-  assert.equal(problems.length, 2, 'second rest set and reserved id are reported')
-  assert.equal(skillsets.find(set => set.id === 'extra').rest, false)
-  assert.deepEqual(skillsetsOf('bytedance-tce', skillsets), ['bytedance'])
-  assert.deepEqual(skillsetsOf('dsh-doc', skillsets), ['general'])
-  assert.deepEqual(skillsetsOf('x', skillsets), ['extra'], 'a skill in another set is not in the rest')
-  const hidden = hiddenPredicate(skillsets, {})
-  assert.equal(hidden('bytedance-tce'), true)
-  assert.equal(hidden('dsh-doc'), false)
+  assert.equal(hidden('paper-reading-workflow'), false, 'listed through any selected group')
+  assert.equal(hidden('new-skill'), false, 'a skill in no group is listed while a group is on')
   assert.equal(hiddenPredicate(skillsets, { '*': true }), null, 'All lists everything')
   const none = hiddenPredicate(skillsets, { '*': false })
   assert.equal(none('dsh-doc'), true)
-  assert.equal(none('x'), true)
-  assert.equal(hiddenPredicate(skillsets, { '*': false, general: true })('dsh-doc'), false, 'an explicit id beats *')
+  assert.equal(none('new-skill'), true, 'None lists nothing')
+  assert.equal(hiddenPredicate(skillsets, { default: false })('new-skill'), true, 'no group selected lists nothing')
+  const mixed = hiddenPredicate(skillsets, { bytedance: true })
+  assert.equal(mixed('bytedance-tce'), false)
+  assert.equal(mixed('office'), false, 'selections combine')
   assert.equal(presetOf(skillsets, {}), 'default')
   assert.equal(presetOf(skillsets, { '*': true }), 'all')
+  assert.equal(presetOf(skillsets, { bytedance: true, research: true }), 'all')
   assert.equal(presetOf(skillsets, { '*': false }), 'none')
-  assert.equal(presetOf(skillsets, { bytedance: true }), 'all', 'switching the off set on reaches All')
-  assert.equal(presetOf(skillsets, { bytedance: false, extra: false, general: false }), 'none')
-  assert.equal(presetOf(skillsets, { '*': false, general: true }), 'custom')
+  assert.equal(presetOf(skillsets, { default: false }), 'none')
+  assert.equal(presetOf(skillsets, { bytedance: true }), 'custom')
+  assert.equal(presetOf(skillsets, { '*': false, default: true }), 'default')
 })
 
 await test('command parsing', () => {
@@ -74,7 +62,7 @@ await test('command parsing', () => {
   assert.deepEqual(parseSkillsCommand('all'), { op: 'all' })
   assert.deepEqual(parseSkillsCommand('None'), { op: 'none' })
   assert.deepEqual(parseSkillsCommand('off all'), { op: 'none' })
-  assert.deepEqual(parseSkillsCommand('default'), { op: 'reset' })
+  assert.equal(parseSkillsCommand('default').op, 'invalid', '"default" is a group id, not a verb')
 })
 
 await test('projection fold', () => {
@@ -120,7 +108,7 @@ await test('token estimates', () => {
 // ---- runtime + mask against a fake registry --------------------------------
 
 const PRESET = { preset: true }
-const SKILLS = ['bytedance-tce', 'bytedance-argos', 'bytedcli', 'dsh-doc', 'office-docx', 'paper-reading-workflow', 'manual-only']
+const SKILLS = ['bytedance-tce', 'bytedance-argos', 'bytedcli', 'dsh-doc', 'office-docx', 'paper-reading-workflow', 'loose-skill', 'manual-only']
   .map(name => ({
     name,
     description: `Use ${name} for things`,
@@ -191,7 +179,7 @@ await test('runtime, mask, command text, tool', async () => {
   assert.equal(agentProviders.size, 2)
   let view = await registry.view(parent)
   const hiddenNames = view.filter(skill => skill.invocation.modelInvocable === false).map(skill => skill.name).sort()
-  assert.deepEqual(hiddenNames, ['bytedance-argos', 'bytedance-tce', 'bytedcli', 'manual-only', 'paper-reading-workflow'])
+  assert.deepEqual(hiddenNames, ['bytedance-argos', 'bytedance-tce', 'bytedcli', 'manual-only'])
   assert.equal(view.find(skill => skill.name === 'bytedance-tce').provider, 'context-panel')
   const loaded = await agentProviders.get(parent).get({ locator: 'bytedance-tce' }, {})
   assert.equal(loaded.content, 'body of bytedance-tce')
@@ -206,14 +194,15 @@ await test('runtime, mask, command text, tool', async () => {
   assert.ok(view.some(skill => skill.name === 'bytedance-tce' && skill.provider === 'context-panel'))
 
   const described = await runtime.describe(parent)
-  assert.equal(described.total.count, 6)
-  assert.equal(described.hidden.count, 1)
+  assert.equal(described.total.count, 7)
+  assert.equal(described.hidden.count, 0, 'parent turned bytedance on: everything listed')
+  assert.equal(described.preset, 'custom')
   assert.equal(described.skillsets.find(set => set.id === 'bytedance').count, 3)
   assert.equal(described.ungrouped.count, 1)
   assert.match(statusText(described), /\| `bytedance` \| on \(this session\) \| 3 \|/u)
 
   const tool = createTool(ctx, runtime)
-  assert.match(tool.description, /`bytedance` \(ByteDance\)/u)
+  assert.match(tool.description, /`bytedance` \(Bytedance\)/u)
   const exec = { agent: parent, signal: new AbortController().signal }
   const off = await tool.execute({ action: 'disable', skillset: 'bytedance' }, exec)
   assert.deepEqual(tool.output.presentationMeta({}, off), toolMeta({ bytedance: false }))

@@ -48,32 +48,31 @@ window.__ModuleLoader__.load({
         'budget.all': 'Every skill is listed.',
         'preset.label': 'Preset',
         'preset.all': 'All',
-        'preset.default': 'Default',
         'preset.none': 'None',
-        'preset.all.hint': 'Turn every group on',
-        'preset.default.hint': 'Back to the profile defaults',
-        'preset.none.hint': 'Turn every group off',
+        'preset.all.hint': 'Every skill',
+        'preset.none.hint': 'No skills',
+        'preset.reset': 'Reset',
+        'preset.reset.hint': 'Back to the new-session selection',
+        'select.label': 'Select',
         'preset.custom': 'Custom',
         'groups': 'Skill groups',
         'group.meta': '{count} skills · ~{tokens} tokens',
-        'group.rest': 'everything else',
-        'default.on': 'on by default',
-        'default.off': 'off by default',
+        'group.start': 'new sessions',
         'session.changed': 'changed here',
-        'ungrouped': 'Ungrouped',
-        'ungrouped.note': 'always listed',
+        'ungrouped': 'In no group',
+        'ungrouped.note': 'listed while any group is on',
         'inherited': 'Following the parent session until this session changes its own groups.',
         'noMask': 'Skill hiding is unavailable in this DSH version; every skill stays listed.',
         'incomplete': 'Some skill sources could not be read; counts may be incomplete.',
         'search': 'Search skills',
         'search.none': 'No skill matches.',
         'showAll': 'Show all {count}',
-        'footnote': 'Turning a group on adds one updated skill list to this conversation. Hidden skills stay available through the skillset tool and as /name.',
+        'footnote': 'Selected groups combine and each skill is listed once. A change adds one updated skill list to this conversation. Hidden skills stay available through the skillset tool and as /name.',
         'edit': 'Edit groups',
         'empty.title': 'No skill groups yet',
         'empty.body': 'Every skill is listed in every session. Group skills to hide the ones a task does not need.',
         'empty.action': 'Create groups',
-        'page.subtitle': 'Group skills to keep each session\'s context small. Groups that are off are hidden from new sessions; a session can switch them in its Context Panel tab or with /skills.',
+        'page.subtitle': 'Group skills to keep each session\'s context small. A session lists the groups it selects, each skill once. New sessions start with the Default group; switch groups from the skills button next to the message box or with /skills.',
         'page.groups': 'Groups',
         'page.presets': 'Built-in presets',
         'page.builtin': 'built-in',
@@ -82,11 +81,9 @@ window.__ModuleLoader__.load({
         'page.id': 'Id',
         'page.id.hint': 'Used by /skills on <id>.',
         'page.titleField': 'Title',
-        'page.enabled': 'On in new sessions',
-        'page.enabled.hint': 'Each session can still switch it.',
-        'page.rest': 'Holds everything else',
-        'page.rest.hint': 'Also includes every skill that no other group includes.',
-        'page.rest.taken': '“{id}” already holds everything else.',
+        'page.start': 'New sessions start with this group. Choose others from the skills button next to the message box.',
+        'page.startNone': 'No group has the id "default", so new sessions start with every group.',
+        'page.addLoose': 'Add skills in no group ({count})',
         'page.patterns': 'Skill names and globs',
         'page.patterns.hint': 'For example bytedance-*. Press Enter to add.',
         'page.patterns.add': 'Add a name or glob…',
@@ -105,12 +102,13 @@ window.__ModuleLoader__.load({
         'page.invalidId': 'Use lowercase letters, digits, "-" or "_"; ids must be unique and not "all" or "none".',
         'page.unsaved': 'Unsaved changes',
         'page.preset.all': 'Every group on: a session lists all {total} skills (~{tokens} tokens).',
-        'page.preset.none': 'Every group off: a session lists {count} skills (~{tokens} tokens), only those in no group.',
-        'page.preset.use': 'Apply it to a session with the preset buttons in its Context Panel tab or with {command}. Default returns to each group\'s own setting.',
+        'page.preset.none': 'No group on: a session lists no skills.',
+        'page.preset.use': 'Pick it from the skills button next to the message box or with {command}. Reset returns to the Default group.',
         'chip.label': 'Skills',
         'chip.all': 'All skills',
         'chip.none': 'No skills',
         'chip.groups': '{count} groups',
+        'chip.reset': 'Reset',
         'chip.tip': 'Skill groups: {listed} of {total} skills listed (~{tokens} tokens)',
         'chip.manage': 'Manage groups',
         'cmd.search': 'Search presets and groups',
@@ -138,32 +136,31 @@ window.__ModuleLoader__.load({
         'budget.all': '所有技能均已列出。',
         'preset.label': '预设',
         'preset.all': '全部',
-        'preset.default': '默认',
         'preset.none': '无',
-        'preset.all.hint': '开启所有分组',
-        'preset.default.hint': '恢复配置档默认值',
-        'preset.none.hint': '关闭所有分组',
+        'preset.all.hint': '所有技能',
+        'preset.none.hint': '不加载技能',
+        'preset.reset': '重置',
+        'preset.reset.hint': '恢复新会话的默认选择',
+        'select.label': '选择',
         'preset.custom': '自定义',
         'groups': '技能分组',
         'group.meta': '{count} 个技能 · 约 {tokens} tokens',
-        'group.rest': '其余全部',
-        'default.on': '默认开启',
-        'default.off': '默认关闭',
+        'group.start': '新会话',
         'session.changed': '本会话已修改',
-        'ungrouped': '未分组',
-        'ungrouped.note': '始终列出',
+        'ungrouped': '不在任何分组',
+        'ungrouped.note': '任一分组开启时列出',
         'inherited': '本会话沿用父会话的分组设置，直到它自己修改。',
         'noMask': '当前 DSH 版本不支持隐藏技能，所有技能仍会列出。',
         'incomplete': '部分技能来源无法读取，数量可能不完整。',
         'search': '搜索技能',
         'search.none': '没有匹配的技能。',
         'showAll': '显示全部 {count} 个',
-        'footnote': '开启一个分组会在本对话中追加一份更新后的技能列表。隐藏的技能仍可通过 skillset 工具或 /技能名 使用。',
+        'footnote': '选中的分组会合并，每个技能只列出一次。每次切换会在本对话中追加一份更新后的技能列表。隐藏的技能仍可通过 skillset 工具或 /技能名 使用。',
         'edit': '编辑分组',
         'empty.title': '还没有技能分组',
         'empty.body': '目前每个会话都会列出所有技能。把技能分组后，可以隐藏任务用不到的技能。',
         'empty.action': '创建分组',
-        'page.subtitle': '把技能分组，让每个会话的上下文保持精简。关闭的分组在新会话中隐藏；每个会话可在右侧「上下文面板」标签页或用 /skills 切换。',
+        'page.subtitle': '把技能分组，让每个会话的上下文保持精简。会话列出它选中的分组，每个技能只加载一次。新会话默认使用 Default 分组；可在输入框旁的技能按钮或用 /skills 切换。',
         'page.groups': '分组',
         'page.presets': '内置预设',
         'page.builtin': '内置',
@@ -172,11 +169,9 @@ window.__ModuleLoader__.load({
         'page.id': 'Id',
         'page.id.hint': '用于 /skills on <id>。',
         'page.titleField': '标题',
-        'page.enabled': '新会话中开启',
-        'page.enabled.hint': '每个会话仍可单独切换。',
-        'page.rest': '包含其余全部技能',
-        'page.rest.hint': '同时包含所有未被其他分组包含的技能。',
-        'page.rest.taken': '「{id}」已包含其余全部技能。',
+        'page.start': '新会话默认使用这个分组。可在输入框旁的技能按钮中选择其他分组。',
+        'page.startNone': '没有 Id 为 "default" 的分组，新会话会开启所有分组。',
+        'page.addLoose': '添加不在任何分组的技能（{count}）',
         'page.patterns': '技能名和通配符',
         'page.patterns.hint': '例如 bytedance-*。按回车添加。',
         'page.patterns.add': '添加技能名或通配符…',
@@ -195,12 +190,13 @@ window.__ModuleLoader__.load({
         'page.invalidId': '只能使用小写字母、数字、"-" 或 "_"；Id 不能重复，也不能是 "all" 或 "none"。',
         'page.unsaved': '有未保存的修改',
         'page.preset.all': '开启所有分组：会话列出全部 {total} 个技能（约 {tokens} tokens）。',
-        'page.preset.none': '关闭所有分组：会话只列出不属于任何分组的 {count} 个技能（约 {tokens} tokens）。',
-        'page.preset.use': '在会话的「上下文面板」标签页点预设按钮，或使用 {command}。「默认」会恢复各分组自己的设置。',
+        'page.preset.none': '不开启任何分组：会话不列出任何技能。',
+        'page.preset.use': '在输入框旁的技能按钮中选择，或使用 {command}。「重置」会恢复为 Default 分组。',
         'chip.label': '技能',
         'chip.all': '全部技能',
         'chip.none': '无技能',
         'chip.groups': '{count} 个分组',
+        'chip.reset': '重置',
         'chip.tip': '技能分组：已列出 {listed}/{total} 个技能（约 {tokens} tokens）',
         'chip.manage': '管理分组',
         'cmd.search': '搜索预设和分组',
@@ -228,16 +224,14 @@ window.__ModuleLoader__.load({
       }
       return regex.test(name)
     }
-    /** Ids of the groups a skill belongs to; the rest group catches skills in no other group. */
+    /** Ids of the groups whose patterns match a skill name. */
     function skillsetsOf(name, sets) {
-      const ids = []
-      let rest
-      for (const set of sets) {
-        if (set.rest) rest = rest ?? set
-        if (set.include.some(pattern => matchesPattern(name, pattern))) ids.push(set.id)
-      }
-      if (rest !== undefined && ids.length === 0) ids.push(rest.id)
-      return ids
+      return sets.filter(set => set.include.some(pattern => matchesPattern(name, pattern))).map(set => set.id)
+    }
+    const DEFAULT_ID = 'default'
+    /** Whether new sessions start with a group on: the `default` group, or every group when none is named so. */
+    function startsOn(set, sets) {
+      return sets.some(item => item.id === DEFAULT_ID) ? set.id === DEFAULT_ID : true
     }
     function formatTokens(value) {
       const n = Number(value) || 0
@@ -467,7 +461,16 @@ window.__ModuleLoader__.load({
 .dcp-pop-row:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.08))}
 .dcp-pop-row:disabled{cursor:default;opacity:.6}
 .dcp-pop-row:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:-2px}
-.dcp-pop-row .dcp-switch{pointer-events:none}
+.dcp-check{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;border:1.5px solid var(--dsw-alias-border-l4,var(--dsw-alias-label-tertiary,#999));color:transparent;transition:background .12s,border-color .12s}
+.dcp-check[data-checked="true"]{background:var(--dsw-alias-brand-primary,#3b82f6);border-color:var(--dsw-alias-brand-primary,#3b82f6);color:var(--dsw-alias-label-primary-foreground,#fff)}
+.dcp-check[aria-busy="true"]{opacity:.5}
+.dcp-pop-row[data-kind="preset"] .dcp-check{border-radius:50%}
+.dcp-pop-row[data-kind="preset"]+.dcp-pop-row[data-kind="set"],.dcp-pop-row[data-kind="set"]+.dcp-pop-row[data-kind="preset"]{margin-top:5px;position:relative}
+.dcp-pop-row[data-kind="preset"]+.dcp-pop-row[data-kind="set"]::before,.dcp-pop-row[data-kind="set"]+.dcp-pop-row[data-kind="preset"]::before{content:"";position:absolute;left:8px;right:8px;top:-3px;border-top:1px solid ${BORDER}}
+.dcp-pill{border:1px solid var(--dsw-alias-border-l3,rgba(127,127,127,.3));background:transparent;border-radius:999px;padding:2px 12px;font-size:12px;font-weight:500;cursor:pointer;color:var(--dsw-alias-label-secondary,inherit)}
+.dcp-pill:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.08));color:var(--dsw-alias-label-primary,inherit)}
+.dcp-pill[aria-pressed="true"]{background:var(--dsw-alias-interactive-bg-active,rgba(127,127,127,.16));color:var(--dsw-alias-label-primary,inherit);border-color:transparent}
+.dcp-pill:disabled{opacity:.5;cursor:default}
 .dcp-pop-row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .dcp-pop-row-title{display:flex;align-items:center;gap:6px;font-weight:500;min-width:0}
 .dcp-pop-row-title>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -561,12 +564,10 @@ window.__ModuleLoader__.load({
       return typeof props.t === 'function' ? props.t : bound
     }
 
-    const PRESETS = ['all', 'default', 'none']
-
     function GroupCard({ group, t, open, onToggle, onSwitch, busy, disabled, limit, onMore, filtering }) {
       const sub = [t('group.meta', { count: group.count, tokens: formatTokens(group.tokens) })]
-      if (!group.ungrouped) sub.push(group.overridden ? t('session.changed') : t(group.enabled ? 'default.on' : 'default.off'))
-      else sub.push(t('ungrouped.note'))
+      if (group.ungrouped) sub.push(t('ungrouped.note'))
+      else if (group.overridden) sub.push(t('session.changed'))
       const expandable = group.skills.length > 0
       return h('div', { className: 'dcp-group', 'data-active': group.active ? 'true' : 'false' },
         h('div', { className: 'dcp-group-row' },
@@ -575,7 +576,7 @@ window.__ModuleLoader__.load({
             h('span', { className: 'dcp-group-text' },
               h('span', { className: 'dcp-group-title' },
                 h('span', null, group.ungrouped ? t('ungrouped') : groupTitle(group)),
-                group.rest ? h('span', { className: 'dcp-tag' }, t('group.rest')) : null),
+                group.enabled && !group.ungrouped ? h('span', { className: 'dcp-tag' }, t('group.start')) : null),
               h('span', { className: 'dcp-group-sub' }, sub.join(' · ')))),
           group.ungrouped ? null : h(Switch, {
             checked: group.active,
@@ -630,7 +631,7 @@ window.__ModuleLoader__.load({
           const sorted = [...data.skills].sort((x, y) => x.name.localeCompare(y.name))
           const list = data.skillsets.map(set => ({ ...set, skills: sorted.filter(skill => skill.sets.includes(set.id) && pick(skill)) }))
           if (data.ungrouped.count > 0) {
-            list.push({ id: '__ungrouped', ungrouped: true, active: true, count: data.ungrouped.count, tokens: data.ungrouped.tokens, skills: sorted.filter(skill => skill.sets.length === 0 && pick(skill)) })
+            list.push({ id: '__ungrouped', ungrouped: true, active: data.preset !== 'none', count: data.ungrouped.count, tokens: data.ungrouped.tokens, skills: sorted.filter(skill => skill.sets.length === 0 && pick(skill)) })
           }
           return list
         }, [data, query])
@@ -668,18 +669,20 @@ window.__ModuleLoader__.load({
 
         const locked = busy !== null || !data.masking
         body.push(h('div', { key: 'presets', className: 'dcp-presets' },
-          h('span', { className: 'dcp-head-title', style: { flex: 'none' } }, t('preset.label')),
-          h('div', { className: 'dcp-seg', role: 'radiogroup', 'aria-label': t('preset.label') },
-            ...PRESETS.map(preset => h('button', {
-              key: preset,
-              type: 'button',
-              role: 'radio',
-              'aria-checked': data.preset === preset ? 'true' : 'false',
-              title: t(`preset.${preset}.hint`),
-              disabled: locked,
-              onClick: () => { if (data.preset !== preset) run('skills/preset', { preset }, `preset:${preset}`) },
-            }, t(`preset.${preset}`)))),
-          data.preset === 'custom' ? h('span', { className: 'dcp-faint' }, t('preset.custom')) : null))
+          h('span', { className: 'dcp-head-title', style: { flex: 'none' } }, t('select.label')),
+          ...['all', 'none'].map(preset => h('button', {
+            key: preset,
+            type: 'button',
+            className: 'dcp-pill',
+            'aria-pressed': data.preset === preset ? 'true' : 'false',
+            title: t(`preset.${preset}.hint`),
+            disabled: locked,
+            onClick: () => { if (data.preset !== preset) run('skills/preset', { preset }, `preset:${preset}`) },
+          }, t(`preset.${preset}`))),
+          data.preset !== 'default' ? h('button', {
+            type: 'button', className: 'dcp-link', title: t('preset.reset.hint'), disabled: locked,
+            onClick: () => run('skills/preset', { preset: 'default' }, 'preset:default'),
+          }, t('preset.reset')) : null))
 
         const filtering = query.trim() !== ''
         const shown = groups.filter(group => !filtering || group.skills.length > 0)
@@ -710,7 +713,7 @@ window.__ModuleLoader__.load({
     // ---- main page ----------------------------------------------------------------
 
     function cloneSets(sets) {
-      return sets.map(set => ({ id: set.id, title: set.title ?? '', enabled: set.enabled !== false, rest: set.rest === true, include: [...set.include] }))
+      return sets.map(set => ({ id: set.id, title: set.title ?? '', include: [...set.include] }))
     }
 
     function sameSets(a, b) {
@@ -769,6 +772,7 @@ window.__ModuleLoader__.load({
           let all = 0
           let ungrouped = 0
           let ungroupedTokens = 0
+          const startOn = new Set(draft.filter(set => startsOn(set, draft)).map(set => set.id))
           for (const skill of skills) {
             all += skill.tokens
             const ids = skillsetsOf(skill.name, draft)
@@ -780,7 +784,7 @@ window.__ModuleLoader__.load({
               entry.tokens += skill.tokens
             }
             if (ids.length === 0) { ungrouped += 1; ungroupedTokens += skill.tokens }
-            if (ids.length === 0 || ids.some(id => draft.find(set => set.id === id)?.enabled)) { listed += 1; listedTokens += skill.tokens }
+            if (ids.length === 0 ? startOn.size > 0 : ids.some(id => startOn.has(id))) { listed += 1; listedTokens += skill.tokens }
           }
           return { counts, members, listed, listedTokens, all, ungrouped, ungroupedTokens }
         }, [draft, skills])
@@ -792,8 +796,9 @@ window.__ModuleLoader__.load({
         }, [matched, filter])
         const unmatched = current === null ? [] : current.include.filter(p => !skills.some(skill => matchesPattern(skill.name, p)))
         const shared = current === null ? 0 : matched.filter(skill => (stats.members.get(skill.name) ?? []).length > 1).length
-        const restOwner = draft.find(set => set.rest && set !== current)
-        const allValid = draft.every(set => idValid(set.id, draft)) && draft.filter(set => set.rest).length <= 1
+        const allValid = draft.every(set => idValid(set.id, draft))
+        const loose = useMemo(() => skills.filter(skill => (stats.members.get(skill.name) ?? []).length === 0).map(skill => skill.name), [skills, stats])
+        const hasDefault = draft.some(set => set.id === DEFAULT_ID)
 
         const addPattern = () => {
           const value = pattern.trim().toLowerCase()
@@ -807,7 +812,7 @@ window.__ModuleLoader__.load({
           let n = draft.length + 1
           while (draft.some(set => set.id === `group-${n}`)) n += 1
           const id = `group-${n}`
-          setDraft(sets => [...sets, { id, title: '', enabled: false, rest: false, include: [] }])
+          setDraft(sets => [...sets, { id, title: '', include: [] }])
           setSelected(id)
           setNotice(null)
           setFilter('')
@@ -862,11 +867,12 @@ window.__ModuleLoader__.load({
           ...draft.map(set => {
             const info = stats.counts.get(set.id) ?? { count: 0, tokens: 0 }
             return navItem(`set:${set.id}`, set.id === selected, () => { setSelected(set.id); setFilter('') },
-              [h('span', { key: 't' }, groupTitle(set)), set.rest ? h('span', { key: 'r', className: 'dcp-tag' }, t('group.rest')) : null],
-              `${t('group.meta', { count: info.count, tokens: formatTokens(info.tokens) })} · ${t(set.enabled ? 'default.on' : 'default.off')}`,
-              h('span', { className: 'dcp-dot', 'data-on': set.enabled ? 'true' : 'false', 'aria-hidden': true }))
+              [h('span', { key: 't' }, groupTitle(set)), startsOn(set, draft) && hasDefault ? h('span', { key: 'r', className: 'dcp-tag' }, t('group.start')) : null],
+              t('group.meta', { count: info.count, tokens: formatTokens(info.tokens) }),
+              h('span', { className: 'dcp-dot', 'data-on': startsOn(set, draft) ? 'true' : 'false', 'aria-hidden': true }))
           }),
           h('button', { key: '__new', type: 'button', className: 'dcp-nav-item dcp-nav-new', onClick: createSet }, h(PlusIcon), t('page.new')),
+          !hasDefault && draft.length > 0 ? h('div', { key: '__nodefault', className: 'dcp-faint', style: { padding: '4px 10px' } }, t('page.startNone')) : null,
           h('div', { className: 'dcp-nav-label' }, t('page.presets')),
           ...['all', 'none'].map(preset => navItem(`preset:${preset}`, selected === `preset:${preset}`, () => setSelected(`preset:${preset}`),
             [h('span', { key: 't' }, t(`preset.${preset}`)), h('span', { key: 'b', className: 'dcp-tag' }, t('page.builtin'))],
@@ -882,8 +888,8 @@ window.__ModuleLoader__.load({
             h('div', { className: 'dcp-preset-body' },
               h('div', null, preset === 'all'
                 ? t('page.preset.all', { total: skills.length, tokens: formatTokens(stats.all) })
-                : t('page.preset.none', { count: stats.ungrouped, tokens: formatTokens(stats.ungroupedTokens) })),
-              h(Meter, { part: preset === 'all' ? stats.all : stats.ungroupedTokens, whole: stats.all, label: t(`preset.${preset}`) }),
+                : t('page.preset.none')),
+              h(Meter, { part: preset === 'all' ? stats.all : 0, whole: stats.all, label: t(`preset.${preset}`) }),
               h('div', { className: 'dcp-faint' }, t('page.preset.use', { command: `/skills ${preset}` }))))
         } else if (current === null) {
           editor = h('section', { className: 'dcp-card' }, h('div', { className: 'dcp-preset-body dcp-muted' }, draft.length === 0 ? t('empty.body') : t('page.select')))
@@ -903,17 +909,7 @@ window.__ModuleLoader__.load({
                   h('label', { className: 'dcp-label', htmlFor: 'dcp-id' }, t('page.id')),
                   h('input', { id: 'dcp-id', className: 'dcp-input dcp-mono', value: current.id, 'aria-invalid': ok ? undefined : 'true', onChange: event => update({ id: event.target.value.trim().toLowerCase() }) }),
                   h('div', { className: ok ? 'dcp-faint' : 'dcp-error' }, ok ? t('page.id.hint') : t('page.invalidId')))),
-              h('div', { className: 'dcp-toggles' },
-                h('div', { className: 'dcp-toggle' },
-                  h('div', { className: 'dcp-toggle-text' },
-                    h('div', { className: 'dcp-toggle-title' }, t('page.enabled')),
-                    h('div', { className: 'dcp-faint' }, t('page.enabled.hint'))),
-                  h(Switch, { checked: current.enabled, label: t('page.enabled'), onChange: enabled => update({ enabled }) })),
-                h('div', { className: 'dcp-toggle' },
-                  h('div', { className: 'dcp-toggle-text' },
-                    h('div', { className: 'dcp-toggle-title' }, t('page.rest')),
-                    h('div', { className: 'dcp-faint' }, restOwner !== undefined ? t('page.rest.taken', { id: groupTitle(restOwner) }) : t('page.rest.hint'))),
-                  h(Switch, { checked: current.rest, disabled: restOwner !== undefined && !current.rest, label: t('page.rest'), onChange: rest => update({ rest }) }))),
+              current.id === DEFAULT_ID ? h(Callout, null, t('page.start')) : null,
               h('div', { className: 'dcp-field' },
                 h('div', { className: 'dcp-label' }, t('page.patterns')),
                 h('div', { className: 'dcp-tags', onClick: () => patternRef.current?.focus() },
@@ -921,6 +917,7 @@ window.__ModuleLoader__.load({
                     h('button', { type: 'button', 'aria-label': `remove ${item}`, onClick: () => update({ include: current.include.filter(value => value !== item) }) }, h(CloseIcon)))),
                   h('input', {
                     ref: patternRef,
+                    list: 'dcp-skill-names',
                     'aria-label': t('page.patterns.add'),
                     placeholder: t('page.patterns.add'),
                     value: pattern,
@@ -931,7 +928,12 @@ window.__ModuleLoader__.load({
                     },
                     onBlur: addPattern,
                   })),
+                h('datalist', { id: 'dcp-skill-names' }, skills.filter(skill => !current.include.includes(skill.name)).map(skill => h('option', { key: skill.name, value: skill.name }))),
                 h('div', { className: 'dcp-faint' }, t('page.patterns.hint')),
+                loose.length > 0 ? h('div', null, h('button', {
+                  type: 'button', className: 'dcp-btn',
+                  onClick: () => update({ include: [...current.include, ...loose.filter(name => !current.include.includes(name))] }),
+                }, h(PlusIcon), t('page.addLoose', { count: loose.length }))) : null,
                 unmatched.length > 0 ? h('div', { className: 'dcp-error' }, t('page.unmatched', { patterns: unmatched.join(', ') })) : null),
               h('div', { className: 'dcp-field' },
                 h('div', { className: 'dcp-matches-head' },
@@ -964,14 +966,33 @@ window.__ModuleLoader__.load({
 
     // ---- composer button ------------------------------------------------------------
 
+    const CheckIcon = () => h(Icon, { size: 12, d: 'm5 12.5 4.5 4.5L19 7.5', strokeWidth: 2.4 })
+
+    /** One multi-select list: All, every group, None. */
+    function selectionRows(data, t) {
+      return [
+        { key: 'preset:all', kind: 'preset', id: 'all', title: t('preset.all'), sub: t('preset.all.hint'), checked: data.preset === 'all' },
+        ...data.skillsets.map(set => ({
+          key: `set:${set.id}`,
+          kind: 'set',
+          id: set.id,
+          title: groupTitle(set),
+          sub: t('group.meta', { count: set.count, tokens: formatTokens(set.tokens) }),
+          tag: set.enabled && data.skillsets.some(item => !item.enabled) ? t('group.start') : undefined,
+          checked: set.active,
+        })),
+        { key: 'preset:none', kind: 'preset', id: 'none', title: t('preset.none'), sub: t('preset.none.hint'), checked: data.preset === 'none' },
+      ]
+    }
+
     const ChipChevron = () => h(Icon, { size: 14, d: 'm6 9 6 6 6-6' })
 
     /** Short label for the session's state: active group titles, or All / None. */
     function chipLabel(data, t) {
       if (data === null || data.skillsets.length === 0) return t('chip.label')
       const active = data.skillsets.filter(set => set.active)
-      if (active.length === data.skillsets.length) return t('chip.all')
-      if (active.length === 0) return t('chip.none')
+      if (data.preset === 'all') return t('chip.all')
+      if (data.preset === 'none') return t('chip.none')
       if (active.length > 2) return t('chip.groups', { count: active.length })
       return active.map(groupTitle).join(' + ')
     }
@@ -1076,35 +1097,31 @@ window.__ModuleLoader__.load({
           data !== null ? h('span', { className: 'dcp-pop-stat' }, `${data.listed.count}/${data.total.count} · ${t('budget.tokens', { tokens: formatTokens(data.listed.tokens) })}`) : null),
         data !== null ? h(Meter, { part: data.listed.tokens, whole: data.total.tokens, label: t('budget.title') }) : h('div', { className: 'dcp-faint' }, t('loading')),
         error !== null ? h('div', { className: 'dcp-error' }, error) : null,
-        data !== null ? h('div', { className: 'dcp-seg', role: 'radiogroup', 'aria-label': t('preset.label') },
-          ...PRESETS.map(preset => h('button', {
-            key: preset,
+        data !== null ? h('div', { className: 'dcp-pop-list', role: 'group', 'aria-label': t('groups') },
+          ...selectionRows(data, t).map(row => h('button', {
+            key: row.key,
             type: 'button',
-            role: 'radio',
-            'aria-checked': data.preset === preset ? 'true' : 'false',
-            title: t(`preset.${preset}.hint`),
-            disabled: locked,
-            onClick: () => { if (data.preset !== preset) run('skills/preset', { preset }, `preset:${preset}`) },
-          }, t(`preset.${preset}`)))) : null,
-        data !== null ? h('div', { className: 'dcp-pop-list' },
-          ...data.skillsets.map(set => h('button', {
-            key: set.id,
-            type: 'button',
-            role: 'switch',
-            'aria-checked': set.active ? 'true' : 'false',
+            role: 'menuitemcheckbox',
+            'aria-checked': row.checked ? 'true' : 'false',
+            'aria-label': row.sub ? `${row.title}, ${row.sub}` : row.title,
             className: 'dcp-pop-row',
-            'aria-label': `${groupTitle(set)}, ${t('group.meta', { count: set.count, tokens: formatTokens(set.tokens) })}`,
+            'data-kind': row.kind,
             disabled: locked,
-            onClick: () => run('skills/switch', { skillset: set.id, on: !set.active }, set.id),
+            onClick: () => {
+              if (row.kind === 'set') run('skills/switch', { skillset: row.id, on: !row.checked }, row.key)
+              else if (!row.checked) run('skills/preset', { preset: row.id }, row.key)
+            },
           },
+          h('span', { className: 'dcp-check', 'data-checked': row.checked ? 'true' : 'false', 'aria-busy': busy === row.key ? 'true' : undefined, 'aria-hidden': true }, h(CheckIcon)),
           h('span', { className: 'dcp-pop-row-main' },
             h('span', { className: 'dcp-pop-row-title' },
-              h('span', null, groupTitle(set)),
-              set.rest ? h('span', { className: 'dcp-tag' }, t('group.rest')) : null),
-            h('span', { className: 'dcp-pop-row-sub' }, t('group.meta', { count: set.count, tokens: formatTokens(set.tokens) }))),
-          h('span', { className: 'dcp-switch', 'aria-checked': set.active ? 'true' : 'false', 'aria-busy': busy === set.id ? 'true' : undefined, 'aria-hidden': true })))) : null,
+              h('span', null, row.title),
+              row.tag ? h('span', { className: 'dcp-tag' }, row.tag) : null),
+            row.sub ? h('span', { className: 'dcp-pop-row-sub' }, row.sub) : null)))) : null,
         h('div', { className: 'dcp-pop-foot' },
-          h('span', { className: 'dcp-faint' }, '/skills'),
+          data !== null && data.preset !== 'default'
+            ? h('button', { type: 'button', className: 'dcp-link', title: t('preset.reset.hint'), disabled: locked, onClick: () => run('skills/preset', { preset: 'default' }, 'preset:default') }, t('chip.reset'))
+            : h('span', { className: 'dcp-faint' }, '/skills'),
           h('button', { type: 'button', className: 'dcp-link', onClick: () => { setOpen(false); openPage() } }, t('chip.manage'), h(ArrowIcon))))
         return h(React.Fragment, null, trigger, ReactDOM.createPortal(popover, document.body))
       }
@@ -1113,25 +1130,13 @@ window.__ModuleLoader__.load({
     // ---- bare /skills picker ------------------------------------------------------------
 
     function commandOptions(data, t) {
-      const presets = { name: 'presets', label: t('preset.label') }
-      const groups = { name: 'groups', label: t('groups') }
-      const options = PRESETS.map(preset => ({
-        id: `preset:${preset}`,
-        label: t(`preset.${preset}`),
-        detail: t(`preset.${preset}.hint`),
-        group: presets,
-        ...(data.preset === preset ? { active: true } : {}),
+      return selectionRows(data, t).map(row => ({
+        id: row.kind === 'set' ? `set:${row.checked ? 'off' : 'on'}:${row.id}` : `preset:${row.id}`,
+        label: row.title,
+        ...(row.kind === 'set' ? { badge: t(row.checked ? 'cmd.on' : 'cmd.off') } : {}),
+        detail: row.kind === 'set' ? `${t(row.checked ? 'cmd.turnOff' : 'cmd.turnOn')} · ${row.sub}` : row.sub,
+        ...(row.kind === 'preset' && row.checked ? { active: true } : {}),
       }))
-      for (const set of data.skillsets) {
-        options.push({
-          id: `set:${set.active ? 'off' : 'on'}:${set.id}`,
-          label: groupTitle(set),
-          badge: t(set.active ? 'cmd.on' : 'cmd.off'),
-          detail: `${t(set.active ? 'cmd.turnOff' : 'cmd.turnOn')} · ${t('group.meta', { count: set.count, tokens: formatTokens(set.tokens) })}`,
-          group: groups,
-        })
-      }
-      return options
     }
 
     async function onCommandPick(option, sessionId) {

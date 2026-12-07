@@ -10,6 +10,8 @@ Status: step 1 (skills) implemented in 0.1.0. See README.md for the shipped desi
 
 0.3.0: a composer button (slot `conversation.input.left`) opens a popover with presets and group switches; bare `/skills` opens a popupSelect picker (`commandUi.decorate`). State routes accept `brief: true` (no skill list) for these light views.
 
+0.4.0: groups are plain lists (`id`, `title`, `include`); `enabled` and `rest` are gone. New sessions start with the `default` group (or every group if none is named so). The catalog is the union of the selected groups, each skill once. None lists nothing, and skills in no group are listed while any group is selected. The skills button and `/skills` show one checklist: All, each group, None.
+
 ## 1. Purpose
 
 One place to control **what goes into an agent's context**: skills, tools and the system prompt. Control works at two levels:
