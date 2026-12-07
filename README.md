@@ -74,9 +74,9 @@ The page and the right-sidebar tab have three sections: **Skills**, **Tools** an
 
 | Source | How the panel finds it |
 |---|---|
-| MCP servers | The tool name `mcp__<server>__<tool>`, matched against the servers known to the Loader and the MCP manager. |
-| Built into DSH | The owning package is inside the app or is an `@deepseek-ai/*` package. Most of these are mounted by the agent preset, for example `dsh-tool-fs` or `dsh-tool-subagent`. |
-| Installed plugins | The owning package is installed in the profile, for example dsh-browser, ui-ux-pro-max or Session handoff. |
+| MCP | The tool name `mcp__<server>__<tool>`, matched against the servers known to the Loader and the MCP manager. |
+| Builtin | The owning package is inside the app or is an `@deepseek-ai/*` package. Most of these are mounted by the agent preset, for example `dsh-tool-fs` or `dsh-tool-subagent`. |
+| Plugin | The owning package is installed in the profile, for example dsh-browser, ui-ux-pro-max or Session handoff. |
 | Other | Nothing running claims the tool. |
 
 The tool registry does not record which plugin registered a tool, so the panel works it out:

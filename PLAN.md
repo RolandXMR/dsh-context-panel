@@ -28,6 +28,8 @@ Status: step 1 (skills) implemented in 0.1.0. See README.md for the shipped desi
 
 0.8.4: the source column of Library and Tools gets a clearer hierarchy. Group headings became small-caps section titles (11.5px, 700, letter-spacing, secondary colour) with a hairline above and a hover that raises them to the primary colour; their entries are inset 32px with a 1px rail under the group icon, which replaced the per-row indent spacer.
 
+0.8.5: the tool source buckets are named Builtin, Plugin, MCP and Other (zh 内置 / 插件 / MCP / 其他) instead of Built into DSH / Installed plugins / MCP servers / Other, which reads better under the small-caps headings and in the narrow column. Skill sources keep their own names.
+
 ## 1. Purpose
 
 One place to control **what goes into an agent's context**: skills, tools and the system prompt. Control works at two levels:

@@ -48,7 +48,7 @@ The **Context Panel** entry in the left sidebar opens a page with two views, sta
 
 The **Tools** section of the page and of the right-sidebar tab lists every tool the session's agent can call. For each tool it shows:
 
-- **Source:** built into DSH (most of these come from the agent preset), an installed plugin, or an MCP server.
+- **Source:** one of Builtin (most of these come from the agent preset), Plugin, MCP, or Other — the four names the source column uses.
 - **Available to:** all sessions, the agent preset, or this session only.
 - **Size:** the estimated tokens the tool adds to every request.
 
