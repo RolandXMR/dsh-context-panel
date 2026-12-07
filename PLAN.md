@@ -20,6 +20,8 @@ Status: step 1 (skills) implemented in 0.1.0. See README.md for the shipped desi
 
 0.8.0: MCP controls (`lib/tools/mcp-control.js`, route `mcp/set`). On/off is global and saved: Loader-entry servers through `pluginManager.setPluginEnabled`, MCP-manager servers through `configEditor.edit` of `servers.<name>.enabled`. Connect restarts the entry's fiber or calls `mcpManager.restart`. Plugin-registered servers get connect only. The client polls `mcp/state` after an action while any server is connecting.
 
+0.8.1: the source column loses its small print and its carets. The precedence note under the column is gone, and clicking a source group heading folds its entries (the heading used to be a source filter; the narrow-layout source picker still filters by group).
+
 ## 1. Purpose
 
 One place to control **what goes into an agent's context**: skills, tools and the system prompt. Control works at two levels:
