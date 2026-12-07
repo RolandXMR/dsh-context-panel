@@ -143,9 +143,6 @@ window.__ModuleLoader__.load({
         'kind.plugin.hint': 'Plugins you installed that bring their own skills. Removing the plugin removes them.',
         'kind.builtin.hint': 'Packaged with the app and updated with DSH.',
         'kind.other.hint': 'Registered by a plugin while running, without a file DSH can trace.',
-        'root.missing': 'not created',
-        'root.empty': 'empty',
-        'root.shared': 'also {apps}',
         'lib.noAgent': 'Open a session to see the skills: they are read through a session\'s agent preset and workspace.',
         'lib.group.any': 'Any group',
         'lib.group.none': 'In no group',
@@ -417,9 +414,6 @@ window.__ModuleLoader__.load({
         'kind.plugin.hint': '你安装的插件自带的技能，移除插件后这些技能也会消失。',
         'kind.builtin.hint': '随应用打包，随 DSH 更新。',
         'kind.other.hint': '插件在运行时注册的技能，没有可追溯的文件。',
-        'root.missing': '未创建',
-        'root.empty': '空',
-        'root.shared': '{apps} 也在用',
         'lib.noAgent': '请先打开一个会话：技能要通过会话的 Agent 预设和工作区读取。',
         'lib.group.any': '任意分组',
         'lib.group.none': '不在任何分组',
@@ -1599,10 +1593,9 @@ window.__ModuleLoader__.load({
           count: bucket.count, current: facet, folded: folds.folded(bucket.kind),
           onFold: () => folds.toggle(bucket.kind),
           entries: bucket.entries.map(entry => {
-            let note
-            if (entry.root !== undefined && entry.count === 0) note = entry.root.exists ? t('root.empty') : t('root.missing')
-            else if (entry.root?.sharedWith?.length > 0) note = t('root.shared', { apps: entry.root.sharedWith.join(', ') })
-            else if (entry.origin?.package?.version) note = `v${entry.origin.package.version}`
+            // One note only: the package version. An empty or missing folder is
+            // already drawn in the tertiary colour; the detail view says the rest.
+            const note = entry.origin?.package?.version ? `v${entry.origin.package.version}` : undefined
             return facetButton(entry.key, facet === entry.key, entry.label, entry.count, null, note,
               entry.root?.display ?? originTooltip(entry.origin, t))
           }),

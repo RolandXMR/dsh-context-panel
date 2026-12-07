@@ -34,6 +34,8 @@ Status: step 1 (skills) implemented in 0.1.0. See README.md for the shipped desi
 
 0.8.7: skill sources follow the Tools naming rule — one short word per group: Project, Custom, User, Plugin, Builtin, Other (zh 项目 / 自定义 / 用户 / 插件 / 内置 / 其他) instead of This project, Custom folders, Your skills folders, Installed plugins, Built into DSH. The explanations the long labels carried stay as each heading's tooltip (`kind.*.hint`), the group order is unchanged (it mirrors DSH's own precedence), and a source entry still shows its folder path, its plugin package, or a built-in's title.
 
+0.8.8: the source column of Library keeps one side note only, the package version (`v0.8.8`); "not created", "empty" and "`Claude Code` also uses it" are gone, along with the three `root.*` strings. A folder with no skills is already drawn in the tertiary colour, and the skill's detail view still names the other agents sharing the folder (`d.shared`) and a linked entry (`d.linkedTo`), so nothing is lost that the column was the only place for.
+
 ## 1. Purpose
 
 One place to control **what goes into an agent's context**: skills, tools and the system prompt. Control works at two levels:

@@ -32,7 +32,7 @@ The skill registry merges several providers. The panel names each skill's source
 |---|---|---|
 | Project | `<project>/.dsh/skills`, `<project>/.agents/skills` | The project is the nearest ancestor of the session's folder with `.git`. Only sessions in that workspace see them. |
 | Custom | `customSkillDirs` of the skill loader | Shown by folder. A preset that ships its own skills points this at its packaged `skills/` folder, so those skills (`dsh-doc` in the standard preset) are listed here. |
-| User | `~/.dsh/skills`, `~/.agents/skills` | Read in every workspace. The panel notes when another agent's folder (for example `~/.claude/skills`) is a link to `~/.agents/skills`, and when a skill entry is itself a link. |
+| User | `~/.dsh/skills`, `~/.agents/skills` | Read in every workspace. The column adds no side note besides a package version; a skill's detail view says when its folder is also used by another agent (`~/.claude/skills` is a link to `~/.agents/skills`) and when the skill entry itself is a link. |
 | Plugin | a plugin package in the profile | Found from the skill file's package, or the provider name. Named by its package (`dsh-session-handoff`), with the plugin's own title in the tooltip, plus the version and the source folder of a `link:` install. |
 | Builtin | skill files packaged in the app (`app.asar`), or a provider named by an `@deepseek-ai/*` package that is not installed in the profile | The Office skills (`@deepseek-ai/dsh-skill-office`, provider `dsh-office`, `source: bundled`), and provider-only skills such as the DSH badge and plugin recommendations when their bundles are mounted. |
 | Other | anything else | A provider the panel cannot trace to a file or package. |
