@@ -6,6 +6,10 @@
  *   and the skills behind it.
  * - Left-sidebar entry and main page "Context Panel": define skill groups for
  *   the whole profile, with a live preview of what each pattern matches.
+ * - Composer button (next to the permission chip): the session's groups and
+ *   presets in a popover, switchable while chatting.
+ * - Bare `/skills` opens a searchable picker of presets and groups; argued
+ *   `/skills on <id>` etc. still run directly.
  *
  * Data comes from the Host routes under /api/context-panel/ and the session
  * projection `contextPanel` (re-fetch trigger). Plain React without JSX, so
@@ -16,6 +20,7 @@ window.__ModuleLoader__.load({
   id: 'dsh-context-panel',
   factory(require) {
     const React = require('react')
+    const ReactDOM = require('react-dom')
     const h = React.createElement
     const { useState, useEffect, useMemo, useCallback, useRef } = React
 
@@ -102,6 +107,19 @@ window.__ModuleLoader__.load({
         'page.preset.all': 'Every group on: a session lists all {total} skills (~{tokens} tokens).',
         'page.preset.none': 'Every group off: a session lists {count} skills (~{tokens} tokens), only those in no group.',
         'page.preset.use': 'Apply it to a session with the preset buttons in its Context Panel tab or with {command}. Default returns to each group\'s own setting.',
+        'chip.label': 'Skills',
+        'chip.all': 'All skills',
+        'chip.none': 'No skills',
+        'chip.groups': '{count} groups',
+        'chip.tip': 'Skill groups: {listed} of {total} skills listed (~{tokens} tokens)',
+        'chip.manage': 'Manage groups',
+        'cmd.search': 'Search presets and groups',
+        'cmd.empty': 'No skill groups are defined.',
+        'cmd.noResults': 'No preset or group matches.',
+        'cmd.on': 'on',
+        'cmd.off': 'off',
+        'cmd.turnOn': 'Select to turn on',
+        'cmd.turnOff': 'Select to turn off',
       },
       zh: {
         'title': '上下文面板',
@@ -179,6 +197,19 @@ window.__ModuleLoader__.load({
         'page.preset.all': '开启所有分组：会话列出全部 {total} 个技能（约 {tokens} tokens）。',
         'page.preset.none': '关闭所有分组：会话只列出不属于任何分组的 {count} 个技能（约 {tokens} tokens）。',
         'page.preset.use': '在会话的「上下文面板」标签页点预设按钮，或使用 {command}。「默认」会恢复各分组自己的设置。',
+        'chip.label': '技能',
+        'chip.all': '全部技能',
+        'chip.none': '无技能',
+        'chip.groups': '{count} 个分组',
+        'chip.tip': '技能分组：已列出 {listed}/{total} 个技能（约 {tokens} tokens）',
+        'chip.manage': '管理分组',
+        'cmd.search': '搜索预设和分组',
+        'cmd.empty': '还没有定义技能分组。',
+        'cmd.noResults': '没有匹配的预设或分组。',
+        'cmd.on': '开',
+        'cmd.off': '关',
+        'cmd.turnOn': '选择以开启',
+        'cmd.turnOff': '选择以关闭',
       },
     }
 
@@ -412,11 +443,43 @@ window.__ModuleLoader__.load({
   .dcp-grid2{grid-template-columns:1fr}
   .dcp-matches-head .dcp-search{width:100%}
 }
-@media (prefers-reduced-motion:reduce){.dcp-root *{transition:none!important}}
+/* ---- composer chip + popover ---- */
+.dcp-chip-btn{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:200px;height:28px;padding:0 4px 0 8px;border:0;border-radius:var(--dsw-radius-sm,6px);background:transparent;color:var(--dsw-alias-label-secondary,inherit);font:inherit;font-size:13px;line-height:20px;font-weight:500;cursor:pointer}
+@media (hover:hover){.dcp-chip-btn:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.1))}}
+.dcp-chip-btn[aria-expanded="true"]{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.1))}
+.dcp-chip-btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#3b82f6))}
+.dcp-chip-btn:disabled{color:var(--dsw-alias-label-dimmed,#999);cursor:default}
+.dcp-chip-icon{display:inline-flex;flex:none}
+.dcp-chip-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcp-chip-chev{display:inline-flex;flex:none;color:var(--dsw-alias-label-caption,#999);transition:transform 120ms ease}
+.dcp-chip-btn[aria-expanded="true"] .dcp-chip-chev{transform:rotate(180deg)}
+@container (max-width:460px){.dcp-chip-text{display:none}}
+.dcp-pop{position:fixed;z-index:1200;width:304px;max-width:calc(100vw - 16px);display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;background:var(--dsw-specific-menu,var(--dsw-alias-bg-overlay,var(--dsw-alias-bg-layer-1,#fff)));border:1px solid ${BORDER};box-shadow:var(--dsw-elevation-prominent,0 12px 32px rgba(0,0,0,.18));color:var(--dsw-alias-label-primary,inherit);font-size:13px;line-height:1.45;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);animation:dcp-pop-in 120ms ease-out}
+@keyframes dcp-pop-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.dcp-pop *,.dcp-pop *::before,.dcp-pop *::after{box-sizing:border-box}
+.dcp-pop button{font:inherit;color:inherit}
+.dcp-pop-head{display:flex;align-items:baseline;gap:8px}
+.dcp-pop-title{flex:1;font-weight:600}
+.dcp-pop-stat{font-size:12px;color:var(--dsw-alias-label-secondary,inherit);font-variant-numeric:tabular-nums}
+.dcp-pop .dcp-seg{max-width:none;flex:none}
+.dcp-pop-list{display:flex;flex-direction:column;gap:2px;margin:0 -4px}
+.dcp-pop-row{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:7px 8px;border-radius:8px;cursor:pointer}
+.dcp-pop-row:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.08))}
+.dcp-pop-row:disabled{cursor:default;opacity:.6}
+.dcp-pop-row:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:-2px}
+.dcp-pop-row .dcp-switch{pointer-events:none}
+.dcp-pop-row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.dcp-pop-row-title{display:flex;align-items:center;gap:6px;font-weight:500;min-width:0}
+.dcp-pop-row-title>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcp-pop-row-sub{font-size:12px;color:var(--dsw-alias-label-secondary,inherit);font-variant-numeric:tabular-nums}
+.dcp-pop-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid ${BORDER};padding-top:8px;margin:0 -12px -4px;padding-left:12px;padding-right:12px}
+.dcp-pop .dcp-meter{height:4px}
+@media (prefers-reduced-motion:reduce){.dcp-root *,.dcp-pop,.dcp-pop *{transition:none!important;animation:none!important}}
 `
 
+    /** Styles are installed once per document by apply(); views render nothing for them. */
     function Style() {
-      return h('style', null, CSS)
+      return null
     }
 
     // ---- icons (16px line icons, currentColor) --------------------------------
@@ -899,15 +962,224 @@ window.__ModuleLoader__.load({
       }
     }
 
+    // ---- composer button ------------------------------------------------------------
+
+    const ChipChevron = () => h(Icon, { size: 14, d: 'm6 9 6 6 6-6' })
+
+    /** Short label for the session's state: active group titles, or All / None. */
+    function chipLabel(data, t) {
+      if (data === null || data.skillsets.length === 0) return t('chip.label')
+      const active = data.skillsets.filter(set => set.active)
+      if (active.length === data.skillsets.length) return t('chip.all')
+      if (active.length === 0) return t('chip.none')
+      if (active.length > 2) return t('chip.groups', { count: active.length })
+      return active.map(groupTitle).join(' + ')
+    }
+
+    function makeComposerChip(ctx, bound) {
+      const openPage = () => {
+        try { ctx.get('layout')?.selectPanel(PANEL_ID) } catch { /* page not registered */ }
+      }
+      return function ComposerSkills(props) {
+        const t = useTranslate(props, bound)
+        const sessionId = [props.contextPanelSessionId, props.sessionId].find(value => typeof value === 'string' && value !== '') ?? ''
+        const useProjection = typeof props.useProjection === 'function' ? props.useProjection : () => undefined
+        const logged = useProjection(PROJECTION_KEY)
+        const [data, setData] = useState(null)
+        const [error, setError] = useState(null)
+        const [open, setOpen] = useState(false)
+        const [busy, setBusy] = useState(null)
+        const [pos, setPos] = useState(null)
+        const anchorRef = useRef(null)
+        const popRef = useRef(null)
+
+        useEffect(() => {
+          if (sessionId === '') return undefined
+          let live = true
+          call('skills/state', { sessionId, brief: true }).then(value => { if (live) { setData(value); setError(null) } }, err => { if (live) setError(err.message) })
+          return () => { live = false }
+        }, [sessionId, logged, open])
+
+        const place = useCallback(() => {
+          const rect = anchorRef.current?.getBoundingClientRect()
+          if (rect === undefined) return
+          const width = Math.min(304, window.innerWidth - 16)
+          setPos({ left: Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)), bottom: window.innerHeight - rect.top + 8 })
+        }, [])
+
+        useEffect(() => {
+          if (!open) return undefined
+          place()
+          const onDown = event => {
+            if (popRef.current?.contains(event.target) || anchorRef.current?.contains(event.target)) return
+            setOpen(false)
+          }
+          const onKey = event => {
+            if (event.key !== 'Escape') return
+            event.preventDefault()
+            event.stopPropagation()
+            setOpen(false)
+            anchorRef.current?.focus()
+          }
+          window.addEventListener('mousedown', onDown, true)
+          window.addEventListener('keydown', onKey, true)
+          window.addEventListener('resize', place)
+          requestAnimationFrame(() => popRef.current?.querySelector('button:not(:disabled)')?.focus())
+          return () => {
+            window.removeEventListener('mousedown', onDown, true)
+            window.removeEventListener('keydown', onKey, true)
+            window.removeEventListener('resize', place)
+          }
+        }, [open, place])
+
+        const run = useCallback(async (route, body, key) => {
+          setBusy(key)
+          try {
+            setData(await call(route, { sessionId, brief: true, ...body }))
+            setError(null)
+          } catch (err) {
+            setError(err.message)
+          } finally {
+            setBusy(null)
+          }
+        }, [sessionId])
+
+        if (sessionId === '' || (data !== null && data.skillsets.length === 0 && !open)) return null
+        const label = chipLabel(data, t)
+        const tip = data === null ? t('chip.label') : t('chip.tip', { listed: data.listed.count, total: data.total.count, tokens: formatTokens(data.listed.tokens) })
+        const locked = busy !== null || data === null || !data.masking
+
+        const trigger = h('button', {
+          ref: anchorRef,
+          type: 'button',
+          className: 'dcp-chip-btn',
+          'aria-haspopup': 'dialog',
+          'aria-expanded': open ? 'true' : 'false',
+          'aria-label': tip,
+          title: tip,
+          onClick: () => setOpen(value => !value),
+        },
+        h('span', { className: 'dcp-chip-icon', 'aria-hidden': true }, h(PanelIcon, { size: 14 })),
+        h('span', { className: 'dcp-chip-text' }, label),
+        h('span', { className: 'dcp-chip-chev', 'aria-hidden': true }, h(ChipChevron)))
+
+        if (!open || pos === null) return trigger
+        const popover = h('div', {
+          ref: popRef,
+          className: 'dcp-pop',
+          role: 'dialog',
+          'aria-label': t('groups'),
+          style: { left: pos.left, bottom: pos.bottom },
+        },
+        h('div', { className: 'dcp-pop-head' },
+          h('span', { className: 'dcp-pop-title' }, t('groups')),
+          data !== null ? h('span', { className: 'dcp-pop-stat' }, `${data.listed.count}/${data.total.count} · ${t('budget.tokens', { tokens: formatTokens(data.listed.tokens) })}`) : null),
+        data !== null ? h(Meter, { part: data.listed.tokens, whole: data.total.tokens, label: t('budget.title') }) : h('div', { className: 'dcp-faint' }, t('loading')),
+        error !== null ? h('div', { className: 'dcp-error' }, error) : null,
+        data !== null ? h('div', { className: 'dcp-seg', role: 'radiogroup', 'aria-label': t('preset.label') },
+          ...PRESETS.map(preset => h('button', {
+            key: preset,
+            type: 'button',
+            role: 'radio',
+            'aria-checked': data.preset === preset ? 'true' : 'false',
+            title: t(`preset.${preset}.hint`),
+            disabled: locked,
+            onClick: () => { if (data.preset !== preset) run('skills/preset', { preset }, `preset:${preset}`) },
+          }, t(`preset.${preset}`)))) : null,
+        data !== null ? h('div', { className: 'dcp-pop-list' },
+          ...data.skillsets.map(set => h('button', {
+            key: set.id,
+            type: 'button',
+            role: 'switch',
+            'aria-checked': set.active ? 'true' : 'false',
+            className: 'dcp-pop-row',
+            'aria-label': `${groupTitle(set)}, ${t('group.meta', { count: set.count, tokens: formatTokens(set.tokens) })}`,
+            disabled: locked,
+            onClick: () => run('skills/switch', { skillset: set.id, on: !set.active }, set.id),
+          },
+          h('span', { className: 'dcp-pop-row-main' },
+            h('span', { className: 'dcp-pop-row-title' },
+              h('span', null, groupTitle(set)),
+              set.rest ? h('span', { className: 'dcp-tag' }, t('group.rest')) : null),
+            h('span', { className: 'dcp-pop-row-sub' }, t('group.meta', { count: set.count, tokens: formatTokens(set.tokens) }))),
+          h('span', { className: 'dcp-switch', 'aria-checked': set.active ? 'true' : 'false', 'aria-busy': busy === set.id ? 'true' : undefined, 'aria-hidden': true })))) : null,
+        h('div', { className: 'dcp-pop-foot' },
+          h('span', { className: 'dcp-faint' }, '/skills'),
+          h('button', { type: 'button', className: 'dcp-link', onClick: () => { setOpen(false); openPage() } }, t('chip.manage'), h(ArrowIcon))))
+        return h(React.Fragment, null, trigger, ReactDOM.createPortal(popover, document.body))
+      }
+    }
+
+    // ---- bare /skills picker ------------------------------------------------------------
+
+    function commandOptions(data, t) {
+      const presets = { name: 'presets', label: t('preset.label') }
+      const groups = { name: 'groups', label: t('groups') }
+      const options = PRESETS.map(preset => ({
+        id: `preset:${preset}`,
+        label: t(`preset.${preset}`),
+        detail: t(`preset.${preset}.hint`),
+        group: presets,
+        ...(data.preset === preset ? { active: true } : {}),
+      }))
+      for (const set of data.skillsets) {
+        options.push({
+          id: `set:${set.active ? 'off' : 'on'}:${set.id}`,
+          label: groupTitle(set),
+          badge: t(set.active ? 'cmd.on' : 'cmd.off'),
+          detail: `${t(set.active ? 'cmd.turnOff' : 'cmd.turnOn')} · ${t('group.meta', { count: set.count, tokens: formatTokens(set.tokens) })}`,
+          group: groups,
+        })
+      }
+      return options
+    }
+
+    async function onCommandPick(option, sessionId) {
+      const [kind, a, b] = String(option.id).split(':')
+      if (kind === 'preset') await call('skills/preset', { sessionId, preset: a, brief: true })
+      else if (kind === 'set') await call('skills/switch', { sessionId, skillset: b, on: a === 'on', brief: true })
+    }
+
     // ---- registration ---------------------------------------------------------------
 
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, DICT), 'context-panel: dictionaries')
+        ctx.effect(() => {
+          const tag = document.createElement('style')
+          tag.dataset.contextPanel = ''
+          tag.textContent = CSS
+          document.head.appendChild(tag)
+          return () => { tag.remove() }
+        }, 'context-panel: styles')
         const t = ctx.locale.bind(NS)
         const SessionTab = makeSessionTab(ctx, t)
         const Page = makePage(ctx, t)
+        const ComposerSkills = makeComposerChip(ctx, t)
+
+        ctx.slots.inject('conversation.input.left', () => ctx.slots.register({
+          name: 'conversation.input.left',
+          id: 'dsh-context-panel',
+          order: 50,
+          locale: NS,
+          inject: sessionId => ({ contextPanelSessionId: sessionId }),
+        }, ComposerSkills))
+
+        ctx.inject(['commandUi'], scoped => {
+          const ui = scoped.commandUi
+          if (ui === undefined || typeof ui.decorate !== 'function') return
+          scoped.effect(() => ui.decorate({
+            name: 'skills',
+            available: () => true,
+            ui: {
+              kind: 'popupSelect',
+              searchLabels: () => ({ placeholder: t('cmd.search'), empty: t('cmd.empty'), noResults: t('cmd.noResults') }),
+              options: async session => commandOptions(await call('skills/state', { sessionId: session.sessionId, brief: true }), t),
+              onSelect: (option, session) => onCommandPick(option, session.sessionId),
+            },
+          }), 'context-panel: /skills picker')
+        })
 
         ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL_ID, locale: NS }, Page))
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({

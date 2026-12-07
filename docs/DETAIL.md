@@ -19,8 +19,10 @@ Two built-in presets switch every group at once: **All** lists every skill, **No
 
 ## Per session
 
+- **Message box → skills button** (next to the permission chip): shows the groups that are on, e.g. *General*. Click it for the All / Default / None presets and a switch per group, without leaving the chat.
+- **Bare `/skills`:** opens a searchable picker of presets and groups; pick one to apply it.
 - **Right sidebar → Context Panel tab:** the catalog budget, the All / Default / None presets, and one card per group with its switch, cost, and skills.
-- **`/skills`:** shows the same status. `/skills on <id>`, `/skills off <id>`, `/skills all`, `/skills none` and `/skills reset` change the session.
+- **Typed commands:** `/skills status` shows the status. `/skills on <id>`, `/skills off <id>`, `/skills all`, `/skills none` and `/skills reset` change the session.
 - **The agent:** the `skillset` tool can list groups, search and load hidden skills, and switch a group (or `all`) for its own session.
 
 Every change is recorded in the session log, so it survives restarts and is copied into forks. A subagent follows its parent session until it changes its own groups. Turning a group on adds one updated skill list to the conversation from the next step.

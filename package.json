@@ -1,6 +1,6 @@
 {
   "name": "dsh-context-panel",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Choose what goes into a DeepSeek Harness agent's context. Step 1: group skills into skillsets and list only the skillsets each session needs.",
   "license": "MIT",
   "author": "RolandXMR",
@@ -46,7 +46,9 @@
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-ui-layout",
         "@deepseek-ai/dsh-client-ui-sidebar",
-        "@deepseek-ai/dsh-client-ui-sidebar-right"
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-commands"
       ]
     }
   },
