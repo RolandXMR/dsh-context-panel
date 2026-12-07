@@ -143,8 +143,6 @@ window.__ModuleLoader__.load({
         'kind.plugin.hint': 'Plugins you installed that bring their own skills. Removing the plugin removes them.',
         'kind.builtin.hint': 'Packaged with the app and updated with DSH.',
         'kind.other.hint': 'Registered by a plugin while running, without a file DSH can trace.',
-        'kind.empty': 'Empty',
-        'kind.empty.hint': 'Folders DSH reads that hold no skills right now.',
         'lib.noAgent': 'Open a session to see the skills: they are read through a session\'s agent preset and workspace.',
         'lib.group.any': 'Any group',
         'lib.group.none': 'In no group',
@@ -416,8 +414,6 @@ window.__ModuleLoader__.load({
         'kind.plugin.hint': '你安装的插件自带的技能，移除插件后这些技能也会消失。',
         'kind.builtin.hint': '随应用打包，随 DSH 更新。',
         'kind.other.hint': '插件在运行时注册的技能，没有可追溯的文件。',
-        'kind.empty': '空目录',
-        'kind.empty.hint': 'DSH 会读取、但目前没有技能的目录。',
         'lib.noAgent': '请先打开一个会话：技能要通过会话的 Agent 预设和工作区读取。',
         'lib.group.any': '任意分组',
         'lib.group.none': '不在任何分组',
@@ -674,7 +670,6 @@ window.__ModuleLoader__.load({
         plugin: 'M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0V7ZM12 16v5',
         builtin: 'M12 3 4 7v10l8 4 8-4V7l-8-4Zm0 0v18M4 7l8 4 8-4',
         mcp: 'M5 5h14v5H5zM5 14h14v5H5zM8 7.5h.01M8 16.5h.01M12 10v4',
-        empty: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z M9 13h6',
         other: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-2.5 7a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 17h.01',
       }
       return h(Icon, { size: 14, d: paths[kind] ?? paths.other, className: 'dcp-icon dcp-kind-icon', 'data-kind': kind })
@@ -1376,25 +1371,10 @@ window.__ModuleLoader__.load({
             || ((a.root?.rank ?? 99) - (b.root?.rank ?? 99))
             || String(a.label).localeCompare(String(b.label))),
         }))
-      // A folder holding no skills is a place to put skills, not a source of
-      // anything listed: park those in one group at the foot, folded by default.
-      const parked = []
-      for (const bucket of buckets) {
-        bucket.entries = bucket.entries.filter(entry => {
-          if (entry.root === undefined || entry.count > 0) return true
-          parked.push(entry)
-          return false
-        })
-      }
-      const shown = buckets.filter(bucket => bucket.entries.length > 0)
-      if (parked.length > 0) {
-        shown.push({
-          kind: 'empty', count: parked.length,
-          entries: parked.sort((a, b) => ((a.root?.rank ?? 99) - (b.root?.rank ?? 99))
-            || String(a.label).localeCompare(String(b.label))),
-        })
-      }
-      return shown
+      // Like the Tools column, only a source that holds something is listed: a
+      // folder with no skills is where skills could go, not a source of anything.
+      for (const bucket of buckets) bucket.entries = bucket.entries.filter(entry => entry.count > 0)
+      return buckets.filter(bucket => bucket.entries.length > 0)
     }
 
     function copyText(text) {
@@ -1500,7 +1480,7 @@ window.__ModuleLoader__.load({
     }
 
     /** Folded source groups per section, kept while the page stays open. */
-    const foldedGroups = { skills: new Set(['empty']), tools: new Set() }
+    const foldedGroups = { skills: new Set(), tools: new Set() }
 
     /** Fold state of the groups inside the column: one Set per section, with a re-render tick. */
     function useFoldedGroups(section) {
@@ -1632,7 +1612,7 @@ window.__ModuleLoader__.load({
         h('select', { className: 'dcp-select dcp-facets-select', 'aria-label': t('lib.sources'), value: facet, onChange: event => pickFacet(event.target.value) },
           h('option', { value: 'all' }, `${t('lib.allSources')} (${all.length})`),
           ...facets.flatMap(bucket => [
-            bucket.kind === 'empty' ? null : h('option', { key: `kind:${bucket.kind}`, value: `kind:${bucket.kind}` }, `${t(`kind.${bucket.kind}`)} (${bucket.count})`),
+            h('option', { key: `kind:${bucket.kind}`, value: `kind:${bucket.kind}` }, `${t(`kind.${bucket.kind}`)} (${bucket.count})`),
             ...bucket.entries.map(entry => h('option', { key: entry.key, value: entry.key }, `\u00a0\u00a0\u00a0${entry.label} (${entry.count})`)),
           ])),
         h(SearchBox, { value: query, onChange: value => { setQuery(value); setLimit(200) }, placeholder: t('lib.search') }),

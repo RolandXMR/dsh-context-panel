@@ -38,6 +38,8 @@ Status: step 1 (skills) implemented in 0.1.0. See README.md for the shipped desi
 
 0.8.9: a skill folder that holds no skills is parked in one **Empty** group (zh 空目录) at the foot of the Library's source column, folded by default and greyed like the empty entries it collects, instead of sitting inside its own kind. The Library therefore reads like the Tools column — only sources with something in them stay open — while the folders DSH reads remain one click away as a place to put skills. The Tools column keeps its own rule (it lists only sources the session has tools from: there is no registry of empty tool sources, and an idle MCP server is shown in the MCP view instead).
 
+0.8.10: the **Empty** group goes away again: a folder with no skills is not listed at all, so the Library column carries only sources that hold skills, the same rule the Tools column follows. The `kind.empty` strings and the icon that went with them are gone, and the folders DSH reads are still seeded into the column (that is what keeps their precedence rank and lets a folder entry merge with its skills), but zero-count entries are filtered out before rendering. The README table stays the reference for which folders DSH reads.
+
 ## 1. Purpose
 
 One place to control **what goes into an agent's context**: skills, tools and the system prompt. Control works at two levels:
