@@ -122,7 +122,7 @@ window.__ModuleLoader__.load({
         'cmd.turnOff': 'Select to turn off',
         'lang': 'en',
         'view.groups': 'Groups',
-        'view.library': 'All Skills',
+        'view.library': 'Library',
         'lib.subtitle': 'Every skill DSH can load here, where it comes from, and which groups list it. Group changes made here are saved with the Save button below.',
         'lib.search': 'Search names and descriptions',
         'lib.sources': 'Sources',
@@ -396,7 +396,7 @@ window.__ModuleLoader__.load({
         'cmd.turnOff': '选择以关闭',
         'lang': 'zh',
         'view.groups': '分组',
-        'view.library': '全部技能',
+        'view.library': '技能库',
         'lib.subtitle': 'DSH 在这里能加载的每个技能、它的来源，以及哪些分组会列出它。在这里修改分组后，用下方的「保存」按钮保存。',
         'lib.search': '搜索名称和描述',
         'lib.sources': '来源',
@@ -827,7 +827,7 @@ window.__ModuleLoader__.load({
 .dcp-page-budget{flex:1;min-width:240px;display:flex;flex-direction:column;gap:6px}
 .dcp-page-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 
-/* page views: All Skills | Groups */
+/* page views: Library | Groups */
 .dcp-subtabs{display:flex;gap:20px;border-bottom:1px solid ${BORDER}}
 .dcp-subtab{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;padding:6px 0 9px;margin-bottom:-1px;border-bottom:2px solid transparent;font-size:13px;font-weight:500;cursor:pointer;color:var(--dsw-alias-label-secondary,inherit);transition:color var(--dcp-dur-fast) var(--dcp-ease),border-color var(--dcp-dur-fast) var(--dcp-ease)}
 .dcp-subtab:hover{color:var(--dsw-alias-label-primary,inherit)}

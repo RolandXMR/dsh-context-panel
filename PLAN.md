@@ -24,6 +24,8 @@ Status: step 1 (skills) implemented in 0.1.0. See README.md for the shipped desi
 
 0.8.2: the page opens on **All Skills** instead of Groups. Motion follows DSH instead of being absent: the source column folds by animating `--dcp-src-w` (a registered property) and the gap, a source group folds its own entries with `grid-template-rows`, chevrons rotate, detail bodies and view switches fade in, and hover backgrounds ease; durations and easing come from `--ds-transition-duration`, `-fast`, `-slow` and `--ds-ease-in-out`, with literal fallbacks, and the existing `prefers-reduced-motion` rule covers all of it.
 
+0.8.3: the first view of the Skills section is named **Library** instead of All Skills, in both languages (`view.library`); the composer chip still says All Skills, because it names the session's All preset rather than the view.
+
 ## 1. Purpose
 
 One place to control **what goes into an agent's context**: skills, tools and the system prompt. Control works at two levels:
