@@ -32,6 +32,8 @@ Status: step 1 (skills) implemented in 0.1.0. See README.md for the shipped desi
 
 0.8.6: plugin sources are labelled by package name (`dsh-context-panel`, `dsh-session-handoff`) instead of the package's `locale/*.json` title (Context Panel, Session handoff), in both the Library and the Tools column and in the skill and tool rows; the title moves into the tooltip, so `Installed plugins · dsh-session-handoff · Session handoff`. Built-in packages keep their English title as the label, with the package name in the tooltip.
 
+0.8.7: skill sources follow the Tools naming rule — one short word per group: Project, Custom, User, Plugin, Builtin, Other (zh 项目 / 自定义 / 用户 / 插件 / 内置 / 其他) instead of This project, Custom folders, Your skills folders, Installed plugins, Built into DSH. The explanations the long labels carried stay as each heading's tooltip (`kind.*.hint`), the group order is unchanged (it mirrors DSH's own precedence), and a source entry still shows its folder path, its plugin package, or a built-in's title.
+
 ## 1. Purpose
 
 One place to control **what goes into an agent's context**: skills, tools and the system prompt. Control works at two levels:

@@ -33,12 +33,12 @@ Every change is recorded in the session log, so it survives restarts and is copi
 
 The **Context Panel** entry in the left sidebar opens a page with two views, starting on the **Library**.
 
-- **Library:** every skill DSH can load, with where it comes from:
-  - **This project:** `.dsh/skills` and `.agents/skills` in the session's workspace;
-  - **Custom folders** configured on the skill loader — an agent preset that ships skills points this at its own packaged `skills/` folder, which is how `dsh-doc` reaches the catalog;
-  - **Your skills folders:** `~/.dsh/skills` and `~/.agents/skills` (with a note when another agent, such as Claude Code, links to the same folder);
-  - **Installed plugins**, by plugin name and version;
-  - **Built into DSH**, meaning skill files read from inside the app (`app.asar`) or a provider registered by an `@deepseek-ai/*` package the profile did not install: the Office skills, and provider-only skills such as the DSH badge when its bundle is mounted.
+- **Library:** every skill DSH can load, with where it comes from. The groups are named like the Tools sources — one short word each, with the explanation as the heading's tooltip:
+  - **Project:** `.dsh/skills` and `.agents/skills` in the session's workspace;
+  - **Custom:** folders configured on the skill loader — an agent preset that ships skills points this at its own packaged `skills/` folder, which is how `dsh-doc` reaches the catalog;
+  - **User:** `~/.dsh/skills` and `~/.agents/skills` (with a note when another agent, such as Claude Code, links to the same folder);
+  - **Plugin:** installed plugins, by package name and version;
+  - **Builtin:** skill files read from inside the app (`app.asar`) or a provider registered by an `@deepseek-ai/*` package the profile did not install: the Office skills, and provider-only skills such as the DSH badge when its bundle is mounted.
 
   Filter by source, group or text. Open a skill to see its package, folder and file, whether it is available to every agent preset, whether it replaces a same-name skill from another source, who can invoke it, and its full instructions. Group membership can be changed per skill, or for every shown skill at once, and is saved with the same Save button.
 - **Both list views** (Library and Tools) own the page height: the source column and the list each scroll on their own axis, and the column folds to give the list the full width (the chevron in its header folds it, the **Sources** button in the filter toolbar restores it). Each source group in the column is a heading drawn as a small-caps section title with a hairline above it; its entries are inset under the group icon behind a 1px rail, so a group and its sources read as one block. Clicking the heading folds its entries away and clicking again brings them back; a group holding the selected source is kept open. The column keeps its width in a registered custom property (`--dcp-src-w`), so folding it animates instead of jumping, and a folded group animates its own height with `grid-template-rows: 1fr` to `0fr`; both use `--ds-transition-duration*` and `--ds-ease-in-out`, and the sheet turns every transition and animation off under `prefers-reduced-motion`.

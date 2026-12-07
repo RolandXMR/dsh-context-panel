@@ -1,6 +1,6 @@
 {
   "name": "dsh-context-panel",
-  "version": "0.8.6",
+  "version": "0.8.7",
   "description": "Choose what goes into a DeepSeek Harness agent's context: group skills per session, see every tool with its source and cost, and turn MCP servers on, off or reconnect them.",
   "license": "MIT",
   "author": "RolandXMR",

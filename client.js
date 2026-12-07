@@ -131,11 +131,11 @@ window.__ModuleLoader__.load({
         'lib.groupFold': 'Hide the sources in {label}',
         'lib.groupOpen': 'Show the sources in {label}',
         'lib.allSources': 'All sources',
-        'kind.project': 'This project',
-        'kind.custom': 'Custom folders',
-        'kind.user': 'Your skills folders',
-        'kind.plugin': 'Installed plugins',
-        'kind.builtin': 'Built into DSH',
+        'kind.project': 'Project',
+        'kind.custom': 'Custom',
+        'kind.user': 'User',
+        'kind.plugin': 'Plugin',
+        'kind.builtin': 'Builtin',
         'kind.other': 'Other',
         'kind.project.hint': 'Skill folders inside the workspace {cwd}. Only sessions in this workspace see them.',
         'kind.custom.hint': 'Extra folders configured on the skill loader.',
@@ -405,11 +405,11 @@ window.__ModuleLoader__.load({
         'lib.groupFold': '收起「{label}」下的来源',
         'lib.groupOpen': '展开「{label}」下的来源',
         'lib.allSources': '全部来源',
-        'kind.project': '当前项目',
-        'kind.custom': '自定义目录',
-        'kind.user': '你的技能目录',
-        'kind.plugin': '已安装插件',
-        'kind.builtin': 'DSH 内置',
+        'kind.project': '项目',
+        'kind.custom': '自定义',
+        'kind.user': '用户',
+        'kind.plugin': '插件',
+        'kind.builtin': '内置',
         'kind.other': '其他',
         'kind.project.hint': '工作区 {cwd} 里的技能目录，只有这个工作区的会话能看到。',
         'kind.custom.hint': '在技能加载器上额外配置的目录。',
@@ -663,7 +663,7 @@ window.__ModuleLoader__.load({
       if (origin.kind !== 'plugin') return name
       return title === '' || title === name ? name : `${name} · ${title}`
     }
-    /** Label with its kind, for tooltips: "Installed plugins · dsh-session-handoff · Session handoff". */
+    /** Label with its kind, for tooltips: "Plugin · dsh-session-handoff · Session handoff". */
     function originText(origin, t) {
       if (origin === undefined || origin === null) return ''
       return [t(`kind.${origin.kind}`), originLabel(origin, t), originTitle(origin, t)].filter(Boolean).join(' · ')
