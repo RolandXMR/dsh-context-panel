@@ -4,6 +4,8 @@ A [DeepSeek Harness](https://github.com/deepseek-ai) plugin that shows what is i
 
 ![The Library view: a sources column, then skills with their source, groups and catalog size](docs/images/library.png)
 
+*The screenshots are rendered from this plugin's own stylesheet against sample data, not captured from a running profile. Skill and source names are real; counts, and the extra MCP servers shown to illustrate the reconnecting and off states, are illustrative.*
+
 ## What you get
 
 | View | What it shows | What you can do |
@@ -46,8 +48,6 @@ The browser half imports nothing from `lib/`. The helpers it needs — glob matc
 The panel is written against DSH's own design tokens (`--dsw-alias-*`, `--ds-transition-duration*`) and container queries, so it follows the host theme and rescales to the width it is given (`client.js#L686`, `client.js#L979-L1015`).
 
 ## Library
-
-![The Library view: the sources column with every kind expanded, and skills with their source, groups and size](docs/images/library.png)
 
 Every skill DSH can load, from every source the registry merges. Each row gives the skill's name, its one-line description, its source, the groups whose patterns match it, and its estimated size in the catalog (`client.js#L1592`).
 
