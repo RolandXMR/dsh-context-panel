@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Context panel",
-    "description": "Choose what goes into an agent's context. Group skills into skillsets: a session lists only the skillsets that are on, so unused skills stop costing tokens. Switch skillsets per session in the right-sidebar Context panel tab or with /skills; define them on the Context panel page. Hidden skills stay available through the skillset tool and as /name. Tools and system prompt sections are planned.",
+    "title": "Context Panel",
+    "description": "Choose what goes into an agent's context. Group skills: a session lists only the groups that are on, so unused skills stop costing tokens. Built-in All and None presets switch every group at once. Switch groups per session in the right-sidebar Context Panel tab or with /skills; define them on the Context Panel page. Hidden skills stay available through the skillset tool and as /name. Tools and system prompt sections are planned.",
     "detail": "docs/DETAIL.md"
   }
 }

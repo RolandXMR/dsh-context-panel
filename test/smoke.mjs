@@ -1,7 +1,7 @@
 // Smoke tests for the pure parts and the skills runtime against fakes.
 // Run: node test/smoke.mjs
 import assert from 'node:assert/strict'
-import { hiddenPredicate, matchesPattern, parseSkillsets, skillsetsOf } from '../lib/core/skillsets.js'
+import { hiddenPredicate, matchesPattern, parseSkillsets, presetOf, skillsetsOf } from '../lib/core/skillsets.js'
 import { EMPTY_VIEW, foldEvent, parseSkillsCommand, projectionDefinition, toolMeta } from '../lib/core/state.js'
 import { catalogEntryTokens, estimateTokens } from '../lib/core/tokens.js'
 import { SkillsRuntime } from '../lib/skills/runtime.js'
@@ -37,12 +37,44 @@ await test('parse and match', () => {
   assert.equal(hiddenPredicate(both, {})('x-2'), true)
 })
 
+await test('rest skillset and presets', () => {
+  const { skillsets, problems } = parseSkillsets([
+    { id: 'bytedance', enabled: false, include: ['bytedance-*'] },
+    { id: 'general', enabled: true, rest: true, include: [] },
+    { id: 'extra', rest: true, include: ['x'] },
+    { id: 'all', include: [] },
+  ])
+  assert.equal(problems.length, 2, 'second rest set and reserved id are reported')
+  assert.equal(skillsets.find(set => set.id === 'extra').rest, false)
+  assert.deepEqual(skillsetsOf('bytedance-tce', skillsets), ['bytedance'])
+  assert.deepEqual(skillsetsOf('dsh-doc', skillsets), ['general'])
+  assert.deepEqual(skillsetsOf('x', skillsets), ['extra'], 'a skill in another set is not in the rest')
+  const hidden = hiddenPredicate(skillsets, {})
+  assert.equal(hidden('bytedance-tce'), true)
+  assert.equal(hidden('dsh-doc'), false)
+  assert.equal(hiddenPredicate(skillsets, { '*': true }), null, 'All lists everything')
+  const none = hiddenPredicate(skillsets, { '*': false })
+  assert.equal(none('dsh-doc'), true)
+  assert.equal(none('x'), true)
+  assert.equal(hiddenPredicate(skillsets, { '*': false, general: true })('dsh-doc'), false, 'an explicit id beats *')
+  assert.equal(presetOf(skillsets, {}), 'default')
+  assert.equal(presetOf(skillsets, { '*': true }), 'all')
+  assert.equal(presetOf(skillsets, { '*': false }), 'none')
+  assert.equal(presetOf(skillsets, { bytedance: true }), 'all', 'switching the off set on reaches All')
+  assert.equal(presetOf(skillsets, { bytedance: false, extra: false, general: false }), 'none')
+  assert.equal(presetOf(skillsets, { '*': false, general: true }), 'custom')
+})
+
 await test('command parsing', () => {
   assert.deepEqual(parseSkillsCommand(''), { op: 'status' })
   assert.deepEqual(parseSkillsCommand(' on bytedance, research '), { op: 'on', ids: ['bytedance', 'research'] })
   assert.deepEqual(parseSkillsCommand('off Bytedance'), { op: 'off', ids: ['bytedance'] })
   assert.equal(parseSkillsCommand('on').op, 'invalid')
   assert.equal(parseSkillsCommand('frobnicate').op, 'invalid')
+  assert.deepEqual(parseSkillsCommand('all'), { op: 'all' })
+  assert.deepEqual(parseSkillsCommand('None'), { op: 'none' })
+  assert.deepEqual(parseSkillsCommand('off all'), { op: 'none' })
+  assert.deepEqual(parseSkillsCommand('default'), { op: 'reset' })
 })
 
 await test('projection fold', () => {
@@ -64,6 +96,13 @@ await test('projection fold', () => {
   assert.deepEqual(def.wire.view(state).overrides, { research: true }, 'tool meta carries complete state')
   state = foldEvent(state, { type: 'tool/ptc-dispatch', data: { isError: true, meta: toolMeta({ office: false }) } })
   assert.deepEqual(def.wire.view(state).overrides, { research: true })
+  state = foldEvent(state, { type: 'command/run', data: { commandId: 'c5', name: 'skills', args: 'none' } })
+  state = foldEvent(state, { type: 'command/done', data: { commandId: 'c5', kind: 'success' } })
+  assert.deepEqual(def.wire.view(state).overrides, { '*': false })
+  state = foldEvent(state, { type: 'command/run', data: { commandId: 'c6', name: 'skills', args: 'on research' } })
+  state = foldEvent(state, { type: 'command/done', data: { commandId: 'c6', kind: 'success' } })
+  assert.deepEqual(def.wire.view(state).overrides, { '*': false, research: true })
+  assert.deepEqual(def.stateSchema.parse(JSON.parse(JSON.stringify(state))).v.overrides, { '*': false, research: true })
   state = foldEvent(state, { type: 'command/run', data: { commandId: 'c4', name: 'skills', args: 'reset' } })
   state = foldEvent(state, { type: 'command/done', data: { commandId: 'c4', kind: 'success' } })
   assert.deepEqual(def.wire.view(state), { overrides: {}, touched: true })
@@ -183,6 +222,9 @@ await test('runtime, mask, command text, tool', async () => {
   const load = await tool.execute({ action: 'load', name: 'bytedance-argos' }, exec)
   assert.match(load.text, /<skill_content name="bytedance-argos">/u)
   await assert.rejects(tool.execute({ action: 'enable', skillset: 'nope' }, exec), /Unknown skillset/u)
+  const all = await tool.execute({ action: 'enable', skillset: 'all' }, exec)
+  assert.deepEqual(tool.output.presentationMeta({}, all), toolMeta({ '*': true }))
+  assert.equal((await runtime.describe(parent, undefined, { overrides: { '*': true } })).preset, 'all')
   assert.equal(searchSkills(described.skills, 'argos', 5)[0].name, 'bytedance-argos')
 
   undo()

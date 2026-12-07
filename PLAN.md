@@ -6,6 +6,8 @@ Status: step 1 (skills) implemented in 0.1.0. See README.md for the shipped desi
 - The UI is plain `client.js` with no esbuild step.
 - Routes are `/api/context-panel/*`.
 
+0.2.0: the UI calls skillsets "skill groups" and is titled "Context Panel". A group can hold everything else (`rest: true`). Built-in All/None presets are stored as the `*` override (`/skills all|none`, route `skills/preset`, tool skillset `all`). The tab and the page were redesigned and rescale with container queries.
+
 ## 1. Purpose
 
 One place to control **what goes into an agent's context**: skills, tools and the system prompt. Control works at two levels:

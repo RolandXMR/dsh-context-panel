@@ -1,26 +1,30 @@
-# Context panel
+# Context Panel
 
 Choose what goes into an agent's context. This first version manages **skills**; tools and the system prompt are planned as further sections.
 
-## Skillsets
+## Skill groups
 
-Group skills into **skillsets** by name or glob (for example `bytedance-*`). Each skillset is on or off by default for new sessions.
+Group skills by name or glob (for example `bytedance-*`). Each group is on or off by default for new sessions. One group can **hold everything else**: it also contains every skill that no other group includes, so a new skill always lands somewhere.
 
-- A skill in an active skillset, or in no skillset at all, is listed in the session's skill catalog.
-- A skill whose skillsets are all off is **hidden**. It costs no catalog tokens, and the `skill` tool refuses it. It stays available in two ways:
+- A skill in a group that is on, or in no group at all, is listed in the session's skill catalog.
+- A skill whose groups are all off is **hidden**. It costs no catalog tokens, and the `skill` tool refuses it. It stays available in two ways:
   - the agent can still use it through the `skillset` tool (`search`, `load`);
   - you can still invoke it as `/name`.
 
 Skill files are never moved or edited, so other tools that share the same skill folders are unaffected.
 
+## Presets
+
+Two built-in presets switch every group at once: **All** lists every skill, **None** hides every skill that is in a group. **Default** returns to each group's own setting. A group switched by hand after a preset keeps its own state.
+
 ## Per session
 
-- **Right sidebar → Context panel tab:** switch skillsets for the open session and see how many skills and tokens each one costs.
-- **`/skills`:** shows the same status. `/skills on <id>`, `/skills off <id>` and `/skills reset` change the session.
-- **The agent:** the `skillset` tool can list skillsets, search and load hidden skills, and switch a skillset for its own session.
+- **Right sidebar → Context Panel tab:** the catalog budget, the All / Default / None presets, and one card per group with its switch, cost, and skills.
+- **`/skills`:** shows the same status. `/skills on <id>`, `/skills off <id>`, `/skills all`, `/skills none` and `/skills reset` change the session.
+- **The agent:** the `skillset` tool can list groups, search and load hidden skills, and switch a group (or `all`) for its own session.
 
-Every change is recorded in the session log, so it survives restarts and is copied into forks. A subagent follows its parent session until it changes its own skillsets. Turning a skillset on adds one updated skill list to the conversation from the next step.
+Every change is recorded in the session log, so it survives restarts and is copied into forks. A subagent follows its parent session until it changes its own groups. Turning a group on adds one updated skill list to the conversation from the next step.
 
 ## Profile
 
-The **Context panel** entry in the left sidebar opens the page where you define skillsets: id, title, whether new sessions start with it on, and its name patterns, with a live preview of the matched skills and their token cost. Saving writes the `context-panel` row of the profile's `cordis.patch.yml`; open sessions pick up the new definitions at their next step.
+The **Context Panel** entry in the left sidebar opens the page where you define groups: title, id, whether new sessions start with it on, whether it holds everything else, and its name patterns, with a live preview of the matched skills and their token cost. Saving writes the `context-panel` row of the profile's `cordis.patch.yml`; open sessions pick up the new definitions at their next step.

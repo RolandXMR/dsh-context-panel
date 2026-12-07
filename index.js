@@ -36,8 +36,9 @@ export const Config = Schema === undefined ? undefined : Schema.object({
     id: Schema.string().required().description('Lowercase id, e.g. "bytedance". Used by /skills on <id>.'),
     title: Schema.string().default('').description('Short human title.'),
     enabled: Schema.boolean().default(true).description('Whether new sessions start with this skillset on.'),
+    rest: Schema.boolean().default(false).description('Also hold every skill that no other skillset includes (at most one skillset).'),
     include: Schema.array(Schema.string()).default([]).description('Skill names or globs ("bytedance-*").'),
-  })).default([]).description('Skill groups. A skill in no skillset is always listed.').volatile(),
+  })).default([]).description('Skill groups. A skill in no skillset is always listed. "all" and "none" are reserved preset names.').volatile(),
 })
 
 /** Read a config field that may be a volatile reference or a plain value. */
