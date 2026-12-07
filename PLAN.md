@@ -16,6 +16,8 @@ Status: step 1 (skills) implemented in 0.1.0. See README.md for the shipped desi
 
 0.6.0: read-only **Tools** and **MCP** sections on the page and in the right-sidebar tab (`lib/tools/`). Tools are listed with source, registry layer, size, last-request inclusion and restrictions, and open a detail view with parameters and schema. MCP servers are listed with status, where they are set up, connection without secrets, and tools. Tool sources are worked out by `lib/tools/origins.js`, because the registry keeps no owner. The user chose view-only over per-session switches for now.
 
+0.7.0: the All Skills and Tools list views own the page height instead of the page body scrolling: the source column and the list scroll independently, and the column folds away with a chevron in its header (a **Sources** button in the toolbar restores it). The composer chip's All preset label is title-cased to match the view name.
+
 ## 1. Purpose
 
 One place to control **what goes into an agent's context**: skills, tools and the system prompt. Control works at two levels:

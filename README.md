@@ -22,6 +22,7 @@ Every session sends its full skill catalog with each request. With about 200 int
 - **Per profile.** The **Context Panel** entry in the left sidebar opens a page with two views:
   - **All Skills:** every skill DSH can load, with its **source**, groups and catalog size. Filter by source, group or text; open a skill for its details (package and version, folder, file path, which loader provides it, whether it is available to every agent preset or only the session's, whether it replaces a same-name skill from another source, who can invoke it) and its instructions. Tick groups per skill, or add every shown skill to a group.
   - **Groups:** define groups, with a live preview of matched skills and their cost. Saving writes the `context-panel` row of the profile's `cordis.patch.yml`.
+  - **Both list views** (All Skills and Tools) give the source column its own scroll axis, so scrolling the list leaves the column where it is, and the column folds away with the chevron in its header (the **Sources** button in the toolbar brings it back).
 
 ### Where skills come from
 

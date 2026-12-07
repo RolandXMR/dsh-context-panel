@@ -107,7 +107,7 @@ window.__ModuleLoader__.load({
         'page.preset.none': 'No group on: a session lists no skills.',
         'page.preset.use': 'Pick it from the skills button next to the message box or with {command}. Reset returns to the Default group.',
         'chip.label': 'Skills',
-        'chip.all': 'All skills',
+        'chip.all': 'All Skills',
         'chip.none': 'No skills',
         'chip.groups': '{count} groups',
         'chip.reset': 'Reset',
@@ -126,6 +126,8 @@ window.__ModuleLoader__.load({
         'lib.subtitle': 'Every skill DSH can load here, where it comes from, and which groups list it. Group changes made here are saved with the Save button below.',
         'lib.search': 'Search names and descriptions',
         'lib.sources': 'Sources',
+        'lib.sources.hide': 'Collapse the sources column',
+        'lib.sources.show': 'Show the sources column',
         'lib.allSources': 'All sources',
         'kind.project': 'This project',
         'kind.custom': 'Custom folders',
@@ -379,6 +381,8 @@ window.__ModuleLoader__.load({
         'lib.subtitle': 'DSH 在这里能加载的每个技能、它的来源，以及哪些分组会列出它。在这里修改分组后，用下方的「保存」按钮保存。',
         'lib.search': '搜索名称和描述',
         'lib.sources': '来源',
+        'lib.sources.hide': '收起来源栏',
+        'lib.sources.show': '显示来源栏',
         'lib.allSources': '全部来源',
         'kind.project': '当前项目',
         'kind.custom': '自定义目录',
@@ -729,6 +733,9 @@ window.__ModuleLoader__.load({
 .dcp-page-title{font-size:20px;font-weight:600;margin:0;letter-spacing:-.01em}
 .dcp-page-sub{max-width:760px;color:var(--dsw-alias-label-secondary,inherit)}
 .dcp-page-body{flex:1;min-height:0;overflow:auto}
+/* List views own the height: the sources column and the list scroll apart. */
+.dcp-page-body[data-split="true"]{overflow:hidden}
+.dcp-page-body[data-split="true"]>.dcp-page-inner{height:100%;display:flex;flex-direction:column;min-height:0}
 .dcp-page-inner{max-width:1120px;margin:0 auto;padding:16px 32px 24px}
 .dcp-cols{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:20px;align-items:start}
 .dcp-nav{display:flex;flex-direction:column;gap:2px;position:sticky;top:0}
@@ -787,8 +794,17 @@ window.__ModuleLoader__.load({
 .dcp-tag[data-tone="warn"]{background:var(--dsw-alias-state-warn-tertiary,rgba(220,160,0,.14));color:var(--dsw-alias-state-warn-label,inherit)}
 
 /* all skills */
-.dcp-lib{display:grid;grid-template-columns:minmax(210px,250px) minmax(0,1fr);gap:20px;align-items:start}
-.dcp-facets{display:flex;flex-direction:column;gap:1px;position:sticky;top:0}
+.dcp-lib{display:grid;grid-template-columns:minmax(210px,250px) minmax(0,1fr);gap:20px;align-items:stretch;flex:1;min-height:0}
+.dcp-lib[data-sources="closed"]{grid-template-columns:minmax(0,1fr)}
+.dcp-facets{display:flex;flex-direction:column;gap:1px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 8px 8px 0;border-right:1px solid ${BORDER}}
+.dcp-facets-head{display:flex;align-items:center;gap:6px;padding:4px 4px 2px 10px}
+.dcp-facets-head .dcp-nav-label{flex:1;min-width:0;padding:6px 0 4px}
+.dcp-facets-fold{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-tertiary,inherit);cursor:pointer}
+.dcp-facets-fold:hover{color:var(--dsw-alias-label-primary,inherit);background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.1))}
+.dcp-facets-fold:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:1px}
+.dcp-facets-open{display:inline-flex;align-items:center;gap:6px;flex:none;border:1px solid var(--dsw-alias-border-l3,rgba(127,127,127,.3));background:transparent;border-radius:8px;padding:5px 9px;font:inherit;font-size:12px;color:var(--dsw-alias-label-secondary,inherit);cursor:pointer;white-space:nowrap}
+.dcp-facets-open:hover{color:var(--dsw-alias-label-primary,inherit);background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.08))}
+.dcp-facets-open:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:1px}
 .dcp-facet{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;text-align:left;padding:5px 10px;border-radius:7px;cursor:pointer;font-size:13px}
 .dcp-facet:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.08))}
 .dcp-facet[aria-current="true"]{background:var(--dsw-alias-interactive-bg-active,rgba(127,127,127,.16))}
@@ -801,7 +817,8 @@ window.__ModuleLoader__.load({
 .dcp-facet[data-empty="true"] .dcp-facet-label{color:var(--dsw-alias-label-tertiary,inherit)}
 .dcp-facets-foot{padding:12px 10px 0;border-top:1px solid ${BORDER};margin-top:10px;font-size:11.5px}
 .dcp-kind-icon{color:var(--dsw-alias-label-tertiary,inherit)}
-.dcp-lib-main{display:flex;flex-direction:column;gap:10px;min-width:0}
+.dcp-lib-main{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.dcp-lib-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding-right:6px}
 .dcp-lib-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dcp-lib-tools .dcp-search{flex:1;min-width:200px}
 .dcp-select{font:inherit;font-size:12px;color:inherit;background:var(--dsw-alias-bg-layer-1,transparent);border:1px solid var(--dsw-alias-border-l3,rgba(127,127,127,.3));border-radius:8px;padding:5px 8px;cursor:pointer;max-width:220px}
@@ -837,7 +854,8 @@ window.__ModuleLoader__.load({
 .dcp-code{margin:0;max-height:380px;overflow:auto;padding:10px 12px;border-radius:8px;border:1px solid ${BORDER};background:var(--dsw-alias-bg-layer-1,transparent);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 
 /* tools + MCP */
-.dcp-tools-page{display:flex;flex-direction:column;gap:18px}
+.dcp-tools-page{display:flex;flex-direction:column;gap:18px;flex:1;min-height:0}
+.dcp-tools-page>.dcp-budget{flex:none}
 .dcp-subtabs-empty{border-bottom-color:transparent;height:0}
 .dcp-stackwrap{display:flex;flex-direction:column;gap:6px}
 .dcp-stack{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--dsw-alias-interactive-bg-active,rgba(127,127,127,.16));gap:2px}
@@ -1353,6 +1371,41 @@ window.__ModuleLoader__.load({
           showBody && body !== null ? h('pre', { className: 'dcp-code dcp-mono' }, body.content) : null))
     }
 
+    /** Sources column: its own scroll axis and a fold control, shared by both list views. */
+    const FoldIcon = () => h(Icon, { size: 14, d: 'm14 6-6 6 6 6' })
+    const UnfoldIcon = () => h(Icon, { size: 14, d: 'm10 6 6 6-6 6' })
+
+    /** Fold state plus the focus hand-off, so folding never drops the keyboard somewhere else. */
+    function useSourcesColumn() {
+      const [open, setOpen] = useState(true)
+      const openRef = useRef(null)
+      const pending = useRef(false)
+      useEffect(() => {
+        if (!pending.current) return
+        pending.current = false
+        try { openRef.current?.focus() } catch { /* not mounted */ }
+      }, [open])
+      return { open, openRef, fold: () => { pending.current = true; setOpen(false) }, unfold: () => setOpen(true) }
+    }
+
+    /** The column's own header: label plus the button that folds it away. */
+    function SourcesHead({ t, onFold }) {
+      return h('div', { className: 'dcp-facets-head' },
+        h('span', { className: 'dcp-nav-label' }, t('lib.sources')),
+        h('button', {
+          type: 'button', className: 'dcp-facets-fold', 'aria-expanded': 'true', 'aria-controls': 'dcp-sources',
+          title: t('lib.sources.hide'), 'aria-label': t('lib.sources.hide'), onClick: onFold,
+        }, h(FoldIcon)))
+    }
+
+    /** The button that brings the column back; it sits in the toolbar while folded. */
+    function SourcesOpen({ t, onUnfold, buttonRef }) {
+      return h('button', {
+        ref: buttonRef, type: 'button', className: 'dcp-facets-open', 'aria-expanded': 'false',
+        title: t('lib.sources.show'), onClick: onUnfold,
+      }, h(UnfoldIcon), h('span', null, t('lib.sources')))
+    }
+
     function SkillLibrary({ t, data, draft, editable, onDraft, onNotice }) {
       const [query, setQuery] = useState('')
       const [facet, setFacet] = useState('all')
@@ -1360,6 +1413,7 @@ window.__ModuleLoader__.load({
       const [sort, setSort] = useState('name')
       const [openName, setOpenName] = useState(null)
       const [limit, setLimit] = useState(200)
+      const sources = useSourcesColumn()
 
       const all = useMemo(() => [...(data.skills ?? [])].sort((x, y) => x.name.localeCompare(y.name)), [data])
       const memberOf = useMemo(() => new Map(all.map(skill => [skill.name, skillsetsOf(skill.name, draft)])), [all, draft])
@@ -1406,8 +1460,8 @@ window.__ModuleLoader__.load({
       }, extra, h('span', { className: 'dcp-facet-main' }, h('span', { className: 'dcp-facet-label' }, label), note ? h('span', { className: 'dcp-facet-note' }, note) : null),
       h('span', { className: 'dcp-facet-n' }, count))
 
-      const column = h('nav', { className: 'dcp-facets', 'aria-label': t('lib.sources') },
-        h('div', { className: 'dcp-nav-label' }, t('lib.sources')),
+      const column = h('nav', { className: 'dcp-facets', id: 'dcp-sources', 'aria-label': t('lib.sources') },
+        h(SourcesHead, { t, onFold: sources.fold }),
         facetButton('all', facet === 'all', t('lib.allSources'), all.length, null),
         ...facets.flatMap(bucket => [
           h('button', {
@@ -1429,6 +1483,7 @@ window.__ModuleLoader__.load({
       const activeKind = facet.startsWith('kind:') ? facet.slice(5) : facet === 'all' ? null : facets.find(bucket => bucket.entries.some(entry => entry.key === facet))?.kind
       const pickFacet = key => { setFacet(key); setOpenName(null); setLimit(200) }
       const tools = h('div', { className: 'dcp-lib-tools' },
+        sources.open ? null : h(SourcesOpen, { t, onUnfold: sources.unfold, buttonRef: sources.openRef }),
         h('select', { className: 'dcp-select dcp-facets-select', 'aria-label': t('lib.sources'), value: facet, onChange: event => pickFacet(event.target.value) },
           h('option', { value: 'all' }, `${t('lib.allSources')} (${all.length})`),
           ...facets.flatMap(bucket => [
@@ -1469,18 +1524,19 @@ window.__ModuleLoader__.load({
 
       const main = h('div', { className: 'dcp-lib-main' },
         tools,
-        h('div', { className: 'dcp-lib-meta' },
-          h('span', { className: 'dcp-muted' }, t('lib.count', { shown: shown.length, total: all.length, tokens: formatTokens(shownTokens) })),
-          activeKind ? h('span', { className: 'dcp-faint' }, t(`kind.${activeKind}.hint`, { cwd: data.cwd ?? '' })) : (data.cwd ? h('span', { className: 'dcp-faint' }, t('lib.workspace', { cwd: data.cwd })) : null)),
-        shown.length === 0
-          ? h('div', { className: 'dcp-empty dcp-muted' }, t('lib.empty'))
-          : h('div', { className: 'dcp-lib-list', role: 'list' },
-            h('div', { className: 'dcp-lib-cols', 'aria-hidden': true },
-              h('span', null, t('col.skill')), h('span', null, t('col.source')), h('span', null, t('col.groups')), h('span', { style: { textAlign: 'right' } }, t('col.size'))),
-            ...rows,
-            shown.length > limit ? h('button', { key: '__more', type: 'button', className: 'dcp-more', onClick: () => setLimit(Infinity) }, t('showAll', { count: shown.length })) : null))
+        h('div', { className: 'dcp-lib-scroll' },
+          h('div', { className: 'dcp-lib-meta' },
+            h('span', { className: 'dcp-muted' }, t('lib.count', { shown: shown.length, total: all.length, tokens: formatTokens(shownTokens) })),
+            activeKind ? h('span', { className: 'dcp-faint' }, t(`kind.${activeKind}.hint`, { cwd: data.cwd ?? '' })) : (data.cwd ? h('span', { className: 'dcp-faint' }, t('lib.workspace', { cwd: data.cwd })) : null)),
+          shown.length === 0
+            ? h('div', { className: 'dcp-empty dcp-muted' }, t('lib.empty'))
+            : h('div', { className: 'dcp-lib-list', role: 'list' },
+              h('div', { className: 'dcp-lib-cols', 'aria-hidden': true },
+                h('span', null, t('col.skill')), h('span', null, t('col.source')), h('span', null, t('col.groups')), h('span', { style: { textAlign: 'right' } }, t('col.size'))),
+              ...rows,
+              shown.length > limit ? h('button', { key: '__more', type: 'button', className: 'dcp-more', onClick: () => setLimit(Infinity) }, t('showAll', { count: shown.length })) : null)))
 
-      return h('div', { className: 'dcp-lib' }, column, main)
+      return h('div', { className: 'dcp-lib', 'data-sources': sources.open ? 'open' : 'closed' }, sources.open ? column : null, main)
     }
 
     // ---- tools + MCP (read-only) ---------------------------------------------------------
@@ -1698,14 +1754,15 @@ window.__ModuleLoader__.load({
       const shown = useMemo(() => filter(data.tools), [filter, data])
       const hiddenShown = useMemo(() => filter(data.hidden ?? []), [filter, data])
       const shownTokens = shown.reduce((sum, tool) => sum + tool.tokens, 0)
+      const sources = useSourcesColumn()
       const pick = key => { setFacet(key); setOpenName(null) }
 
       const facetButton = (key, label, count, extra, note, title) => h('button', {
         key, type: 'button', className: 'dcp-facet', 'aria-current': facet === key ? 'true' : 'false', title, onClick: () => pick(key),
       }, extra, h('span', { className: 'dcp-facet-main' }, h('span', { className: 'dcp-facet-label' }, label), note ? h('span', { className: 'dcp-facet-note' }, note) : null),
       h('span', { className: 'dcp-facet-n' }, count))
-      const column = h('nav', { className: 'dcp-facets', 'aria-label': t('lib.sources') },
-        h('div', { className: 'dcp-nav-label' }, t('lib.sources')),
+      const column = h('nav', { className: 'dcp-facets', id: 'dcp-sources', 'aria-label': t('lib.sources') },
+        h(SourcesHead, { t, onFold: sources.fold }),
         facetButton('all', t('lib.allSources'), data.tools.length, null, `~${formatTokens(data.total.tokens)}`),
         ...facets.flatMap(bucket => [
           h('button', {
@@ -1718,6 +1775,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dcp-faint dcp-facets-foot' }, t('tools.precedence')))
 
       const bar = h('div', { className: 'dcp-lib-tools' },
+        sources.open ? null : h(SourcesOpen, { t, onUnfold: sources.unfold, buttonRef: sources.openRef }),
         h('select', { className: 'dcp-select dcp-facets-select', 'aria-label': t('lib.sources'), value: facet, onChange: event => pick(event.target.value) },
           h('option', { value: 'all' }, `${t('lib.allSources')} (${data.tools.length})`),
           ...facets.flatMap(bucket => [
@@ -1738,15 +1796,16 @@ window.__ModuleLoader__.load({
 
       const main = h('div', { className: 'dcp-lib-main' },
         bar,
-        h('div', { className: 'dcp-lib-meta' },
-          h('span', { className: 'dcp-muted' }, t('tools.count', { shown: shown.length, total: data.tools.length, tokens: formatTokens(shownTokens) })),
-          data.sessionId ? h('span', { className: 'dcp-faint' }, t('tools.viewing', { id: shortId(data.sessionId), preset: data.agentPreset ?? 'default' })) : null),
-        shown.length === 0 ? h('div', { className: 'dcp-empty dcp-muted' }, t('tools.empty')) : list(shown),
-        hiddenShown.length > 0 ? h('div', { className: 'dcp-field' },
-          h('div', { className: 'dcp-label' }, t('tools.hiddenHead', { count: hiddenShown.length })),
-          h('div', { className: 'dcp-faint' }, t('tools.hiddenNote')),
-          list(hiddenShown)) : null)
-      return h('div', { className: 'dcp-lib' }, column, main)
+        h('div', { className: 'dcp-lib-scroll' },
+          h('div', { className: 'dcp-lib-meta' },
+            h('span', { className: 'dcp-muted' }, t('tools.count', { shown: shown.length, total: data.tools.length, tokens: formatTokens(shownTokens) })),
+            data.sessionId ? h('span', { className: 'dcp-faint' }, t('tools.viewing', { id: shortId(data.sessionId), preset: data.agentPreset ?? 'default' })) : null),
+          shown.length === 0 ? h('div', { className: 'dcp-empty dcp-muted' }, t('tools.empty')) : list(shown),
+          hiddenShown.length > 0 ? h('div', { className: 'dcp-field' },
+            h('div', { className: 'dcp-label' }, t('tools.hiddenHead', { count: hiddenShown.length })),
+            h('div', { className: 'dcp-faint' }, t('tools.hiddenNote')),
+            list(hiddenShown)) : null))
+      return h('div', { className: 'dcp-lib', 'data-sources': sources.open ? 'open' : 'closed' }, sources.open ? column : null, main)
     }
 
     function statusTone(state) {
@@ -2006,8 +2065,9 @@ window.__ModuleLoader__.load({
           section === 'skills' ? h('div', { className: 'dcp-subtabs', role: 'tablist' }, ['library', 'groups'].map(key => h('button', {
             key, type: 'button', role: 'tab', className: 'dcp-subtab', 'aria-selected': view === key ? 'true' : 'false', onClick: () => setView(key),
           }, t(`view.${key}`), h('span', { className: 'dcp-count' }, key === 'groups' ? draft.length : (data?.skills?.length ?? ''))))) : h('div', { className: 'dcp-subtabs dcp-subtabs-empty', 'aria-hidden': true }))
-        const shell = (inner, foot) => h('div', { className: 'dcp-root dcp-page' }, h(Style), head,
-          h('div', { className: 'dcp-page-body' }, h('div', { className: 'dcp-page-inner' }, inner)), foot ?? null)
+        const shell = (inner, foot, split) => h('div', { className: 'dcp-root dcp-page' }, h(Style), head,
+          h('div', { className: 'dcp-page-body', 'data-split': split === true ? 'true' : undefined },
+            h('div', { className: 'dcp-page-inner' }, inner)), foot ?? null)
 
         if (section === 'mcp') return shell(h(McpView, { t, sessionId: undefined }))
         if (section === 'tools') {
@@ -2020,7 +2080,7 @@ window.__ModuleLoader__.load({
           if (tools.sessionId === null && tools.tools.length === 0) return shell(h(Callout, null, t('tools.noAgent')))
           return shell(h('div', { className: 'dcp-tools-page' },
             h(ToolsSummary, { data: tools, t }),
-            h(ToolLibrary, { t, data: tools, sessionId: tools.sessionId ?? undefined })))
+            h(ToolLibrary, { t, data: tools, sessionId: tools.sessionId ?? undefined })), undefined, true)
         }
 
         if (data === null) {
@@ -2138,7 +2198,7 @@ window.__ModuleLoader__.load({
             t, data, draft, editable: data.configWritable,
             onDraft: next => setDraft(next),
             onNotice: setNotice,
-          }), foot)
+          }), foot, true)
         }
         return shell(h('div', { className: 'dcp-cols' }, nav, editor), foot)
       }
