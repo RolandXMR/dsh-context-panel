@@ -854,12 +854,17 @@ window.__ModuleLoader__.load({
 .dcp-facet:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.08))}
 .dcp-facet[aria-current="true"]{background:var(--dsw-alias-interactive-bg-active,rgba(127,127,127,.16))}
 .dcp-facet:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:-2px}
-.dcp-facet-entries{display:flex;flex-direction:column;gap:1px;min-height:0;overflow:hidden}
+.dcp-facet-entries{position:relative;display:flex;flex-direction:column;gap:1px;min-height:0;overflow:hidden;padding-left:32px}
+/* a rail under the group icon, so the entries read as that group's children */
+.dcp-facet-entries::before{content:"";position:absolute;left:17px;top:0;bottom:2px;border-left:1px solid ${BORDER}}
 /* fold: the entries collapse to their own height instead of popping in and out */
 .dcp-fold{display:grid;grid-template-rows:1fr;visibility:visible;transition:grid-template-rows var(--dcp-dur) var(--dcp-ease),visibility 0s linear 0s}
 .dcp-fold[data-open="false"]{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows var(--dcp-dur) var(--dcp-ease),visibility 0s linear var(--dcp-dur)}
-.dcp-facet-kind{margin-top:8px;font-weight:600}
-.dcp-facet-indent{flex:none;width:14px}
+/* group headings read as section titles: small caps, a rule above, quieter than the entries */
+.dcp-facet-kind{position:relative;margin-top:16px;padding-top:3px;padding-bottom:3px;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--dsw-alias-label-secondary,inherit)}
+.dcp-facet-kind::before{content:"";position:absolute;left:10px;right:10px;top:-8px;border-top:1px solid ${BORDER}}
+.dcp-facet-kind:hover{color:var(--dsw-alias-label-primary,inherit)}
+.dcp-facet-kind .dcp-facet-n{font-size:11px;letter-spacing:0;font-weight:600}
 .dcp-facet-main{flex:1;min-width:0;display:flex;flex-direction:column}
 .dcp-facet-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dcp-facet-note{font-size:11px;color:var(--dsw-alias-label-tertiary,inherit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1571,7 +1576,7 @@ window.__ModuleLoader__.load({
             if (entry.root !== undefined && entry.count === 0) note = entry.root.exists ? t('root.empty') : t('root.missing')
             else if (entry.root?.sharedWith?.length > 0) note = t('root.shared', { apps: entry.root.sharedWith.join(', ') })
             else if (entry.origin?.package?.version) note = `v${entry.origin.package.version}`
-            return facetButton(entry.key, facet === entry.key, entry.label, entry.count, h('span', { className: 'dcp-facet-indent', 'aria-hidden': true }), note,
+            return facetButton(entry.key, facet === entry.key, entry.label, entry.count, null, note,
               entry.root?.display ?? entry.origin?.package?.name)
           }),
         })))
@@ -1865,7 +1870,7 @@ window.__ModuleLoader__.load({
           t, kind: bucket.kind, label: t(`tkind.${bucket.kind}`), title: t(`tkind.${bucket.kind}.hint`),
           count: bucket.count, current: facet, folded: folds.folded(bucket.kind),
           onFold: () => folds.toggle(bucket.kind),
-          entries: bucket.entries.map(entry => facetButton(entry.key, entry.label, entry.count, h('span', { className: 'dcp-facet-indent', 'aria-hidden': true }),
+          entries: bucket.entries.map(entry => facetButton(entry.key, entry.label, entry.count, null,
             `~${formatTokens(entry.tokens)}${bucket.kind === 'plugin' && entry.origin?.package?.version ? ` · v${entry.origin.package.version}` : ''}`, entry.origin?.package?.name)),
         })))
 

@@ -26,6 +26,8 @@ Status: step 1 (skills) implemented in 0.1.0. See README.md for the shipped desi
 
 0.8.3: the first view of the Skills section is named **Library** instead of All Skills, in both languages (`view.library`); the composer chip still says All Skills, because it names the session's All preset rather than the view.
 
+0.8.4: the source column of Library and Tools gets a clearer hierarchy. Group headings became small-caps section titles (11.5px, 700, letter-spacing, secondary colour) with a hairline above and a hover that raises them to the primary colour; their entries are inset 32px with a 1px rail under the group icon, which replaced the per-row indent spacer.
+
 ## 1. Purpose
 
 One place to control **what goes into an agent's context**: skills, tools and the system prompt. Control works at two levels:
