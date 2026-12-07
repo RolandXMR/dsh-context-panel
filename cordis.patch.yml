@@ -1,0 +1,10 @@
+# DSH bundle patch for dsh-context-panel.
+#
+# One Host row. Its browser half (client.js) loads through the package's
+# `dsh.client` declaration. Skillsets are defined on the Context Panel page,
+# which saves them into this row's `config.skillsets` in the profile patch.
+- insert:
+    - id: context-panel
+      name: dsh-context-panel
+      config:
+        skillsets: []
