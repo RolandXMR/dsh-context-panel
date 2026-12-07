@@ -1,6 +1,6 @@
 # Context Panel
 
-Choose what goes into an agent's context. This first version manages **skills**; tools and the system prompt are planned as further sections.
+Choose what goes into an agent's context. **Skills** can be grouped and switched per session. **Tools** and **MCP** servers have read-only views. A system prompt section is planned.
 
 ## Skill groups
 
@@ -33,12 +33,40 @@ Every change is recorded in the session log, so it survives restarts and is copi
 
 The **Context Panel** entry in the left sidebar opens a page with two views.
 
-- **Groups:** define groups: title, id and name patterns (with skill-name suggestions), plus a live preview of the matched skills and their token cost. Saving writes the `context-panel` row of the profile's `cordis.patch.yml`; open sessions pick up the new definitions at their next step.
-- **All skills:** every skill DSH can load, with where it comes from:
+- **All Skills:** every skill DSH can load, with where it comes from:
   - **This project:** `.dsh/skills` and `.agents/skills` in the session's workspace;
+  - **Custom folders** configured on the skill loader — an agent preset that ships skills points this at its own packaged `skills/` folder, which is how `dsh-doc` reaches the catalog;
   - **Your skills folders:** `~/.dsh/skills` and `~/.agents/skills` (with a note when another agent, such as Claude Code, links to the same folder);
-  - **Custom folders** configured on the skill loader;
   - **Installed plugins**, by plugin name and version;
-  - **Built into DSH**, such as the Office skills and the agent preset's dsh-doc.
+  - **Built into DSH**, meaning skill files read from inside the app (`app.asar`) or a provider registered by an `@deepseek-ai/*` package the profile did not install: the Office skills, and provider-only skills such as the DSH badge when its bundle is mounted.
 
   Filter by source, group or text. Open a skill to see its package, folder and file, whether it is available to every agent preset, whether it replaces a same-name skill from another source, who can invoke it, and its full instructions. Group membership can be changed per skill, or for every shown skill at once, and is saved with the same Save button.
+- **Groups:** define groups: title, id and name patterns (with skill-name suggestions), plus a live preview of the matched skills and their token cost. Saving writes the `context-panel` row of the profile's `cordis.patch.yml`; open sessions pick up the new definitions at their next step.
+
+## Tools
+
+The **Tools** section of the page and of the right-sidebar tab lists every tool the session's agent can call. For each tool it shows:
+
+- **Source:** built into DSH (most of these come from the agent preset), an installed plugin, or an MCP server.
+- **Available to:** all sessions, the agent preset, or this session only.
+- **Size:** the estimated tokens the tool adds to every request.
+
+A bar splits the total by source. Open a tool to see:
+
+- its full description and parameters, and the raw JSON schema;
+- its package and version;
+- whether it was in the last request;
+- whether it replaces a tool of the same name.
+
+Tools the session is restricted from, for example in plan mode, are listed separately. This view is read-only.
+
+## MCP
+
+The **MCP** section lists each MCP server with:
+
+- its status, for example connected, reconnecting, failed with the reason and last error, or needs credentials;
+- where it is set up: your profile, a bundle, the MCP settings, or a plugin;
+- its transport and endpoint or command. Header and environment values are hidden;
+- the tools it adds and their size.
+
+MCP servers add tools, not skills.

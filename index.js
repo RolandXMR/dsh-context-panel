@@ -1,10 +1,12 @@
 /**
  * dsh-context-panel — choose what goes into an agent's context.
  *
- * Step 1 manages skills: skills are grouped into skillsets, and each session
- * lists only the skillsets that are on. Hidden skills stay loadable through
- * the `skillset` tool and by the user's `/name`. Tools and the system prompt
- * are planned as further sections of the same panel.
+ * Skills: skills are grouped into skillsets, and each session lists only the
+ * skillsets that are on. Hidden skills stay loadable through the `skillset`
+ * tool and by the user's `/name`.
+ * Tools and MCP: read-only views of every tool an agent sees, where it comes
+ * from and its size, and the MCP servers behind them. The system prompt is
+ * planned as a further section.
  *
  * Host half: Config, the per-session projection, and the skills module.
  * Browser half: `client.js` (right-sidebar tab and the Context Panel page).
@@ -16,6 +18,8 @@ import { registerRoutes } from './lib/core/api.js'
 import { loadScope } from './lib/core/scope.js'
 import { projectionDefinition } from './lib/core/state.js'
 import { installSkills } from './lib/skills/index.js'
+import { SourceResolver } from './lib/skills/sources.js'
+import { installTools } from './lib/tools/index.js'
 
 export const name = 'dsh-context-panel'
 export const inject = ['skills', 'sessionProjections', 'tools', 'commands']
@@ -65,7 +69,14 @@ export async function apply(ctx, config = {}) {
     },
   }
 
+  const sources = new SourceResolver({
+    profileDir: () => {
+      try { return ctx.get('profileContext')?.dir } catch { return undefined }
+    },
+  })
+
   const { routes } = installSkills(ctx, {
+    sources,
     readSkillsets: () => readField(config?.skillsets),
     stateOf: session => handle.stateOf(session),
     maskingAvailable,
@@ -73,5 +84,7 @@ export async function apply(ctx, config = {}) {
     config: configAccess,
   })
 
-  registerRoutes(ctx, routes)
+  const tools = installTools(ctx, { sources })
+
+  registerRoutes(ctx, { ...routes, ...tools.routes })
 }

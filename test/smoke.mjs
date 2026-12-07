@@ -313,4 +313,134 @@ await test('describe with sources: layers and shadowed skills', async () => {
   }
 })
 
+// ---- tools + MCP ------------------------------------------------------------------
+
+const { ToolOrigins, literalIndex, mcpParts } = await import('../lib/tools/origins.js')
+const { ToolsRuntime, jsonTokens, parameterRows, plainStatus } = await import('../lib/tools/runtime.js')
+
+await test('tool origins', async () => {
+  const index = literalIndex(`export default { name: 'read' }\nconst TOOL_NAME = "skillset"\ntoolName: z.string().default('workflow')\nif (x === 'grep') {}`)
+  assert.equal(index.get('read'), 10)
+  assert.equal(index.get('skillset'), 6)
+  assert.equal(index.get('workflow'), 8)
+  assert.equal(index.get('grep'), 1)
+  assert.deepEqual(mcpParts('mcp__notion__search'), { server: 'notion', raw: 'search' })
+  assert.deepEqual(mcpParts('mcp__my__srv__do_it', ['my__srv']), { server: 'my__srv', raw: 'do_it' }, 'known server names win')
+  assert.equal(mcpParts('read'), undefined)
+
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'dcp-tools-')))
+  try {
+    const write = (file, text) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text) }
+    const plugin = path.join(root, 'plugsrc')
+    write(path.join(plugin, 'package.json'), JSON.stringify({ name: 'plug', version: '2.0.0' }))
+    write(path.join(plugin, 'locale/en.json'), JSON.stringify({ meta: { title: 'Plug' } }))
+    write(path.join(plugin, 'lib/tools/a.js'), "export const tool = { name: 'plug_do' }")
+    const fsTools = path.join(root, 'app.asar', 'dsh-tool-fs')
+    write(path.join(fsTools, 'package.json'), JSON.stringify({ name: '@deepseek-ai/dsh-tool-fs', version: '0.2.2' }))
+    write(path.join(fsTools, 'locale/en.json'), JSON.stringify({ meta: { title: 'tool-fs' } }))
+    write(path.join(fsTools, 'lib/index.js'), "defineTool({ name: 'read' })")
+    const liveshare = path.join(root, 'app.asar', 'dsh-experimental-liveshare')
+    write(path.join(liveshare, 'package.json'), JSON.stringify({ name: '@deepseek-ai/dsh-experimental-liveshare' }))
+    write(path.join(liveshare, 'lib/index.js'), "const allowed = [{ name: 'read' }]")
+    const sub = path.join(root, 'app.asar', 'dsh-tool-subagent')
+    write(path.join(sub, 'package.json'), JSON.stringify({ name: '@deepseek-ai/dsh-tool-subagent' }))
+    write(path.join(sub, 'lib/index.js'), "toolName: z.string().default('subagent')")
+    const profile = path.join(root, 'profile')
+    write(path.join(profile, 'package.json'), JSON.stringify({ dependencies: { plug: `link:${plugin}` }, dsh: { profile: { bundles: ['plug'] } } }))
+    fs.mkdirSync(path.join(profile, 'node_modules'), { recursive: true })
+    fs.symlinkSync(plugin, path.join(profile, 'node_modules/plug'))
+    const sources = new SourceResolver({ profileDir: () => profile, home: root, env: {} })
+    const candidates = [
+      { name: 'plug', dir: path.join(profile, 'node_modules/plug'), layer: 'profile' },
+      { name: '@deepseek-ai/dsh-experimental-liveshare', dir: liveshare, layer: 'profile' },
+      { name: '@deepseek-ai/dsh-tool-fs', dir: fsTools, layer: 'preset' },
+      { name: '@deepseek-ai/dsh-tool-subagent', dir: sub, layer: 'preset' },
+      { name: '@deepseek-ai/dsh-tool-subagent', dir: sub, layer: 'preset', toolName: 'subagent_fork' },
+    ]
+    const origins = new ToolOrigins({ get: () => undefined }, sources, { candidates: () => candidates })
+    const result = origins.originsOf([
+      { name: 'plug_do', layer: 'profile' },
+      { name: 'read', layer: 'preset' },
+      { name: 'subagent', layer: 'preset' },
+      { name: 'subagent_fork', layer: 'preset' },
+      { name: 'mcp__notion__search', layer: 'profile' },
+      { name: 'mystery', layer: 'preset' },
+      { name: 'ghost', layer: 'profile' },
+    ], { servers: ['notion'], preset: 'standard' })
+    assert.equal(result.get('plug_do').kind, 'plugin')
+    assert.equal(result.get('plug_do').title.en, 'Plug')
+    assert.equal(result.get('plug_do').package.linked, '~/plugsrc')
+    assert.equal(result.get('read').key, 'builtin:@deepseek-ai/dsh-tool-fs', 'the tool package beats an experimental mention')
+    assert.equal(result.get('read').title.en, 'File read and write', 'bare-id titles get a readable name')
+    assert.equal(result.get('subagent').key, 'builtin:@deepseek-ai/dsh-tool-subagent')
+    assert.equal(result.get('subagent_fork').key, 'builtin:@deepseek-ai/dsh-tool-subagent', 'an entry config naming the tool is exact')
+    assert.equal(result.get('mcp__notion__search').kind, 'mcp')
+    assert.equal(result.get('mcp__notion__search').raw, 'search')
+    assert.equal(result.get('mystery').key, 'builtin:preset:standard', 'unclaimed preset tools belong to the preset')
+    assert.equal(result.get('ghost').kind, 'other')
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true })
+  }
+})
+
+await test('tools runtime: layers, hidden, sent, MCP servers', async () => {
+  const def = (name, description = `${name} tool`, parameters = { type: 'object', properties: { q: { type: 'string', description: 'query' } }, required: ['q'] }) => ({ name, description, parameters })
+  const presetScope = { preset: true }
+  const g = { browser: def('browser_call'), notion: def('mcp__notion__search'), shadowed: def('shadowed', 'global') }
+  const p = { read: def('read'), shadowed: def('shadowed', 'preset'), restricted: def('restricted_one') }
+  const agent = { id: 'session-a', session: { header: { cwd: '/tmp', agentPreset: 'standard' }, requestHeader: () => ({ tools: [{ name: 'browser_call' }, { name: 'read' }, { name: 'shadowed' }] }) } }
+  const views = new Map([
+    [undefined, [g.browser, g.notion, g.shadowed]],
+    [presetScope, [g.browser, g.notion, p.shadowed, p.read, p.restricted]],
+    [agent, [g.browser, g.notion, p.shadowed, p.read]],
+  ])
+  const fiber = { state: 2, config: { serverName: 'notion', transport: 'streamable-http', url: 'https://u:pw@mcp.example.com/mcp?token=abc', headers: { Authorization: 'bearer secret-value' } } }
+  const ctx = {
+    tools: {
+      definitions: scope => views.get(scope) ?? [],
+      get: (name, scope) => (views.get(scope) ?? views.get(undefined)).find(item => item.name === name),
+    },
+    get: name => (name === 'loader' ? { entries: () => [{ options: { name: '@deepseek-ai/dsh-mcp-client', id: 'panel-mcp-notion' }, fiber, disabled: false }] } : undefined),
+    logger: { warn() {}, debug() {} },
+  }
+  globalThis.__contextPanelTestScope = presetScope
+  try {
+    const sources = new SourceResolver({ home: '/u', env: {} })
+    const origins = new ToolOrigins(ctx, sources, { candidates: () => [] })
+    const runtime = new ToolsRuntime(ctx, { sources, origins, mcpStatus: () => f => (f === fiber ? { current: () => ({ state: 'connected', toolCount: 1, connectedAt: 5 }) } : undefined) })
+    const view = await runtime.describe(agent)
+    const byName = new Map(view.tools.map(tool => [tool.name, tool]))
+    assert.equal(byName.get('browser_call').layer, 'profile')
+    assert.equal(byName.get('read').layer, 'preset')
+    assert.equal(byName.get('shadowed').layer, 'preset')
+    assert.equal(byName.get('shadowed').shadows, 'profile')
+    assert.equal(byName.get('mcp__notion__search').sent, false)
+    assert.equal(byName.get('read').sent, true)
+    assert.deepEqual(view.hidden.map(tool => tool.name), ['restricted_one'])
+    assert.equal(view.sent.count, 3)
+    assert.equal(view.total.count, 4)
+    assert.ok(byName.get('read').tokens > 5)
+    assert.equal(byName.get('mcp__notion__search').origin.kind, 'mcp')
+
+    const detail = runtime.detail(agent, 'read')
+    assert.deepEqual(detail.parameters, [{ name: 'q', type: 'string', required: true, description: 'query' }])
+    assert.equal(runtime.detail(agent, 'nope'), undefined)
+
+    const mcp = await runtime.servers(agent)
+    assert.equal(mcp.servers.length, 1)
+    const notion = mcp.servers[0]
+    assert.equal(notion.name, 'notion')
+    assert.equal(notion.status.state, 'connected')
+    assert.equal(notion.url, 'https://mcp.example.com/mcp', 'credentials and query are dropped')
+    assert.deepEqual(notion.headers, ['Authorization'], 'header values never leave the host')
+    assert.equal(JSON.stringify(mcp).includes('secret'), false)
+    assert.equal(notion.tools[0].raw, 'search')
+  } finally {
+    delete globalThis.__contextPanelTestScope
+  }
+  assert.equal(jsonTokens({ a: 'x'.repeat(34) }) > 10, true)
+  assert.deepEqual(parameterRows({ properties: { mode: { enum: ['a', 'b'] }, list: { type: 'array', items: { type: 'object', properties: {} } } } }).map(row => row.type), ['"a" | "b"', 'object[]'])
+  assert.equal(plainStatus({ state: 'failed', reason: 'gave-up', lastError: 'Authorization: Bearer abcdefghijkl failed' }).lastError.includes('abcdefghijkl'), false)
+})
+
 console.log(`ok - ${passed} smoke tests passed`)

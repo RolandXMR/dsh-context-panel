@@ -10,6 +10,8 @@
  *   presets in a popover, switchable while chatting.
  * - Bare `/skills` opens a searchable picker of presets and groups; argued
  *   `/skills on <id>` etc. still run directly.
+ * - Tools and MCP sections (page and tab, read-only): every tool with its
+ *   source, layer and size, and every MCP server with its status and tools.
  *
  * Data comes from the Host routes under /api/context-panel/ and the session
  * projection `contextPanel` (re-fetch trigger). Plain React without JSX, so
@@ -120,7 +122,7 @@ window.__ModuleLoader__.load({
         'cmd.turnOff': 'Select to turn off',
         'lang': 'en',
         'view.groups': 'Groups',
-        'view.library': 'All skills',
+        'view.library': 'All Skills',
         'lib.subtitle': 'Every skill DSH can load here, where it comes from, and which groups list it. Group changes made here are saved with the Save button below.',
         'lib.search': 'Search names and descriptions',
         'lib.sources': 'Sources',
@@ -189,6 +191,100 @@ window.__ModuleLoader__.load({
         'd.truncated': 'Showing the first {chars} characters.',
         'd.resources': 'Resources in {path}',
         'tip.source': 'Source: {source}',
+        'section.mcp': 'MCP',
+        'tools.subtitle': 'Every tool the model can call, where it comes from, and how much of each request it takes. A tool\'s name, description and parameters are sent with every request. This view is read-only.',
+        'tools.noAgent': 'Open a session to see its tools: they are read through a session\'s agent preset.',
+        'tools.viewing': 'As seen by session {id} (agent preset: {preset}).',
+        'tools.summary': '{count} tools · ~{tokens} tokens per request',
+        'tools.sent': 'Last request: {count} tools · ~{tokens} tokens',
+        'tools.count': '{shown} of {total} tools · ~{tokens} tokens',
+        'tools.search': 'Search tool names and descriptions',
+        'tools.layer.any': 'Available to: any',
+        'tools.hiddenHead': 'Hidden from this session ({count})',
+        'tools.hiddenNote': 'These tools are registered, but this session is restricted from them (for example by plan mode or a subagent\'s limits), so they are not sent.',
+        'tools.empty': 'No tool matches these filters.',
+        'tools.open': 'All tools',
+        'tools.precedence': 'Tools come from DSH itself, mostly through the agent preset, from installed plugins, and from MCP servers. A tool of the agent preset replaces a profile tool with the same name.',
+        'tkind.builtin': 'Built into DSH',
+        'tkind.plugin': 'Installed plugins',
+        'tkind.mcp': 'MCP servers',
+        'tkind.other': 'Other',
+        'tkind.builtin.hint': 'Ships with DSH and updates with it; most of these come from the agent preset.',
+        'tkind.plugin.hint': 'Plugins you installed. Removing or disabling a plugin removes its tools.',
+        'tkind.mcp.hint': 'Tools an MCP server offers, named mcp__<server>__<tool>.',
+        'tkind.other.hint': 'Registered while running by code the panel could not trace.',
+        'layer.profile': 'All sessions',
+        'layer.preset': 'Agent preset',
+        'layer.agent': 'This session',
+        'layer.presetNamed': 'Agent preset ({preset})',
+        'layer.profile.hint': 'Registered by a plugin of the profile, so every session and agent preset has it.',
+        'layer.preset.hint': 'Registered by the agent preset ({preset}); sessions with another preset may not have it.',
+        'layer.agent.hint': 'Registered for this session\'s agent only.',
+        'col.tool': 'Tool',
+        'col.layer': 'Available to',
+        'tag.hidden': 'hidden here',
+        'tag.notSent': 'not in last request',
+        'tag.replaces': 'replaces another',
+        'td.package': 'Package',
+        'td.server': 'MCP server',
+        'td.raw': 'Name on the server',
+        'td.layer': 'Available to',
+        'td.replaces': 'Replaces the profile tool with the same name.',
+        'td.lastRequest': 'Last request',
+        'td.sent': 'Included',
+        'td.notSent': 'Not included: the tool is switched off for that step (by mode, model or depth).',
+        'td.size': 'Size',
+        'td.sizeValue': '~{tokens} tokens per request (description ~{desc})',
+        'td.timeout': 'Time limit',
+        'td.parallel': 'Parallel calls',
+        'td.parallel.yes': 'Can run alongside other tool calls',
+        'td.params': 'Parameters',
+        'td.noParams': 'No parameters.',
+        'td.required': 'required',
+        'td.optional': 'optional',
+        'td.default': 'default {value}',
+        'td.nested': 'has nested fields',
+        'td.schema': 'Show JSON schema',
+        'td.hideSchema': 'Hide JSON schema',
+        'td.truncated': 'Truncated.',
+        'mcp.subtitle': 'MCP servers in this profile, whether they are connected, and the tools each adds to every request. MCP servers add tools, not skills. This view is read-only.',
+        'mcp.empty': 'No MCP servers are set up. Add one with a configuration bundle (the dsh-doc skill explains how) or in Settings.',
+        'mcp.summary': '{count} servers · {tools} tools · ~{tokens} of the ~{all} tokens all tools take per request',
+        'mcp.tools': '{count} tools · ~{tokens} tokens',
+        'mcp.noTools': 'No tools from this server right now.',
+        'mcp.refresh': 'Refresh',
+        'mcp.statusUnknown': 'Live status is not available here; the status shown is inferred from the registered tools.',
+        'mcp.s.connected': 'Connected',
+        'mcp.s.connecting': 'Connecting',
+        'mcp.s.reconnecting': 'Reconnecting',
+        'mcp.s.failed': 'Failed',
+        'mcp.s.waiting-credentials': 'Needs credentials',
+        'mcp.s.disabled': 'Off',
+        'mcp.s.closed': 'Closed',
+        'mcp.s.unknown': 'Unknown',
+        'mcp.reason.gave-up': 'Gave up after repeated failed attempts; its tools were removed.',
+        'mcp.reason.reconnect-disabled': 'The connection dropped and reconnecting is turned off.',
+        'mcp.reason.unclosed-generation': 'An earlier connection could not be closed cleanly.',
+        'mcp.reason.load': 'The MCP client plugin failed to start.',
+        'mcp.reason.cleanup': 'Cleanup after the server stopped did not finish.',
+        'mcp.attempt': 'attempt {attempt} of {max}',
+        'mcp.definedIn': 'Set up in',
+        'mcp.in.profile': 'Your profile settings ({file})',
+        'mcp.in.bundle': 'The {title} bundle',
+        'mcp.in.settings': 'MCP server settings',
+        'mcp.in.plugin': 'A plugin, while it runs',
+        'mcp.in.removed': 'Removed; cleanup pending',
+        'mcp.in.unknown': 'Unknown',
+        'mcp.transport': 'Transport',
+        'mcp.endpoint': 'Endpoint',
+        'mcp.command': 'Command',
+        'mcp.headers': 'Headers',
+        'mcp.env': 'Environment',
+        'mcp.hiddenValues': 'values hidden',
+        'mcp.connected': 'Connected',
+        'mcp.nextRetry': 'Next attempt',
+        'mcp.error': 'Last error',
+        'mcp.toolsHead': 'Tools',
       },
       zh: {
         'title': '上下文面板',
@@ -348,6 +444,100 @@ window.__ModuleLoader__.load({
         'd.truncated': '仅显示前 {chars} 个字符。',
         'd.resources': '资源目录 {path}',
         'tip.source': '来源：{source}',
+        'section.mcp': 'MCP',
+        'tools.subtitle': '模型可以调用的每个工具、它的来源，以及它在每次请求中占用多少。每个工具的名称、描述和参数都会随每次请求发送。此视图只读。',
+        'tools.noAgent': '请先打开一个会话：工具要通过会话的 Agent 预设读取。',
+        'tools.viewing': '以会话 {id} 的视角显示（Agent 预设：{preset}）。',
+        'tools.summary': '{count} 个工具 · 每次请求约 {tokens} tokens',
+        'tools.sent': '上次请求：{count} 个工具 · 约 {tokens} tokens',
+        'tools.count': '显示 {shown}/{total} 个工具 · 约 {tokens} tokens',
+        'tools.search': '搜索工具名称和描述',
+        'tools.layer.any': '适用范围：全部',
+        'tools.hiddenHead': '本会话中被隐藏（{count}）',
+        'tools.hiddenNote': '这些工具已注册，但本会话被限制使用（例如计划模式或子智能体的限制），因此不会发送。',
+        'tools.empty': '没有符合筛选条件的工具。',
+        'tools.open': '全部工具',
+        'tools.precedence': '工具来自 DSH 本身（大多通过 Agent 预设）、已安装插件和 MCP 服务器。Agent 预设中的工具会覆盖配置档中的同名工具。',
+        'tkind.builtin': 'DSH 内置',
+        'tkind.plugin': '已安装插件',
+        'tkind.mcp': 'MCP 服务器',
+        'tkind.other': '其他',
+        'tkind.builtin.hint': '随 DSH 提供并随之更新，大多来自 Agent 预设。',
+        'tkind.plugin.hint': '你安装的插件。移除或停用插件会移除它的工具。',
+        'tkind.mcp.hint': 'MCP 服务器提供的工具，名称为 mcp__<服务器>__<工具>。',
+        'tkind.other.hint': '运行时注册、面板无法追溯来源的工具。',
+        'layer.profile': '所有会话',
+        'layer.preset': 'Agent 预设',
+        'layer.agent': '仅本会话',
+        'layer.presetNamed': 'Agent 预设（{preset}）',
+        'layer.profile.hint': '由配置档中的插件注册，所有会话和 Agent 预设都有。',
+        'layer.preset.hint': '由 Agent 预设（{preset}）注册；使用其他预设的会话可能没有。',
+        'layer.agent.hint': '只为本会话的 Agent 注册。',
+        'col.tool': '工具',
+        'col.layer': '适用范围',
+        'tag.hidden': '此处隐藏',
+        'tag.notSent': '上次请求未包含',
+        'tag.replaces': '覆盖同名',
+        'td.package': '包',
+        'td.server': 'MCP 服务器',
+        'td.raw': '服务器上的名称',
+        'td.layer': '适用范围',
+        'td.replaces': '覆盖了配置档中的同名工具。',
+        'td.lastRequest': '上次请求',
+        'td.sent': '已包含',
+        'td.notSent': '未包含：该工具在那一步被关闭（因模式、模型或层级）。',
+        'td.size': '大小',
+        'td.sizeValue': '每次请求约 {tokens} tokens（描述约 {desc}）',
+        'td.timeout': '时间限制',
+        'td.parallel': '并行调用',
+        'td.parallel.yes': '可以与其他工具调用同时运行',
+        'td.params': '参数',
+        'td.noParams': '没有参数。',
+        'td.required': '必填',
+        'td.optional': '可选',
+        'td.default': '默认 {value}',
+        'td.nested': '含嵌套字段',
+        'td.schema': '查看 JSON Schema',
+        'td.hideSchema': '收起 JSON Schema',
+        'td.truncated': '已截断。',
+        'mcp.subtitle': '此配置档中的 MCP 服务器、连接状态，以及每个服务器在每次请求中添加的工具。MCP 服务器提供工具，不提供技能。此视图只读。',
+        'mcp.empty': '还没有设置 MCP 服务器。可以用配置包添加（dsh-doc 技能有说明），或在设置中添加。',
+        'mcp.summary': '{count} 个服务器 · {tools} 个工具 · 占全部工具每次请求约 {all} tokens 中的约 {tokens}',
+        'mcp.tools': '{count} 个工具 · 约 {tokens} tokens',
+        'mcp.noTools': '这个服务器目前没有工具。',
+        'mcp.refresh': '刷新',
+        'mcp.statusUnknown': '此处无法读取实时状态；显示的状态是根据已注册的工具推断的。',
+        'mcp.s.connected': '已连接',
+        'mcp.s.connecting': '连接中',
+        'mcp.s.reconnecting': '重新连接中',
+        'mcp.s.failed': '失败',
+        'mcp.s.waiting-credentials': '需要凭据',
+        'mcp.s.disabled': '已关闭',
+        'mcp.s.closed': '已断开',
+        'mcp.s.unknown': '未知',
+        'mcp.reason.gave-up': '多次尝试失败后已放弃，它的工具已被移除。',
+        'mcp.reason.reconnect-disabled': '连接已断开，且未开启自动重连。',
+        'mcp.reason.unclosed-generation': '之前的连接未能正常关闭。',
+        'mcp.reason.load': 'MCP 客户端插件启动失败。',
+        'mcp.reason.cleanup': '服务器停止后的清理没有完成。',
+        'mcp.attempt': '第 {attempt}/{max} 次尝试',
+        'mcp.definedIn': '设置位置',
+        'mcp.in.profile': '你的配置档设置（{file}）',
+        'mcp.in.bundle': '{title} 配置包',
+        'mcp.in.settings': 'MCP 服务器设置',
+        'mcp.in.plugin': '某个插件在运行时添加',
+        'mcp.in.removed': '已移除，等待清理',
+        'mcp.in.unknown': '未知',
+        'mcp.transport': '传输方式',
+        'mcp.endpoint': '地址',
+        'mcp.command': '命令',
+        'mcp.headers': '请求头',
+        'mcp.env': '环境变量',
+        'mcp.hiddenValues': '值已隐藏',
+        'mcp.connected': '连接时间',
+        'mcp.nextRetry': '下次尝试',
+        'mcp.error': '最近错误',
+        'mcp.toolsHead': '工具',
       },
     }
 
@@ -416,6 +606,7 @@ window.__ModuleLoader__.load({
         user: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z',
         plugin: 'M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0V7ZM12 16v5',
         builtin: 'M12 3 4 7v10l8 4 8-4V7l-8-4Zm0 0v18M4 7l8 4 8-4',
+        mcp: 'M5 5h14v5H5zM5 14h14v5H5zM8 7.5h.01M8 16.5h.01M12 10v4',
         other: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-2.5 7a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 17h.01',
       }
       return h(Icon, { size: 14, d: paths[kind] ?? paths.other, className: 'dcp-icon dcp-kind-icon', 'data-kind': kind })
@@ -446,7 +637,7 @@ window.__ModuleLoader__.load({
 .dcp-icon{flex:none;display:block}
 .dcp-callout{display:flex;gap:8px;align-items:flex-start;font-size:12px;padding:8px 10px;border-radius:8px;background:var(--dsw-alias-card-fill,rgba(127,127,127,.08));color:var(--dsw-alias-label-secondary,inherit)}
 .dcp-callout[data-tone="warn"]{background:var(--dsw-alias-state-warn-tertiary,rgba(220,160,0,.12));color:var(--dsw-alias-state-warn-label,inherit)}
-.dcp-callout[data-tone="error"]{background:var(--dsw-alias-state-error-secondary,rgba(220,50,50,.1));color:var(--dsw-alias-state-error-primary,#d33)}
+.dcp-callout[data-tone="error"]{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#d33) 9%,transparent);color:var(--dsw-alias-state-error-primary,#d33)}
 .dcp-callout .dcp-icon{margin-top:1px}
 .dcp-callout-body{flex:1;min-width:0}
 
@@ -587,7 +778,7 @@ window.__ModuleLoader__.load({
 .dcp-page-budget{flex:1;min-width:240px;display:flex;flex-direction:column;gap:6px}
 .dcp-page-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 
-/* page views: Groups | All skills */
+/* page views: All Skills | Groups */
 .dcp-subtabs{display:flex;gap:20px;border-bottom:1px solid ${BORDER}}
 .dcp-subtab{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;padding:6px 0 9px;margin-bottom:-1px;border-bottom:2px solid transparent;font-size:13px;font-weight:500;cursor:pointer;color:var(--dsw-alias-label-secondary,inherit)}
 .dcp-subtab:hover{color:var(--dsw-alias-label-primary,inherit)}
@@ -645,6 +836,56 @@ window.__ModuleLoader__.load({
 .dcp-checkrow input{margin:0;accent-color:var(--dsw-alias-brand-primary,#3b82f6)}
 .dcp-code{margin:0;max-height:380px;overflow:auto;padding:10px 12px;border-radius:8px;border:1px solid ${BORDER};background:var(--dsw-alias-bg-layer-1,transparent);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 
+/* tools + MCP */
+.dcp-tools-page{display:flex;flex-direction:column;gap:18px}
+.dcp-subtabs-empty{border-bottom-color:transparent;height:0}
+.dcp-stackwrap{display:flex;flex-direction:column;gap:6px}
+.dcp-stack{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--dsw-alias-interactive-bg-active,rgba(127,127,127,.16));gap:2px}
+.dcp-stack>span{display:block;height:100%;min-width:3px;transition:width .25s ease}
+.dcp-root [data-kind="builtin"]:is(span,i){background:var(--dsw-alias-chart-system,#8b95a7)}
+.dcp-root [data-kind="plugin"]:is(span,i){background:var(--dsw-alias-chart-messages,#3b82f6)}
+.dcp-root [data-kind="mcp"]:is(span,i){background:var(--dsw-alias-chart-tools,#8b5cf6)}
+.dcp-root [data-kind="other"]:is(span,i){background:var(--dsw-alias-state-idle-primary,rgba(127,127,127,.45))}
+.dcp-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px}
+.dcp-legend-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dcp-legend-item i{display:inline-block;width:8px;height:8px;border-radius:2px}
+.dcp-lib-cols.dcp-tool-row,.dcp-lib-row.dcp-tool-row{grid-template-columns:minmax(0,1fr) minmax(120px,190px) minmax(96px,150px) 52px}
+.dcp-lib-item[data-dim="true"] .dcp-lib-title .dcp-mono{color:var(--dsw-alias-label-tertiary,inherit)}
+.dcp-prose{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.dcp-params{display:flex;flex-direction:column;border:1px solid ${BORDER};border-radius:10px;background:var(--dsw-alias-bg-layer-1,transparent)}
+.dcp-param{display:flex;flex-direction:column;gap:3px;padding:8px 12px}
+.dcp-param+.dcp-param{border-top:1px solid ${BORDER}}
+.dcp-param-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.dcp-param-name{font-weight:600}
+.dcp-param-type{color:var(--dsw-alias-label-secondary,inherit);overflow-wrap:anywhere}
+.dcp-param-desc{font-size:12px;color:var(--dsw-alias-label-secondary,inherit)}
+.dcp-tag[data-tone="ok"]{background:color-mix(in srgb,var(--dsw-alias-state-success-primary,#2a9d6f) 13%,transparent);color:var(--dsw-alias-state-success-primary,inherit)}
+.dcp-tag[data-tone="error"]{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#d33) 12%,transparent);color:var(--dsw-alias-state-error-primary,#d33)}
+.dcp-tag[data-tone="off"]{color:var(--dsw-alias-label-tertiary,inherit)}
+.dcp-status-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--dsw-alias-label-tertiary,#999)}
+.dcp-status-dot[data-tone="ok"]{background:var(--dsw-alias-state-success-primary,#2a9d6f)}
+.dcp-status-dot[data-tone="warn"]{background:var(--dsw-alias-state-warn-primary,#d9a400)}
+.dcp-status-dot[data-tone="error"]{background:var(--dsw-alias-state-error-primary,#d33)}
+.dcp-mcp-view{display:flex;flex-direction:column;gap:12px}
+.dcp-mcp .dcp-mcp-body{border-top:1px solid ${BORDER};padding-top:12px}
+.dcp-mcp-tools{max-height:300px}
+.dcp-skill-btn{border:0;background:transparent;padding:0;text-align:left;cursor:pointer}
+.dcp-skill-btn:hover{text-decoration:underline}
+.dcp-tab-detail{border-top:1px solid ${BORDER}}
+.dcp-tab-detail .dcp-detail{padding:10px 12px 12px}
+.dcp-tab-detail .dcp-facts{grid-template-columns:1fr;gap:2px}
+.dcp-tab-detail .dcp-facts dd{margin-bottom:6px}
+
+.dcp-tkind{display:flex;flex-direction:column;gap:4px}
+.dcp-tgroups{border:1px solid ${BORDER};border-radius:10px;background:var(--dsw-alias-bg-layer-1,transparent);overflow:hidden}
+.dcp-tgroup+.dcp-tgroup{border-top:1px solid ${BORDER}}
+.dcp-tgroup-row{display:flex;align-items:center;gap:6px;width:100%;border:0;background:transparent;text-align:left;padding:7px 10px 7px 6px;cursor:pointer;min-height:34px}
+.dcp-tgroup-row:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.06))}
+.dcp-tgroup-row:disabled{cursor:default}
+.dcp-tgroup-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.dcp-tgroup-meta{flex:none;font-size:11.5px;color:var(--dsw-alias-label-tertiary,inherit);font-variant-numeric:tabular-nums}
+.dcp-tab-detail .dcp-prose{max-height:220px;overflow:auto}
+
 /* rescale to the width each view gets */
 @container dcp (max-width:300px){
   .dcp-tab{padding:10px 8px 16px;gap:12px}
@@ -672,6 +913,8 @@ window.__ModuleLoader__.load({
 @container dcp (max-width:640px){
   .dcp-lib-cols{display:none}
   .dcp-lib-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+  .dcp-lib-row.dcp-tool-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+  .dcp-tool-row .dcp-lib-src{grid-column:1/-1}
   .dcp-lib-size{grid-row:1;grid-column:2}
   .dcp-lib-src,.dcp-lib-groups{grid-column:1/-1}
   .dcp-facts{grid-template-columns:1fr;gap:2px}
@@ -778,12 +1021,16 @@ window.__ModuleLoader__.load({
         h('input', { className: 'dcp-input', type: 'search', placeholder, 'aria-label': placeholder, value, onChange: event => onChange(event.target.value) }))
     }
 
-    function SectionTabs({ t }) {
+    const SECTIONS = ['skills', 'tools', 'mcp']
+    function SectionTabs({ t, value = 'skills', onChange }) {
       const soon = key => h('button', { type: 'button', className: 'dcp-section', role: 'tab', 'aria-selected': 'false', 'aria-disabled': 'true', disabled: true, title: t('section.soon'), key },
         t(`section.${key}`))
       return h('div', { className: 'dcp-sections', role: 'tablist' },
-        h('button', { type: 'button', className: 'dcp-section', role: 'tab', 'aria-selected': 'true' }, t('section.skills')),
-        soon('tools'), soon('prompt'))
+        ...SECTIONS.map(key => h('button', {
+          key, type: 'button', className: 'dcp-section', role: 'tab', 'aria-selected': value === key ? 'true' : 'false',
+          onClick: () => onChange?.(key),
+        }, t(`section.${key}`))),
+        soon('prompt'))
     }
 
     function Meter({ part, whole, label }) {
@@ -838,10 +1085,20 @@ window.__ModuleLoader__.load({
         open && expandable ? h('ul', { className: 'dcp-skills' }, h(SkillRows, { skills: group.skills, t, limit, onMore })) : null)
     }
 
-    function makeSessionTab(ctx, bound) {
-      const openPage = () => {
+    /** Pages listening for "open on this section" requests. */
+    const sectionListeners = new Set()
+    function pageOpener(ctx) {
+      return section => {
+        if (typeof section === 'string') {
+          pendingSection = section
+          for (const listener of sectionListeners) listener(section)
+        }
         try { ctx.get('layout')?.selectPanel(PANEL_ID) } catch { /* page not registered */ }
       }
+    }
+
+    function makeSessionTab(ctx, bound) {
+      const openPage = pageOpener(ctx)
       return function SessionTab(props) {
         const t = useTranslate(props, bound)
         const sessionId = typeof props.sessionId === 'string' ? props.sessionId : ''
@@ -854,6 +1111,7 @@ window.__ModuleLoader__.load({
         const [open, setOpen] = useState({})
         const [full, setFull] = useState({})
         const [tick, setTick] = useState(0)
+        const [section, setSection] = useState('skills')
 
         useEffect(() => {
           if (sessionId === '') return undefined
@@ -887,8 +1145,10 @@ window.__ModuleLoader__.load({
         }, [data, query])
 
         const root = children => h('div', { className: 'dcp-root' }, h(Style), h('div', { className: 'dcp-tab' }, ...children))
-        const top = [h(SectionTabs, { key: 'tabs', t })]
+        const top = [h(SectionTabs, { key: 'tabs', t, value: section, onChange: setSection })]
         if (sessionId === '') return root([...top, h('div', { key: 'none', className: 'dcp-muted' }, t('noSession'))])
+        if (section === 'tools') return root([...top, h(ToolsTabView, { key: 'tools', t, sessionId, logged, openPage })])
+        if (section === 'mcp') return root([...top, h(McpView, { key: 'mcp', t, sessionId, compact: true })])
         if (error !== null) {
           top.push(h(Callout, { key: 'err', tone: 'error' }, error, ' ',
             h('button', { type: 'button', className: 'dcp-link', onClick: () => setTick(n => n + 1) }, t('retry'))))
@@ -913,7 +1173,7 @@ window.__ModuleLoader__.load({
           body.push(h('div', { key: 'empty', className: 'dcp-empty' },
             h('strong', null, t('empty.title')),
             h('div', { className: 'dcp-muted' }, t('empty.body')),
-            h('button', { type: 'button', className: 'dcp-btn dcp-btn-primary', onClick: openPage }, h(PlusIcon), t('empty.action'))))
+            h('button', { type: 'button', className: 'dcp-btn dcp-btn-primary', onClick: () => openPage('skills') }, h(PlusIcon), t('empty.action'))))
           return root(body)
         }
 
@@ -955,7 +1215,7 @@ window.__ModuleLoader__.load({
           }))))
         body.push(h('div', { key: 'foot', className: 'dcp-foot' },
           h('div', { className: 'dcp-faint' }, t('footnote')),
-          h('div', null, h('button', { type: 'button', className: 'dcp-link', onClick: openPage }, t('edit'), h(ArrowIcon)))))
+          h('div', null, h('button', { type: 'button', className: 'dcp-link', onClick: () => openPage('skills') }, t('edit'), h(ArrowIcon)))))
         return root(body)
       }
     }
@@ -1223,6 +1483,390 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'dcp-lib' }, column, main)
     }
 
+    // ---- tools + MCP (read-only) ---------------------------------------------------------
+
+    const TOOL_KINDS = ['builtin', 'plugin', 'mcp', 'other']
+    const LAYERS = ['profile', 'preset', 'agent']
+    /** Section the page opens on next (set by the session tab's links). */
+    let pendingSection = null
+
+    function toolOriginLabel(origin, t) {
+      if (origin === undefined || origin === null) return ''
+      if (origin.kind === 'mcp') return origin.server ?? pickTitle(origin.title, t)
+      return pickTitle(origin.title, t)
+    }
+    function toolOriginText(origin, t) {
+      if (origin === undefined || origin === null) return ''
+      return `${t(`tkind.${origin.kind}`)} · ${toolOriginLabel(origin, t)}`
+    }
+    function shortId(id) {
+      return typeof id === 'string' && id.length > 14 ? `${id.replace(/^session-/u, '').slice(0, 8)}…` : String(id ?? '')
+    }
+    function whenText(ms, t) {
+      if (typeof ms !== 'number') return ''
+      try {
+        const diff = Math.round((ms - Date.now()) / 1000)
+        const rtf = new Intl.RelativeTimeFormat(t('lang'), { numeric: 'auto' })
+        const abs = Math.abs(diff)
+        if (abs < 60) return rtf.format(diff, 'second')
+        if (abs < 3600) return rtf.format(Math.round(diff / 60), 'minute')
+        if (abs < 86400) return rtf.format(Math.round(diff / 3600), 'hour')
+        return rtf.format(Math.round(diff / 86400), 'day')
+      } catch {
+        return new Date(ms).toLocaleString()
+      }
+    }
+
+    /** POST a route once per change of `deps`; returns { data, error, reload, loading }. */
+    function useRoute(route, body, deps, enabled = true) {
+      const [data, setData] = useState(null)
+      const [error, setError] = useState(null)
+      const [loading, setLoading] = useState(false)
+      const [tick, setTick] = useState(0)
+      useEffect(() => {
+        if (!enabled) return undefined
+        let live = true
+        setLoading(true)
+        call(route, body).then(value => { if (live) { setData(value); setError(null) } }, err => { if (live) setError(err.message) })
+          .finally(() => { if (live) setLoading(false) })
+        return () => { live = false }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      }, [...deps, tick, enabled])
+      return { data, error, loading, reload: () => setTick(n => n + 1) }
+    }
+
+    /** Totals by source kind, for the stacked bar and its legend. */
+    function kindTotals(tools) {
+      const totals = new Map(TOOL_KINDS.map(kind => [kind, { kind, count: 0, tokens: 0 }]))
+      for (const tool of tools) {
+        const bucket = totals.get(tool.origin?.kind) ?? totals.get('other')
+        bucket.count += 1
+        bucket.tokens += tool.tokens
+      }
+      return [...totals.values()].filter(bucket => bucket.count > 0)
+    }
+
+    function StackBar({ parts, t }) {
+      const whole = parts.reduce((sum, part) => sum + part.tokens, 0)
+      return h('div', { className: 'dcp-stackwrap' },
+        h('div', { className: 'dcp-stack', role: 'img', 'aria-label': parts.map(part => `${t(`tkind.${part.kind}`)} ~${formatTokens(part.tokens)}`).join(', ') },
+          parts.map(part => h('span', { key: part.kind, 'data-kind': part.kind, style: { width: `${percent(part.tokens, whole)}%` }, title: `${t(`tkind.${part.kind}`)} · ${part.count} · ~${formatTokens(part.tokens)}` }))),
+        h('div', { className: 'dcp-legend' }, parts.map(part => h('span', { key: part.kind, className: 'dcp-legend-item' },
+          h('i', { 'data-kind': part.kind, 'aria-hidden': true }),
+          h('span', null, t(`tkind.${part.kind}`)),
+          h('span', { className: 'dcp-faint' }, `${part.count} · ~${formatTokens(part.tokens)}`)))))
+    }
+
+    function ToolsSummary({ data, t }) {
+      return h('section', { className: 'dcp-budget', 'aria-label': t('section.tools') },
+        h('div', { className: 'dcp-budget-head' },
+          h('span', { className: 'dcp-budget-value' }, t('tools.summary', { count: data.total.count, tokens: formatTokens(data.total.tokens) })),
+          data.sent ? h('span', { className: 'dcp-budget-tokens' }, t('tools.sent', { count: data.sent.count, tokens: formatTokens(data.sent.tokens) })) : null),
+        h(StackBar, { parts: kindTotals(data.tools), t }))
+    }
+
+    function buildToolFacets(tools, t) {
+      const kinds = new Map(TOOL_KINDS.map(kind => [kind, { kind, count: 0, tokens: 0, entries: new Map() }]))
+      for (const tool of tools) {
+        const origin = tool.origin ?? { kind: 'other', key: 'other:unknown' }
+        const bucket = kinds.get(origin.kind) ?? kinds.get('other')
+        bucket.count += 1
+        bucket.tokens += tool.tokens
+        let entry = bucket.entries.get(origin.key)
+        if (entry === undefined) {
+          entry = { key: origin.key, label: toolOriginLabel(origin, t), origin, count: 0, tokens: 0, tools: [] }
+          bucket.entries.set(origin.key, entry)
+        }
+        entry.count += 1
+        entry.tokens += tool.tokens
+        entry.tools.push(tool)
+      }
+      return [...kinds.values()].filter(bucket => bucket.count > 0).map(bucket => ({
+        ...bucket,
+        entries: [...bucket.entries.values()].sort((a, b) => (b.tokens - a.tokens) || a.label.localeCompare(b.label)),
+      }))
+    }
+
+    function LayerText({ tool, data, t }) {
+      return tool.layer === 'preset' && data.agentPreset ? t('layer.presetNamed', { preset: data.agentPreset }) : t(`layer.${tool.layer}`)
+    }
+
+    function ToolTags({ tool, t }) {
+      const tags = []
+      if (tool.hidden) tags.push(h('span', { key: 'h', className: 'dcp-tag', 'data-tone': 'warn' }, t('tag.hidden')))
+      else if (tool.sent === false) tags.push(h('span', { key: 'n', className: 'dcp-tag' }, t('tag.notSent')))
+      if (tool.shadows) tags.push(h('span', { key: 's', className: 'dcp-tag', 'data-tone': 'warn' }, t('tag.replaces')))
+      return tags
+    }
+
+    function ParamTable({ rows, t }) {
+      if (rows.length === 0) return h('div', { className: 'dcp-faint' }, t('td.noParams'))
+      return h('div', { className: 'dcp-params', role: 'table', 'aria-label': t('td.params') }, rows.map(row => h('div', { key: row.name, className: 'dcp-param', role: 'row' },
+        h('div', { className: 'dcp-param-head', role: 'cell' },
+          h('span', { className: 'dcp-mono dcp-param-name' }, row.name),
+          h('span', { className: 'dcp-mono dcp-param-type' }, row.type),
+          h('span', { className: 'dcp-tag', 'data-tone': row.required ? 'accent' : undefined }, row.required ? t('td.required') : t('td.optional')),
+          row.default !== undefined ? h('span', { className: 'dcp-faint dcp-mono' }, t('td.default', { value: row.default })) : null,
+          row.nested ? h('span', { className: 'dcp-faint' }, t('td.nested')) : null),
+        row.description ? h('div', { className: 'dcp-param-desc', role: 'cell' }, row.description) : null)))
+    }
+
+    function ToolDetail({ tool, t, data, sessionId }) {
+      const [detail, setDetail] = useState(null)
+      const [error, setError] = useState(null)
+      const [schema, setSchema] = useState(false)
+      useEffect(() => {
+        let live = true
+        call('tools/detail', { sessionId, name: tool.name }).then(value => { if (live) { setDetail(value); setError(null) } }, err => { if (live) setError(err.message) })
+        return () => { live = false }
+      }, [tool.name, sessionId])
+      const origin = tool.origin ?? { kind: 'other' }
+      const facts = []
+      const fact = (key, label, ...value) => facts.push(h('dt', { key: `${key}:t` }, label), h('dd', { key: `${key}:d` }, ...value))
+      fact('source', t('d.source'),
+        h('span', { className: 'dcp-path' }, h(KindIcon, { kind: origin.kind }), h('strong', null, t(`tkind.${origin.kind}`)), h('span', null, `· ${toolOriginLabel(origin, t)}`)),
+        h('div', { className: 'dcp-faint' }, t(`tkind.${origin.kind}.hint`)))
+      if (origin.package !== undefined) {
+        fact('package', t('td.package'),
+          h('span', { className: 'dcp-mono' }, origin.package.version ? `${origin.package.name}@${origin.package.version}` : origin.package.name),
+          origin.package.linked ? h('div', { className: 'dcp-faint' }, t('d.linked', { path: origin.package.linked })) : null)
+      }
+      if (origin.kind === 'mcp') {
+        fact('server', t('td.server'), h('span', { className: 'dcp-mono' }, origin.server))
+        if (origin.raw) fact('raw', t('td.raw'), h('span', { className: 'dcp-mono' }, origin.raw))
+      }
+      fact('layer', t('td.layer'), h(LayerText, { tool, data, t }),
+        h('div', { className: 'dcp-faint' }, t(`layer.${tool.layer}.hint`, { preset: data.agentPreset ?? 'default' })),
+        tool.shadows ? h('div', { className: 'dcp-faint' }, t('td.replaces')) : null)
+      if (!tool.hidden && tool.sent !== undefined) fact('sent', t('td.lastRequest'), tool.sent ? t('td.sent') : t('td.notSent'))
+      fact('size', t('td.size'), detail === null
+        ? `~${formatTokens(tool.tokens)}`
+        : t('td.sizeValue', { tokens: formatTokens(detail.tokens), desc: formatTokens(detail.descriptionTokens) }))
+      if (detail?.timeoutMs) fact('timeout', t('td.timeout'), `${Math.round(detail.timeoutMs / 1000)} s`)
+      if (detail?.parallel) fact('parallel', t('td.parallel'), t('td.parallel.yes'))
+
+      return h('div', { className: 'dcp-detail' },
+        tool.hidden ? h(Callout, { tone: 'warn' }, t('tools.hiddenNote')) : null,
+        error !== null ? h('div', { className: 'dcp-error' }, error) : null,
+        detail === null && error === null ? h('div', { className: 'dcp-faint' }, t('loading')) : null,
+        detail !== null ? h('div', { className: 'dcp-detail-desc dcp-prose' }, detail.description, detail.truncated ? h('span', { className: 'dcp-faint' }, ` ${t('td.truncated')}`) : null) : null,
+        h('dl', { className: 'dcp-facts' }, ...facts),
+        detail !== null ? h('div', { className: 'dcp-field' },
+          h('div', { className: 'dcp-label' }, `${t('td.params')} (${detail.parameters.length})`),
+          h(ParamTable, { rows: detail.parameters, t }),
+          detail.schema ? h('div', null, h('button', { type: 'button', className: 'dcp-btn', 'aria-expanded': schema ? 'true' : 'false', onClick: () => setSchema(value => !value) },
+            h(Chevron, { 'data-open': schema ? 'true' : 'false', className: 'dcp-icon dcp-chev' }), schema ? t('td.hideSchema') : t('td.schema'))) : null,
+          schema ? h('pre', { className: 'dcp-code dcp-mono' }, detail.schema, detail.schemaTruncated ? `\n… ${t('td.truncated')}` : '') : null) : null)
+    }
+
+    function ToolRow({ tool, t, data, open, onOpen, sessionId }) {
+      return h('div', { className: 'dcp-lib-item', role: 'listitem', 'data-open': open ? 'true' : 'false', 'data-dim': tool.hidden ? 'true' : 'false' },
+        h('button', { type: 'button', className: 'dcp-lib-row dcp-tool-row', 'aria-expanded': open ? 'true' : 'false', onClick: onOpen },
+          h('span', { className: 'dcp-lib-name' },
+            h('span', { className: 'dcp-lib-title' }, h('span', { className: 'dcp-mono' }, tool.name), ...ToolTags({ tool, t })),
+            h('span', { className: 'dcp-lib-desc' }, tool.description)),
+          h('span', { className: 'dcp-lib-src', title: toolOriginText(tool.origin, t) }, h(KindIcon, { kind: tool.origin?.kind ?? 'other' }), h('span', null, toolOriginLabel(tool.origin, t))),
+          h('span', { className: 'dcp-lib-src', title: t(`layer.${tool.layer}.hint`, { preset: data.agentPreset ?? 'default' }) }, h('span', null, h(LayerText, { tool, data, t }))),
+          h('span', { className: 'dcp-lib-size' }, `~${formatTokens(tool.tokens)}`)),
+        open ? h(ToolDetail, { tool, t, data, sessionId }) : null)
+    }
+
+    function ToolLibrary({ t, data, sessionId }) {
+      const [query, setQuery] = useState('')
+      const [facet, setFacet] = useState('all')
+      const [layer, setLayer] = useState('any')
+      const [sort, setSort] = useState('source')
+      const [openName, setOpenName] = useState(null)
+      const facets = useMemo(() => buildToolFacets(data.tools, t), [data, t])
+
+      const filter = useCallback(list => {
+        const needle = query.trim().toLowerCase()
+        const out = list.filter(tool => {
+          if (facet.startsWith('kind:')) { if ((tool.origin?.kind ?? 'other') !== facet.slice(5)) return false }
+          else if (facet !== 'all' && tool.origin?.key !== facet) return false
+          if (layer !== 'any' && tool.layer !== layer) return false
+          return needle === '' || tool.name.toLowerCase().includes(needle) || tool.description.toLowerCase().includes(needle)
+        })
+        if (sort === 'name') out.sort((x, y) => x.name.localeCompare(y.name))
+        else if (sort === 'tokens') out.sort((x, y) => (y.tokens - x.tokens) || x.name.localeCompare(y.name))
+        else {
+          out.sort((x, y) => (TOOL_KINDS.indexOf(x.origin?.kind) - TOOL_KINDS.indexOf(y.origin?.kind))
+            || toolOriginLabel(x.origin, t).localeCompare(toolOriginLabel(y.origin, t)) || x.name.localeCompare(y.name))
+        }
+        return out
+      }, [query, facet, layer, sort, t])
+      const shown = useMemo(() => filter(data.tools), [filter, data])
+      const hiddenShown = useMemo(() => filter(data.hidden ?? []), [filter, data])
+      const shownTokens = shown.reduce((sum, tool) => sum + tool.tokens, 0)
+      const pick = key => { setFacet(key); setOpenName(null) }
+
+      const facetButton = (key, label, count, extra, note, title) => h('button', {
+        key, type: 'button', className: 'dcp-facet', 'aria-current': facet === key ? 'true' : 'false', title, onClick: () => pick(key),
+      }, extra, h('span', { className: 'dcp-facet-main' }, h('span', { className: 'dcp-facet-label' }, label), note ? h('span', { className: 'dcp-facet-note' }, note) : null),
+      h('span', { className: 'dcp-facet-n' }, count))
+      const column = h('nav', { className: 'dcp-facets', 'aria-label': t('lib.sources') },
+        h('div', { className: 'dcp-nav-label' }, t('lib.sources')),
+        facetButton('all', t('lib.allSources'), data.tools.length, null, `~${formatTokens(data.total.tokens)}`),
+        ...facets.flatMap(bucket => [
+          h('button', {
+            key: `kind:${bucket.kind}`, type: 'button', className: 'dcp-facet dcp-facet-kind', 'aria-current': facet === `kind:${bucket.kind}` ? 'true' : 'false',
+            title: t(`tkind.${bucket.kind}.hint`), onClick: () => pick(`kind:${bucket.kind}`),
+          }, h(KindIcon, { kind: bucket.kind }), h('span', { className: 'dcp-facet-label' }, t(`tkind.${bucket.kind}`)), h('span', { className: 'dcp-facet-n' }, bucket.count)),
+          ...bucket.entries.map(entry => facetButton(entry.key, entry.label, entry.count, h('span', { className: 'dcp-facet-indent', 'aria-hidden': true }),
+            `~${formatTokens(entry.tokens)}${bucket.kind === 'plugin' && entry.origin?.package?.version ? ` · v${entry.origin.package.version}` : ''}`, entry.origin?.package?.name)),
+        ]),
+        h('div', { className: 'dcp-faint dcp-facets-foot' }, t('tools.precedence')))
+
+      const bar = h('div', { className: 'dcp-lib-tools' },
+        h('select', { className: 'dcp-select dcp-facets-select', 'aria-label': t('lib.sources'), value: facet, onChange: event => pick(event.target.value) },
+          h('option', { value: 'all' }, `${t('lib.allSources')} (${data.tools.length})`),
+          ...facets.flatMap(bucket => [
+            h('option', { key: `kind:${bucket.kind}`, value: `kind:${bucket.kind}` }, `${t(`tkind.${bucket.kind}`)} (${bucket.count})`),
+            ...bucket.entries.map(entry => h('option', { key: entry.key, value: entry.key }, `\u00a0\u00a0\u00a0${entry.label} (${entry.count})`)),
+          ])),
+        h(SearchBox, { value: query, onChange: setQuery, placeholder: t('tools.search') }),
+        data.layers ? h('select', { className: 'dcp-select', 'aria-label': t('col.layer'), value: layer, onChange: event => setLayer(event.target.value) },
+          h('option', { value: 'any' }, t('tools.layer.any')),
+          ...LAYERS.filter(key => data.tools.some(tool => tool.layer === key)).map(key => h('option', { key, value: key }, t(`layer.${key}`)))) : null,
+        h('select', { className: 'dcp-select', 'aria-label': t('lib.sort'), value: sort, onChange: event => setSort(event.target.value) },
+          ['source', 'name', 'tokens'].map(key => h('option', { key, value: key }, `${t('lib.sort')}: ${key === 'tokens' ? t('col.size') : t(`lib.sort.${key}`)}`))))
+
+      const list = items => h('div', { className: 'dcp-lib-list', role: 'list' },
+        h('div', { className: 'dcp-lib-cols dcp-tool-row', 'aria-hidden': true },
+          h('span', null, t('col.tool')), h('span', null, t('col.source')), h('span', null, t('col.layer')), h('span', { style: { textAlign: 'right' } }, t('col.size'))),
+        ...items.map(tool => h(ToolRow, { key: tool.name, tool, t, data, sessionId, open: openName === tool.name, onOpen: () => setOpenName(openName === tool.name ? null : tool.name) })))
+
+      const main = h('div', { className: 'dcp-lib-main' },
+        bar,
+        h('div', { className: 'dcp-lib-meta' },
+          h('span', { className: 'dcp-muted' }, t('tools.count', { shown: shown.length, total: data.tools.length, tokens: formatTokens(shownTokens) })),
+          data.sessionId ? h('span', { className: 'dcp-faint' }, t('tools.viewing', { id: shortId(data.sessionId), preset: data.agentPreset ?? 'default' })) : null),
+        shown.length === 0 ? h('div', { className: 'dcp-empty dcp-muted' }, t('tools.empty')) : list(shown),
+        hiddenShown.length > 0 ? h('div', { className: 'dcp-field' },
+          h('div', { className: 'dcp-label' }, t('tools.hiddenHead', { count: hiddenShown.length })),
+          h('div', { className: 'dcp-faint' }, t('tools.hiddenNote')),
+          list(hiddenShown)) : null)
+      return h('div', { className: 'dcp-lib' }, column, main)
+    }
+
+    function statusTone(state) {
+      if (state === 'connected') return 'ok'
+      if (state === 'connecting' || state === 'reconnecting') return 'warn'
+      if (state === 'failed' || state === 'waiting-credentials') return 'error'
+      return 'off'
+    }
+
+    function McpServerCard({ server, t, open, onToggle, compact }) {
+      const status = server.status ?? { state: 'unknown' }
+      const visible = server.tools.filter(tool => !tool.hidden)
+      const statusText = [t(`mcp.s.${status.state}`) || status.state]
+      if (status.state === 'reconnecting' && typeof status.attempt === 'number') statusText.push(t('mcp.attempt', { attempt: status.attempt, max: status.maxAttempts ?? '?' }))
+      const facts = []
+      const fact = (key, label, ...value) => facts.push(h('dt', { key: `${key}:t` }, label), h('dd', { key: `${key}:d` }, ...value))
+      const where = server.definedIn ?? { kind: 'unknown' }
+      fact('in', t('mcp.definedIn'), where.kind === 'profile' ? t('mcp.in.profile', { file: where.file ?? 'cordis.patch.yml' })
+        : where.kind === 'bundle' ? t('mcp.in.bundle', { title: pickTitle(where.origin?.title, t) || where.origin?.package?.name || '?' })
+          : t(`mcp.in.${where.kind}`))
+      if (server.transport) fact('transport', t('mcp.transport'), h('span', { className: 'dcp-mono' }, server.transport))
+      if (server.url) fact('url', t('mcp.endpoint'), h('span', { className: 'dcp-mono' }, server.url))
+      if (server.command) fact('cmd', t('mcp.command'), h('span', { className: 'dcp-mono' }, [server.command, ...(server.args ?? [])].join(' ')))
+      if (server.headers?.length > 0) fact('headers', t('mcp.headers'), h('span', { className: 'dcp-mono' }, server.headers.join(', ')), h('span', { className: 'dcp-faint' }, ` (${t('mcp.hiddenValues')})`))
+      if (server.env?.length > 0) fact('env', t('mcp.env'), h('span', { className: 'dcp-mono' }, server.env.join(', ')), h('span', { className: 'dcp-faint' }, ` (${t('mcp.hiddenValues')})`))
+      if (status.connectedAt) fact('at', t('mcp.connected'), whenText(status.connectedAt, t))
+      if (status.nextRetryAtMs) fact('retry', t('mcp.nextRetry'), whenText(status.nextRetryAtMs, t))
+      const reason = status.reason ? t(`mcp.reason.${status.reason}`) : ''
+      return h('div', { className: 'dcp-group dcp-mcp', 'data-active': status.state === 'connected' ? 'true' : 'false' },
+        h('div', { className: 'dcp-group-row' },
+          h('button', { type: 'button', className: 'dcp-group-toggle', 'aria-expanded': open ? 'true' : 'false', onClick: onToggle },
+            h(Chevron, { 'data-open': open ? 'true' : 'false', className: 'dcp-icon dcp-chev' }),
+            h('span', { className: 'dcp-status-dot', 'data-tone': statusTone(status.state), 'aria-hidden': true }),
+            h('span', { className: 'dcp-group-text' },
+              h('span', { className: 'dcp-group-title' }, h('span', { className: 'dcp-mono' }, server.name), h('span', { className: 'dcp-tag', 'data-tone': statusTone(status.state) }, statusText.join(' · '))),
+              h('span', { className: 'dcp-group-sub' }, visible.length > 0 ? t('mcp.tools', { count: visible.length, tokens: formatTokens(server.tokens) }) : t('mcp.noTools'))))),
+        open ? h('div', { className: 'dcp-detail dcp-mcp-body' },
+          reason || status.lastError ? h(Callout, { tone: statusTone(status.state) === 'error' ? 'error' : 'warn' },
+            reason ? h('div', null, reason) : null,
+            status.lastError ? h('div', null, h('strong', null, `${t('mcp.error')}: `), h('span', { className: 'dcp-mono' }, status.lastError)) : null) : null,
+          status.derived ? h('div', { className: 'dcp-faint' }, t('mcp.statusUnknown')) : null,
+          h('dl', { className: 'dcp-facts' }, ...facts),
+          server.tools.length > 0 ? h('div', { className: 'dcp-field' },
+            h('div', { className: 'dcp-label' }, t('mcp.toolsHead')),
+            h('ul', { className: compact ? 'dcp-skills dcp-mcp-tools' : 'dcp-preview dcp-mcp-tools', style: { listStyle: 'none', margin: 0 } }, server.tools.map(tool => h('li', {
+              key: tool.name, className: 'dcp-skill', 'data-hidden': tool.hidden ? 'true' : 'false', title: tool.description,
+            }, h('span', { className: 'dcp-skill-name dcp-mono' }, tool.raw ?? tool.name), h('span', { className: 'dcp-skill-tokens' }, `~${formatTokens(tool.tokens)}`))))) : null) : null)
+    }
+
+    function McpView({ t, sessionId, compact }) {
+      const { data, error, loading, reload } = useRoute('mcp/state', { sessionId }, [sessionId])
+      const [open, setOpen] = useState({})
+      if (data === null) {
+        return error !== null
+          ? h(Callout, { tone: 'error' }, error, ' ', h('button', { type: 'button', className: 'dcp-link', onClick: reload }, t('retry')))
+          : h('div', { className: 'dcp-faint' }, t('loading'))
+      }
+      const tools = data.servers.reduce((sum, server) => sum + server.tools.filter(tool => !tool.hidden).length, 0)
+      const tokens = data.servers.reduce((sum, server) => sum + server.tokens, 0)
+      return h('div', { className: 'dcp-mcp-view' },
+        h('div', { className: 'dcp-budget-head' },
+          h('span', { className: 'dcp-muted', style: { flex: 1, minWidth: 0 } }, t('mcp.summary', { count: data.servers.length, tools, tokens: formatTokens(tokens), all: formatTokens(data.total.tokens) })),
+          h('button', { type: 'button', className: 'dcp-link', style: { flex: 'none' }, disabled: loading, onClick: reload }, t('mcp.refresh'))),
+        !compact && data.total.tokens > 0 ? h(Meter, { part: tokens, whole: data.total.tokens, label: t('section.mcp') }) : null,
+        error !== null ? h('div', { className: 'dcp-error' }, error) : null,
+        data.servers.length === 0
+          ? h('div', { className: 'dcp-empty dcp-muted' }, t('mcp.empty'))
+          : h('div', { className: 'dcp-groups' }, data.servers.map(server => h(McpServerCard, {
+            key: server.name, server, t, compact,
+            open: open[server.name] ?? (!compact && data.servers.length <= 3),
+            onToggle: () => setOpen(state => ({ ...state, [server.name]: !(state[server.name] ?? (!compact && data.servers.length <= 3)) })),
+          }))))
+    }
+
+    /** Session tab: tools grouped by source, each group expandable. */
+    function ToolsTabView({ t, sessionId, logged, openPage }) {
+      const { data, error, reload } = useRoute('tools/state', { sessionId }, [sessionId, logged])
+      const [open, setOpen] = useState({})
+      const [query, setQuery] = useState('')
+      const [show, setShow] = useState(null)
+      const buckets = useMemo(() => {
+        if (data === null) return []
+        const needle = query.trim().toLowerCase()
+        const tools = needle === '' ? data.tools : data.tools.filter(tool => tool.name.toLowerCase().includes(needle) || tool.description.toLowerCase().includes(needle))
+        return buildToolFacets(tools, t)
+      }, [data, query, t])
+      if (data === null) {
+        return error !== null
+          ? h(Callout, { tone: 'error' }, error, ' ', h('button', { type: 'button', className: 'dcp-link', onClick: reload }, t('retry')))
+          : h('div', { className: 'dcp-faint' }, t('loading'))
+      }
+      const filtering = query.trim() !== ''
+      const entryRow = (bucket, group) => {
+        const isOpen = filtering || open[group.key] === true
+        const shown = group.tools.find(tool => tool.name === show)
+        return h('div', { key: group.key, className: 'dcp-tgroup', 'data-open': isOpen ? 'true' : 'false' },
+          h('button', { type: 'button', className: 'dcp-tgroup-row', 'aria-expanded': isOpen ? 'true' : 'false', disabled: filtering, onClick: () => setOpen(state => ({ ...state, [group.key]: !state[group.key] })) },
+            h(Chevron, { 'data-open': isOpen ? 'true' : 'false', className: 'dcp-icon dcp-chev' }),
+            h('span', { className: 'dcp-tgroup-label', title: group.origin?.package?.name }, group.label),
+            h('span', { className: 'dcp-tgroup-meta' }, `${group.count} · ~${formatTokens(group.tokens)}`)),
+          isOpen ? h('ul', { className: 'dcp-skills' }, group.tools.map(tool => h('li', {
+            key: tool.name, className: 'dcp-skill', 'data-hidden': tool.sent === false ? 'true' : 'false',
+            title: `${tool.description}${tool.sent === false ? `\n\n${t('tag.notSent')}` : ''}`,
+          }, h('button', { type: 'button', className: 'dcp-skill-btn dcp-skill-name dcp-mono', 'aria-expanded': show === tool.name ? 'true' : 'false', onClick: () => setShow(show === tool.name ? null : tool.name) }, tool.name),
+          h('span', { className: 'dcp-skill-tokens' }, `~${formatTokens(tool.tokens)}`)))) : null,
+          isOpen && shown !== undefined ? h('div', { className: 'dcp-tab-detail' }, h(ToolDetail, { tool: shown, t, data, sessionId })) : null)
+      }
+      return h(React.Fragment, null,
+        h(ToolsSummary, { data, t }),
+        h(SearchBox, { value: query, onChange: setQuery, placeholder: t('tools.search') }),
+        buckets.length === 0 ? h('div', { className: 'dcp-faint' }, t('tools.empty')) : buckets.map(bucket => h('section', { key: bucket.kind, className: 'dcp-tkind', 'aria-label': t(`tkind.${bucket.kind}`) },
+          h('div', { className: 'dcp-head', title: t(`tkind.${bucket.kind}.hint`) },
+            h(KindIcon, { kind: bucket.kind }),
+            h('span', { className: 'dcp-head-title' }, t(`tkind.${bucket.kind}`)),
+            h('span', { className: 'dcp-faint' }, t('mcp.tools', { count: bucket.count, tokens: formatTokens(bucket.tokens) }))),
+          h('div', { className: 'dcp-tgroups' }, bucket.entries.map(entry => entryRow(bucket, entry))))),
+        (data.hidden ?? []).length > 0 ? h('div', { className: 'dcp-faint' }, `${t('tools.hiddenHead', { count: data.hidden.length })}: ${data.hidden.map(tool => tool.name).join(', ')}`) : null,
+        h('div', { className: 'dcp-foot' }, h('div', null, h('button', { type: 'button', className: 'dcp-link', onClick: () => openPage('tools') }, t('tools.open'), h(ArrowIcon)))))
+    }
+
     function makePage(ctx, bound) {
       return function Page(props) {
         const t = useTranslate(props, bound)
@@ -1236,7 +1880,19 @@ window.__ModuleLoader__.load({
         const [notice, setNotice] = useState(null)
         const [tick, setTick] = useState(0)
         const [view, setView] = useState('groups')
+        const [section, setSection] = useState(() => {
+          const initial = pendingSection ?? 'skills'
+          pendingSection = null
+          return initial
+        })
+        const toolsRoute = useRoute('tools/state', {}, [], section === 'tools')
         const savedRef = useRef([])
+
+        useEffect(() => {
+          const listener = next => { setSection(next); pendingSection = null }
+          sectionListeners.add(listener)
+          return () => { sectionListeners.delete(listener) }
+        }, [])
         const patternRef = useRef(null)
 
         useEffect(() => {
@@ -1345,13 +2001,27 @@ window.__ModuleLoader__.load({
 
         const head = h('header', { className: 'dcp-page-head' },
           h('div', { className: 'dcp-page-titlebar' }, h(PanelIcon, { size: 22 }), h('h1', { className: 'dcp-page-title' }, t('title'))),
-          h('div', { className: 'dcp-page-sub' }, t(view === 'library' ? 'lib.subtitle' : 'page.subtitle')),
-          h(SectionTabs, { t }),
-          h('div', { className: 'dcp-subtabs', role: 'tablist' }, ['groups', 'library'].map(key => h('button', {
+          h('div', { className: 'dcp-page-sub' }, t(section === 'tools' ? 'tools.subtitle' : section === 'mcp' ? 'mcp.subtitle' : view === 'library' ? 'lib.subtitle' : 'page.subtitle')),
+          h(SectionTabs, { t, value: section, onChange: setSection }),
+          section === 'skills' ? h('div', { className: 'dcp-subtabs', role: 'tablist' }, ['library', 'groups'].map(key => h('button', {
             key, type: 'button', role: 'tab', className: 'dcp-subtab', 'aria-selected': view === key ? 'true' : 'false', onClick: () => setView(key),
-          }, t(`view.${key}`), h('span', { className: 'dcp-count' }, key === 'groups' ? draft.length : (data?.skills?.length ?? ''))))))
+          }, t(`view.${key}`), h('span', { className: 'dcp-count' }, key === 'groups' ? draft.length : (data?.skills?.length ?? ''))))) : h('div', { className: 'dcp-subtabs dcp-subtabs-empty', 'aria-hidden': true }))
         const shell = (inner, foot) => h('div', { className: 'dcp-root dcp-page' }, h(Style), head,
           h('div', { className: 'dcp-page-body' }, h('div', { className: 'dcp-page-inner' }, inner)), foot ?? null)
+
+        if (section === 'mcp') return shell(h(McpView, { t, sessionId: undefined }))
+        if (section === 'tools') {
+          const tools = toolsRoute.data
+          if (tools === null) {
+            return shell(toolsRoute.error !== null
+              ? h(Callout, { tone: 'error' }, toolsRoute.error, ' ', h('button', { type: 'button', className: 'dcp-link', onClick: toolsRoute.reload }, t('retry')))
+              : h('div', { className: 'dcp-faint' }, t('loading')))
+          }
+          if (tools.sessionId === null && tools.tools.length === 0) return shell(h(Callout, null, t('tools.noAgent')))
+          return shell(h('div', { className: 'dcp-tools-page' },
+            h(ToolsSummary, { data: tools, t }),
+            h(ToolLibrary, { t, data: tools, sessionId: tools.sessionId ?? undefined })))
+        }
 
         if (data === null) {
           return shell(error !== null
@@ -1508,9 +2178,7 @@ window.__ModuleLoader__.load({
     }
 
     function makeComposerChip(ctx, bound) {
-      const openPage = () => {
-        try { ctx.get('layout')?.selectPanel(PANEL_ID) } catch { /* page not registered */ }
-      }
+      const openPage = pageOpener(ctx)
       return function ComposerSkills(props) {
         const t = useTranslate(props, bound)
         const sessionId = [props.contextPanelSessionId, props.sessionId].find(value => typeof value === 'string' && value !== '') ?? ''
@@ -1632,7 +2300,7 @@ window.__ModuleLoader__.load({
           data !== null && data.preset !== 'default'
             ? h('button', { type: 'button', className: 'dcp-link', title: t('preset.reset.hint'), disabled: locked, onClick: () => run('skills/preset', { preset: 'default' }, 'preset:default') }, t('chip.reset'))
             : h('span', { className: 'dcp-faint' }, '/skills'),
-          h('button', { type: 'button', className: 'dcp-link', onClick: () => { setOpen(false); openPage() } }, t('chip.manage'), h(ArrowIcon))))
+          h('button', { type: 'button', className: 'dcp-link', onClick: () => { setOpen(false); openPage('skills') } }, t('chip.manage'), h(ArrowIcon))))
         return h(React.Fragment, null, trigger, ReactDOM.createPortal(popover, document.body))
       }
     }

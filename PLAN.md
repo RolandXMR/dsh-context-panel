@@ -12,7 +12,9 @@ Status: step 1 (skills) implemented in 0.1.0. See README.md for the shipped desi
 
 0.4.0: groups are plain lists (`id`, `title`, `include`); `enabled` and `rest` are gone. New sessions start with the `default` group (or every group if none is named so). The catalog is the union of the selected groups, each skill once. None lists nothing, and skills in no group are listed while any group is selected. The skills button and `/skills` show one checklist: All, each group, None.
 
-0.5.0: the page has two views, Groups and **All skills**. All skills lists every skill with its source (this project, custom folders, your skills folders, installed plugins, built into DSH, other), filters by source, group and text, and opens a detail view (package, folder, file, loader, preset or profile layer, shadowed same-name skill, invocation, instructions via `skills/detail`) with per-skill group checkboxes and a bulk add. Sources come from `lib/skills/sources.js`.
+0.5.0: the page has two views, **All Skills** and Groups. All Skills lists every skill with its source (this project, custom folders, your skills folders, installed plugins, built into DSH, other), filters by source, group and text, and opens a detail view (package, folder, file, loader, preset or profile layer, shadowed same-name skill, invocation, instructions via `skills/detail`) with per-skill group checkboxes and a bulk add. Sources come from `lib/skills/sources.js`.
+
+0.6.0: read-only **Tools** and **MCP** sections on the page and in the right-sidebar tab (`lib/tools/`). Tools are listed with source, registry layer, size, last-request inclusion and restrictions, and open a detail view with parameters and schema. MCP servers are listed with status, where they are set up, connection without secrets, and tools. Tool sources are worked out by `lib/tools/origins.js`, because the registry keeps no owner. The user chose view-only over per-session switches for now.
 
 ## 1. Purpose
 
