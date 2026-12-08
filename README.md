@@ -2,7 +2,7 @@
 
 A [DeepSeek Harness](https://github.com/deepseek-ai) plugin that shows what is in an agent's context — every skill it can load, every tool it can call, every MCP server behind those tools — and lets you switch skill groups per session and MCP servers on or off.
 
-![The Library view: a sources column, then skills with their source, groups and catalog size](docs/images/library.png)
+![The Library view filtered to the Default group: a sources column, then the group's skills with their source, groups and catalog size](docs/images/library.png)
 
 *The screenshots are rendered from this plugin's own stylesheet against sample data, not captured from a running profile. Skill and source names are real; counts, and the extra MCP servers shown to illustrate the reconnecting and off states, are illustrative.*
 
