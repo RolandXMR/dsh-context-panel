@@ -9,7 +9,7 @@
  * planned as a further section.
  *
  * Host half: Config, the per-session projection, and the skills module.
- * Browser half: `client.js` (right-sidebar tab and the Context Panel page).
+ * Browser half: `client.js` (the Context Panel page, the composer button and the `/skills` picker).
  *
  * @module dsh-context-panel
  */

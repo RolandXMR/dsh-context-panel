@@ -1,22 +1,19 @@
 /**
  * dsh-context-panel — browser half.
  *
- * - Right-sidebar tab "Context Panel": this session's context budget, the
- *   All / Default / None presets, and one card per skill group with its switch
- *   and the skills behind it.
  * - Left-sidebar entry and main page "Context Panel": define skill groups for
- *   the whole profile, with a live preview of what each pattern matches.
+ *   the whole profile, with a live preview of what each pattern matches, this
+ *   session's catalog budget with its All / Default / None presets, and a
+ *   read-only Tools and MCP section.
  * - Composer button (next to the permission chip): the session's groups and
  *   presets in a popover, switchable while chatting.
  * - Bare `/skills` opens a searchable picker of presets and groups; argued
  *   `/skills on <id>` etc. still run directly.
- * - Tools and MCP sections (page and tab, read-only): every tool with its
- *   source, layer and size, and every MCP server with its status and tools.
  *
  * Data comes from the Host routes under /api/context-panel/ and the session
  * projection `contextPanel` (re-fetch trigger). Plain React without JSX, so
  * the bundle needs no build step. Styles use the host's --dsw-alias-* tokens
- * and container queries, so both views rescale to the width they are given.
+ * and container queries, so the page rescales to the width it is given.
  */
 window.__ModuleLoader__.load({
   id: 'dsh-context-panel',
@@ -28,50 +25,29 @@ window.__ModuleLoader__.load({
 
     const NS = 'contextPanel'
     const PANEL_ID = 'dsh-context-panel'
-    const TAB_ID = 'dsh-context-panel'
     const PROJECTION_KEY = 'contextPanel'
-    const SKILL_LIMIT = 80
 
     const DICT = {
       en: {
         'title': 'Context Panel',
-        'guide.description': 'Choose which skill groups this session lists',
         'section.skills': 'Skills',
         'section.tools': 'Tools',
         'section.prompt': 'Prompt',
         'section.soon': 'Coming soon',
-        'noSession': 'Open a session to manage its skills.',
         'loading': 'Loading…',
         'retry': 'Retry',
         'budget.title': 'Skill catalog',
-        'budget.listed': '{listed} of {total} listed',
         'budget.tokens': '~{tokens} tokens',
-        'budget.saved': '{count} hidden · ~{tokens} tokens kept out of context',
-        'budget.all': 'Every skill is listed.',
         'preset.all': 'All',
         'preset.none': 'None',
         'preset.all.hint': 'Every skill',
         'preset.none.hint': 'No skills',
-        'preset.reset': 'Reset',
         'preset.reset.hint': 'Back to the new-session selection',
-        'select.label': 'Select',
         'groups': 'Skill groups',
         'group.meta': '{count} skills · ~{tokens} tokens',
         'group.start': 'new sessions',
-        'session.changed': 'changed here',
-        'ungrouped': 'In no group',
-        'ungrouped.note': 'listed while any group is on',
-        'inherited': 'Following the parent session until this session changes its own groups.',
-        'noMask': 'Skill hiding is unavailable in this DSH version; every skill stays listed.',
-        'incomplete': 'Some skill sources could not be read; counts may be incomplete.',
-        'search': 'Search skills',
-        'search.none': 'No skill matches.',
         'showAll': 'Show all {count}',
-        'footnote': 'Selected groups combine and each skill is listed once. A change adds one updated skill list to this conversation. Hidden skills stay available through the skillset tool and as /name.',
-        'edit': 'Edit groups',
-        'empty.title': 'No skill groups yet',
         'empty.body': 'Every skill is listed in every session. Group skills to hide the ones a task does not need.',
-        'empty.action': 'Create groups',
         'page.subtitle': 'Group skills to keep each session\'s context small. A session lists the groups it selects, each skill once. New sessions start with the Default group; switch groups from the skills button next to the message box or with /skills.',
         'page.groups': 'Groups',
         'page.presets': 'Built-in presets',
@@ -200,7 +176,6 @@ window.__ModuleLoader__.load({
         'tools.hiddenHead': 'Hidden from this session ({count})',
         'tools.hiddenNote': 'These tools are registered, but this session is restricted from them (for example by plan mode or a subagent\'s limits), so they are not sent.',
         'tools.empty': 'No tool matches these filters.',
-        'tools.open': 'All tools',
         'tkind.builtin': 'Builtin',
         'tkind.plugin': 'Plugin',
         'tkind.mcp': 'MCP',
@@ -303,43 +278,24 @@ window.__ModuleLoader__.load({
       },
       zh: {
         'title': '上下文面板',
-        'guide.description': '选择本会话列出哪些技能分组',
         'section.skills': '技能',
         'section.tools': '工具',
         'section.prompt': '提示词',
         'section.soon': '即将推出',
-        'noSession': '打开一个会话来管理它的技能。',
         'loading': '加载中…',
         'retry': '重试',
         'budget.title': '技能目录',
-        'budget.listed': '已列出 {listed}/{total}',
         'budget.tokens': '约 {tokens} tokens',
-        'budget.saved': '已隐藏 {count} 个 · 约 {tokens} tokens 不进入上下文',
-        'budget.all': '所有技能均已列出。',
         'preset.all': '全部',
         'preset.none': '无',
         'preset.all.hint': '所有技能',
         'preset.none.hint': '不加载技能',
-        'preset.reset': '重置',
         'preset.reset.hint': '恢复新会话的默认选择',
-        'select.label': '选择',
         'groups': '技能分组',
         'group.meta': '{count} 个技能 · 约 {tokens} tokens',
         'group.start': '新会话',
-        'session.changed': '本会话已修改',
-        'ungrouped': '不在任何分组',
-        'ungrouped.note': '任一分组开启时列出',
-        'inherited': '本会话沿用父会话的分组设置，直到它自己修改。',
-        'noMask': '当前 DSH 版本不支持隐藏技能，所有技能仍会列出。',
-        'incomplete': '部分技能来源无法读取，数量可能不完整。',
-        'search': '搜索技能',
-        'search.none': '没有匹配的技能。',
         'showAll': '显示全部 {count} 个',
-        'footnote': '选中的分组会合并，每个技能只列出一次。每次切换会在本对话中追加一份更新后的技能列表。隐藏的技能仍可通过 skillset 工具或 /技能名 使用。',
-        'edit': '编辑分组',
-        'empty.title': '还没有技能分组',
         'empty.body': '目前每个会话都会列出所有技能。把技能分组后，可以隐藏任务用不到的技能。',
-        'empty.action': '创建分组',
         'page.subtitle': '把技能分组，让每个会话的上下文保持精简。会话列出它选中的分组，每个技能只加载一次。新会话默认使用 Default 分组；可在输入框旁的技能按钮或用 /skills 切换。',
         'page.groups': '分组',
         'page.presets': '内置预设',
@@ -468,7 +424,6 @@ window.__ModuleLoader__.load({
         'tools.hiddenHead': '本会话中被隐藏（{count}）',
         'tools.hiddenNote': '这些工具已注册，但本会话被限制使用（例如计划模式或子智能体的限制），因此不会发送。',
         'tools.empty': '没有符合筛选条件的工具。',
-        'tools.open': '全部工具',
         'tkind.builtin': '内置',
         'tkind.plugin': '插件',
         'tkind.mcp': 'MCP',
@@ -690,7 +645,6 @@ window.__ModuleLoader__.load({
 @keyframes dcp-reveal{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:none}}
 .dcp-root *,.dcp-root *::before,.dcp-root *::after{box-sizing:border-box}
 .dcp-root button{font:inherit;color:inherit}
-.dcp-tab{display:flex;flex-direction:column;gap:14px;padding:12px 12px 20px}
 .dcp-muted{color:var(--dsw-alias-label-secondary,inherit)}
 .dcp-faint{color:var(--dsw-alias-label-tertiary,inherit);font-size:12px}
 .dcp-mono{font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:12px}
@@ -716,12 +670,7 @@ window.__ModuleLoader__.load({
 .dcp-meter{position:relative;height:6px;border-radius:3px;background:var(--dsw-alias-interactive-bg-active,rgba(127,127,127,.16));overflow:hidden}
 .dcp-meter>span{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--dsw-alias-brand-primary,#3b82f6);transition:width .25s ease}
 
-/* presets */
-.dcp-presets{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-
 /* headings + search */
-.dcp-head{display:flex;align-items:center;gap:8px;min-height:24px}
-.dcp-head-title{font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary,inherit);flex:1}
 .dcp-search{position:relative;display:flex;align-items:center}
 .dcp-search .dcp-icon{position:absolute;left:9px;color:var(--dsw-alias-label-tertiary,inherit);pointer-events:none}
 .dcp-input{width:100%;font:inherit;font-size:13px;color:inherit;background:var(--dsw-alias-bg-layer-1,transparent);border:1px solid var(--dsw-alias-border-l3,rgba(127,127,127,.3));border-radius:8px;padding:5px 9px;outline:none;transition:border-color .12s,box-shadow .12s}
@@ -746,7 +695,6 @@ window.__ModuleLoader__.load({
 .dcp-group[data-active="false"] .dcp-group-title{color:var(--dsw-alias-label-secondary,inherit)}
 .dcp-tag{flex:none;font-size:11px;font-weight:500;line-height:16px;padding:0 6px;border-radius:5px;background:var(--dsw-alias-card-fill,rgba(127,127,127,.1));color:var(--dsw-alias-label-secondary,inherit);white-space:nowrap}
 .dcp-tag[data-tone="accent"]{background:var(--dsw-alias-interactive-bg-active,rgba(127,127,127,.16));color:var(--dsw-alias-label-primary,inherit)}
-.dcp-skills{list-style:none;margin:0;padding:4px 0 6px;border-top:1px solid ${BORDER};max-height:320px;overflow:auto}
 .dcp-skill{display:flex;align-items:baseline;gap:8px;padding:3px 12px 3px 34px}
 .dcp-skill:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.06))}
 .dcp-skill[data-hidden="true"] .dcp-skill-name{color:var(--dsw-alias-label-tertiary,inherit)}
@@ -774,7 +722,6 @@ window.__ModuleLoader__.load({
 .dcp-link{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;font-size:12px;font-weight:500;padding:2px 0;cursor:pointer;color:var(--dsw-alias-label-secondary,inherit)}
 .dcp-link:hover{color:var(--dsw-alias-label-primary,inherit)}
 .dcp-root :is(button,input):focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:1px}
-.dcp-foot{display:flex;flex-direction:column;gap:8px;padding-top:2px}
 .dcp-empty{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:16px;border:1px dashed var(--dsw-alias-border-l3,rgba(127,127,127,.35));border-radius:10px}
 
 /* ---- page ---- */
@@ -954,36 +901,13 @@ window.__ModuleLoader__.load({
 .dcp-mcp-connect{padding:3px 10px;flex:none}
 .dcp-mcp-actions{display:flex;gap:8px;flex-wrap:wrap}
 .dcp-mcp-msg{padding:0 12px 10px}
-.dcp-mcp-inline{padding:0 12px 10px 42px;margin-top:-6px}
 .dcp-mcp[data-off="true"] .dcp-group-title .dcp-mono{opacity:.6}
 .dcp-mcp .dcp-group-title{flex-wrap:wrap;row-gap:2px}
 .dcp-mcp .dcp-group-title>span:first-child{flex:0 1 auto;min-width:3ch}
-.dcp-skill-btn{border:0;background:transparent;padding:0;text-align:left;cursor:pointer}
-.dcp-skill-btn:hover{text-decoration:underline}
-.dcp-tab-detail{border-top:1px solid ${BORDER}}
-.dcp-tab-detail .dcp-detail{padding:10px 12px 12px}
-.dcp-tab-detail .dcp-facts{grid-template-columns:1fr;gap:2px}
-.dcp-tab-detail .dcp-facts dd{margin-bottom:6px}
-
-.dcp-tkind{display:flex;flex-direction:column;gap:4px}
-.dcp-tgroups{border:1px solid ${BORDER};border-radius:10px;background:var(--dsw-alias-bg-layer-1,transparent);overflow:hidden}
-.dcp-tgroup+.dcp-tgroup{border-top:1px solid ${BORDER}}
-.dcp-tgroup-row{display:flex;align-items:center;gap:6px;width:100%;border:0;background:transparent;text-align:left;padding:7px 10px 7px 6px;cursor:pointer;min-height:34px}
-.dcp-tgroup-row:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.06))}
-.dcp-tgroup-row:disabled{cursor:default}
-.dcp-tgroup-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
-.dcp-tgroup-meta{flex:none;font-size:11.5px;color:var(--dsw-alias-label-tertiary,inherit);font-variant-numeric:tabular-nums}
-.dcp-tab-detail .dcp-prose{max-height:220px;overflow:auto}
-
-/* rescale to the width each view gets */
+/* rescale to the width the page gets */
 @container dcp (max-width:300px){
-  .dcp-tab{padding:10px 8px 16px;gap:12px}
-  .dcp-presets .dcp-head-title{display:none}
   .dcp-group-row{padding-right:8px}
   .dcp-skill{padding-left:28px}
-}
-@container dcp (min-width:460px){
-  .dcp-tab{padding:16px 18px 24px;gap:16px}
 }
 @container dcp (max-width:820px){
   .dcp-cols{grid-template-columns:1fr}
@@ -1042,10 +966,6 @@ window.__ModuleLoader__.load({
 .dcp-pop-row[data-kind="preset"] .dcp-check{border-radius:50%}
 .dcp-pop-row[data-kind="preset"]+.dcp-pop-row[data-kind="set"],.dcp-pop-row[data-kind="set"]+.dcp-pop-row[data-kind="preset"]{margin-top:5px;position:relative}
 .dcp-pop-row[data-kind="preset"]+.dcp-pop-row[data-kind="set"]::before,.dcp-pop-row[data-kind="set"]+.dcp-pop-row[data-kind="preset"]::before{content:"";position:absolute;left:8px;right:8px;top:-3px;border-top:1px solid ${BORDER}}
-.dcp-pill{border:1px solid var(--dsw-alias-border-l3,rgba(127,127,127,.3));background:transparent;border-radius:999px;padding:2px 12px;font-size:12px;font-weight:500;cursor:pointer;color:var(--dsw-alias-label-secondary,inherit)}
-.dcp-pill:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.08));color:var(--dsw-alias-label-primary,inherit)}
-.dcp-pill[aria-pressed="true"]{background:var(--dsw-alias-interactive-bg-active,rgba(127,127,127,.16));color:var(--dsw-alias-label-primary,inherit);border-color:transparent}
-.dcp-pill:disabled{opacity:.5;cursor:default}
 .dcp-pop-row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .dcp-pop-row-title{display:flex;align-items:center;gap:6px;font-weight:500;min-width:0}
 .dcp-pop-row-title>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1142,34 +1062,10 @@ window.__ModuleLoader__.load({
       ]
     }
 
-    // ---- session tab ------------------------------------------------------------
+    // ---- helpers shared by the page and the composer chip -----------------------
 
     function useTranslate(props, bound) {
       return typeof props.t === 'function' ? props.t : bound
-    }
-
-    function GroupCard({ group, t, open, onToggle, onSwitch, busy, disabled, limit, onMore, filtering }) {
-      const sub = [t('group.meta', { count: group.count, tokens: formatTokens(group.tokens) })]
-      if (group.ungrouped) sub.push(t('ungrouped.note'))
-      else if (group.overridden) sub.push(t('session.changed'))
-      const expandable = group.skills.length > 0
-      return h('div', { className: 'dcp-group', 'data-active': group.active ? 'true' : 'false' },
-        h('div', { className: 'dcp-group-row' },
-          h('button', { type: 'button', className: 'dcp-group-toggle', 'aria-expanded': open ? 'true' : 'false', disabled: !expandable || filtering, onClick: onToggle },
-            h(Chevron, { 'data-open': open ? 'true' : 'false', className: 'dcp-icon dcp-chev', style: expandable ? undefined : { visibility: 'hidden' } }),
-            h('span', { className: 'dcp-group-text' },
-              h('span', { className: 'dcp-group-title' },
-                h('span', null, group.ungrouped ? t('ungrouped') : groupTitle(group)),
-                group.enabled && !group.ungrouped ? h('span', { className: 'dcp-tag' }, t('group.start')) : null),
-              h('span', { className: 'dcp-group-sub' }, sub.join(' · ')))),
-          group.ungrouped ? null : h(Switch, {
-            checked: group.active,
-            disabled,
-            busy: busy === group.id,
-            label: groupTitle(group),
-            onChange: on => onSwitch(group.id, on),
-          })),
-        open && expandable ? h('ul', { className: 'dcp-skills' }, h(SkillRows, { skills: group.skills, t, limit, onMore })) : null)
     }
 
     /** Pages listening for "open on this section" requests. */
@@ -1181,129 +1077,6 @@ window.__ModuleLoader__.load({
           for (const listener of sectionListeners) listener(section)
         }
         try { ctx.get('layout')?.selectPanel(PANEL_ID) } catch { /* page not registered */ }
-      }
-    }
-
-    function makeSessionTab(ctx, bound) {
-      const openPage = pageOpener(ctx)
-      return function SessionTab(props) {
-        const t = useTranslate(props, bound)
-        const sessionId = typeof props.sessionId === 'string' ? props.sessionId : ''
-        const useProjection = typeof props.useProjection === 'function' ? props.useProjection : () => undefined
-        const logged = useProjection(PROJECTION_KEY)
-        const [data, setData] = useState(null)
-        const [error, setError] = useState(null)
-        const [busy, setBusy] = useState(null)
-        const [query, setQuery] = useState('')
-        const [open, setOpen] = useState({})
-        const [full, setFull] = useState({})
-        const [tick, setTick] = useState(0)
-        const [section, setSection] = useState('skills')
-
-        useEffect(() => {
-          if (sessionId === '') return undefined
-          let live = true
-          call('skills/state', { sessionId }).then(value => { if (live) { setData(value); setError(null) } }, err => { if (live) setError(err.message) })
-          return () => { live = false }
-        }, [sessionId, logged, tick])
-
-        const run = useCallback(async (route, body, key) => {
-          setBusy(key)
-          try {
-            setData(await call(route, { sessionId, ...body }))
-            setError(null)
-          } catch (err) {
-            setError(err.message)
-          } finally {
-            setBusy(null)
-          }
-        }, [sessionId])
-
-        const groups = useMemo(() => {
-          if (data === null) return []
-          const needle = query.trim().toLowerCase()
-          const pick = skill => skill.model && (needle === '' || skill.name.includes(needle) || skill.description.toLowerCase().includes(needle))
-          const sorted = [...data.skills].sort((x, y) => x.name.localeCompare(y.name))
-          const list = data.skillsets.map(set => ({ ...set, skills: sorted.filter(skill => skill.sets.includes(set.id) && pick(skill)) }))
-          if (data.ungrouped.count > 0) {
-            list.push({ id: '__ungrouped', ungrouped: true, active: data.preset !== 'none', count: data.ungrouped.count, tokens: data.ungrouped.tokens, skills: sorted.filter(skill => skill.sets.length === 0 && pick(skill)) })
-          }
-          return list
-        }, [data, query])
-
-        const root = children => h('div', { className: 'dcp-root' }, h(Style), h('div', { className: 'dcp-tab' }, ...children))
-        const top = [h(SectionTabs, { key: 'tabs', t, value: section, onChange: setSection })]
-        if (sessionId === '') return root([...top, h('div', { key: 'none', className: 'dcp-muted' }, t('noSession'))])
-        if (section === 'tools') return root([...top, h(ToolsTabView, { key: 'tools', t, sessionId, logged, openPage })])
-        if (section === 'mcp') return root([...top, h(McpView, { key: 'mcp', t, sessionId, compact: true })])
-        if (error !== null) {
-          top.push(h(Callout, { key: 'err', tone: 'error' }, error, ' ',
-            h('button', { type: 'button', className: 'dcp-link', onClick: () => setTick(n => n + 1) }, t('retry'))))
-        }
-        if (data === null) return root(error === null ? [...top, h('div', { key: 'loading', className: 'dcp-faint' }, t('loading'))] : top)
-
-        const body = [...top]
-        body.push(h('section', { key: 'budget', className: 'dcp-budget', 'aria-label': t('budget.title') },
-          h('div', { className: 'dcp-budget-head' },
-            h('span', { className: 'dcp-budget-value' }, t('budget.listed', { listed: data.listed.count, total: data.total.count })),
-            h('span', { className: 'dcp-budget-tokens' }, t('budget.tokens', { tokens: formatTokens(data.listed.tokens) }))),
-          h(Meter, { part: data.listed.tokens, whole: data.total.tokens, label: t('budget.title') }),
-          h('div', { className: 'dcp-faint' }, data.hidden.count > 0
-            ? t('budget.saved', { count: data.hidden.count, tokens: formatTokens(data.hidden.tokens) })
-            : t('budget.all'))))
-
-        if (!data.masking) body.push(h(Callout, { key: 'nomask', tone: 'warn' }, t('noMask')))
-        if (!data.complete) body.push(h(Callout, { key: 'inc', tone: 'warn' }, t('incomplete')))
-        if (data.inherited) body.push(h(Callout, { key: 'inh' }, t('inherited')))
-
-        if (data.skillsets.length === 0) {
-          body.push(h('div', { key: 'empty', className: 'dcp-empty' },
-            h('strong', null, t('empty.title')),
-            h('div', { className: 'dcp-muted' }, t('empty.body')),
-            h('button', { type: 'button', className: 'dcp-btn dcp-btn-primary', onClick: () => openPage('skills') }, h(PlusIcon), t('empty.action'))))
-          return root(body)
-        }
-
-        const locked = busy !== null || !data.masking
-        body.push(h('div', { key: 'presets', className: 'dcp-presets' },
-          h('span', { className: 'dcp-head-title', style: { flex: 'none' } }, t('select.label')),
-          ...['all', 'none'].map(preset => h('button', {
-            key: preset,
-            type: 'button',
-            className: 'dcp-pill',
-            'aria-pressed': data.preset === preset ? 'true' : 'false',
-            title: t(`preset.${preset}.hint`),
-            disabled: locked,
-            onClick: () => { if (data.preset !== preset) run('skills/preset', { preset }, `preset:${preset}`) },
-          }, t(`preset.${preset}`))),
-          data.preset !== 'default' ? h('button', {
-            type: 'button', className: 'dcp-link', title: t('preset.reset.hint'), disabled: locked,
-            onClick: () => run('skills/preset', { preset: 'default' }, 'preset:default'),
-          }, t('preset.reset')) : null))
-
-        const filtering = query.trim() !== ''
-        const shown = groups.filter(group => !filtering || group.skills.length > 0)
-        body.push(h('div', { key: 'groups-head', className: 'dcp-head' }, h('span', { className: 'dcp-head-title' }, t('groups'))))
-        body.push(h(SearchBox, { key: 'search', value: query, onChange: setQuery, placeholder: t('search') }))
-        body.push(shown.length === 0
-          ? h('div', { key: 'nomatch', className: 'dcp-faint' }, t('search.none'))
-          : h('div', { key: 'groups', className: 'dcp-groups' }, shown.map(group => h(GroupCard, {
-            key: group.id,
-            group,
-            t,
-            open: filtering || open[group.id] === true,
-            filtering,
-            onToggle: () => setOpen(state => ({ ...state, [group.id]: !state[group.id] })),
-            onSwitch: (id, on) => run('skills/switch', { skillset: id, on }, id),
-            busy,
-            disabled: locked,
-            limit: full[group.id] ? undefined : SKILL_LIMIT,
-            onMore: () => setFull(state => ({ ...state, [group.id]: true })),
-          }))))
-        body.push(h('div', { key: 'foot', className: 'dcp-foot' },
-          h('div', { className: 'dcp-faint' }, t('footnote')),
-          h('div', null, h('button', { type: 'button', className: 'dcp-link', onClick: () => openPage('skills') }, t('edit'), h(ArrowIcon)))))
-        return root(body)
       }
     }
 
@@ -1700,7 +1473,7 @@ window.__ModuleLoader__.load({
 
     const TOOL_KINDS = ['builtin', 'plugin', 'mcp', 'other']
     const LAYERS = ['profile', 'preset', 'agent']
-    /** Section the page opens on next (set by the session tab's links). */
+    /** Section the page opens on next (set by the composer chip's links). */
     let pendingSection = null
 
     function toolOriginLabel(origin, t) {
@@ -1966,7 +1739,7 @@ window.__ModuleLoader__.load({
 
     const MCP_TRANSITIONAL = new Set(['connecting', 'reconnecting'])
 
-    function McpServerCard({ server, t, open, onToggle, compact, busy, failure, notice, onAction }) {
+    function McpServerCard({ server, t, open, onToggle, busy, failure, notice, onAction }) {
       // While a connect or turn-on is in flight, show it as connecting rather than the stale state.
       const status = busy === 'connect' || busy === 'enable' ? { state: 'connecting' } : server.status ?? { state: 'unknown' }
       const control = server.control ?? { enabled: true, toggle: false, connect: false }
@@ -2005,7 +1778,7 @@ window.__ModuleLoader__.load({
               h('span', { className: 'dcp-group-title' }, h('span', { className: 'dcp-mono' }, server.name), h('span', { className: 'dcp-tag', 'data-tone': statusTone(status.state) }, statusText.join(' · '))),
               h('span', { className: 'dcp-group-sub' }, busy !== undefined ? t(`mcp.busy.${busy}`)
                 : visible.length > 0 ? t('mcp.tools', { count: visible.length, tokens: formatTokens(server.tokens) }) : t('mcp.noTools')))),
-          rowConnect && !compact ? connectButton(' dcp-mcp-connect') : null,
+          rowConnect ? connectButton(' dcp-mcp-connect') : null,
           control.toggle ? h(Switch, {
             checked: control.enabled,
             busy: busy === 'enable' || busy === 'disable',
@@ -2013,7 +1786,6 @@ window.__ModuleLoader__.load({
             label: t(control.enabled ? 'mcp.turnOff' : 'mcp.turnOn', { name: server.name }),
             onChange: on => onAction(server.name, on ? 'enable' : 'disable'),
           }) : null),
-        rowConnect && compact ? h('div', { className: 'dcp-mcp-inline' }, connectButton(' dcp-mcp-connect')) : null,
         failure ? h('div', { className: 'dcp-mcp-msg' }, h(Callout, { tone: 'error' }, failure)) : null,
         notice ? h('div', { className: 'dcp-mcp-msg' }, h(Callout, { tone: 'info' }, notice)) : null,
         open ? h('div', { className: 'dcp-detail dcp-mcp-body' },
@@ -2028,12 +1800,12 @@ window.__ModuleLoader__.load({
           control.note ? h('div', { className: 'dcp-faint' }, t(`mcp.note.${control.note}`)) : null,
           server.tools.length > 0 ? h('div', { className: 'dcp-field' },
             h('div', { className: 'dcp-label' }, t('mcp.toolsHead')),
-            h('ul', { className: compact ? 'dcp-skills dcp-mcp-tools' : 'dcp-preview dcp-mcp-tools', style: { listStyle: 'none', margin: 0 } }, server.tools.map(tool => h('li', {
+            h('ul', { className: 'dcp-preview dcp-mcp-tools', style: { listStyle: 'none', margin: 0 } }, server.tools.map(tool => h('li', {
               key: tool.name, className: 'dcp-skill', 'data-hidden': tool.hidden ? 'true' : 'false', title: tool.description,
             }, h('span', { className: 'dcp-skill-name dcp-mono' }, tool.raw ?? tool.name), h('span', { className: 'dcp-skill-tokens' }, `~${formatTokens(tool.tokens)}`))))) : null) : null)
     }
 
-    function McpView({ t, sessionId, compact }) {
+    function McpView({ t, sessionId }) {
       const { data, error, loading, reload } = useRoute('mcp/state', { sessionId }, [sessionId])
       const [open, setOpen] = useState({})
       const [busy, setBusy] = useState({})
@@ -2078,63 +1850,17 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dcp-budget-head' },
           h('span', { className: 'dcp-muted', style: { flex: 1, minWidth: 0 } }, t('mcp.summary', { count: data.servers.length, tools, tokens: formatTokens(tokens), all: formatTokens(data.total.tokens) })),
           h('button', { type: 'button', className: 'dcp-link', style: { flex: 'none' }, disabled: loading, onClick: reload }, t('mcp.refresh'))),
-        !compact && data.total.tokens > 0 ? h(Meter, { part: tokens, whole: data.total.tokens, label: t('section.mcp') }) : null,
+        data.total.tokens > 0 ? h(Meter, { part: tokens, whole: data.total.tokens, label: t('section.mcp') }) : null,
         error !== null ? h('div', { className: 'dcp-error' }, error) : null,
         data.servers.length === 0
           ? h('div', { className: 'dcp-empty dcp-muted' }, t('mcp.empty'))
           : h('div', { className: 'dcp-groups' }, data.servers.map(server => h(McpServerCard, {
-            key: server.name, server, t, compact,
+            key: server.name, server, t,
             busy: busy[server.name], failure: failures[server.name], notice: notices[server.name], onAction: act,
-            open: open[server.name] ?? (!compact && data.servers.length <= 3),
-            onToggle: () => setOpen(state => ({ ...state, [server.name]: !(state[server.name] ?? (!compact && data.servers.length <= 3)) })),
+            open: open[server.name] ?? (data.servers.length <= 3),
+            onToggle: () => setOpen(state => ({ ...state, [server.name]: !(state[server.name] ?? (data.servers.length <= 3)) })),
           }))),
         controllable ? h('div', { className: 'dcp-faint' }, t('mcp.scope')) : null)
-    }
-
-    /** Session tab: tools grouped by source, each group expandable. */
-    function ToolsTabView({ t, sessionId, logged, openPage }) {
-      const { data, error, reload } = useRoute('tools/state', { sessionId }, [sessionId, logged])
-      const [open, setOpen] = useState({})
-      const [query, setQuery] = useState('')
-      const [show, setShow] = useState(null)
-      const buckets = useMemo(() => {
-        if (data === null) return []
-        const needle = query.trim().toLowerCase()
-        const tools = needle === '' ? data.tools : data.tools.filter(tool => tool.name.toLowerCase().includes(needle) || tool.description.toLowerCase().includes(needle))
-        return buildToolFacets(tools, t)
-      }, [data, query, t])
-      if (data === null) {
-        return error !== null
-          ? h(Callout, { tone: 'error' }, error, ' ', h('button', { type: 'button', className: 'dcp-link', onClick: reload }, t('retry')))
-          : h('div', { className: 'dcp-faint' }, t('loading'))
-      }
-      const filtering = query.trim() !== ''
-      const entryRow = (bucket, group) => {
-        const isOpen = filtering || open[group.key] === true
-        const shown = group.tools.find(tool => tool.name === show)
-        return h('div', { key: group.key, className: 'dcp-tgroup', 'data-open': isOpen ? 'true' : 'false' },
-          h('button', { type: 'button', className: 'dcp-tgroup-row', 'aria-expanded': isOpen ? 'true' : 'false', disabled: filtering, onClick: () => setOpen(state => ({ ...state, [group.key]: !state[group.key] })) },
-            h(Chevron, { 'data-open': isOpen ? 'true' : 'false', className: 'dcp-icon dcp-chev' }),
-            h('span', { className: 'dcp-tgroup-label', title: group.origin?.package?.name }, group.label),
-            h('span', { className: 'dcp-tgroup-meta' }, `${group.count} · ~${formatTokens(group.tokens)}`)),
-          isOpen ? h('ul', { className: 'dcp-skills' }, group.tools.map(tool => h('li', {
-            key: tool.name, className: 'dcp-skill', 'data-hidden': tool.sent === false ? 'true' : 'false',
-            title: `${tool.description}${tool.sent === false ? `\n\n${t('tag.notSent')}` : ''}`,
-          }, h('button', { type: 'button', className: 'dcp-skill-btn dcp-skill-name dcp-mono', 'aria-expanded': show === tool.name ? 'true' : 'false', onClick: () => setShow(show === tool.name ? null : tool.name) }, tool.name),
-          h('span', { className: 'dcp-skill-tokens' }, `~${formatTokens(tool.tokens)}`)))) : null,
-          isOpen && shown !== undefined ? h('div', { className: 'dcp-tab-detail' }, h(ToolDetail, { tool: shown, t, data, sessionId })) : null)
-      }
-      return h(React.Fragment, null,
-        h(ToolsSummary, { data, t }),
-        h(SearchBox, { value: query, onChange: setQuery, placeholder: t('tools.search') }),
-        buckets.length === 0 ? h('div', { className: 'dcp-faint' }, t('tools.empty')) : buckets.map(bucket => h('section', { key: bucket.kind, className: 'dcp-tkind', 'aria-label': bucket.label },
-          h('div', { className: 'dcp-head', title: bucket.hint },
-            h(KindIcon, { kind: bucket.kind }),
-            h('span', { className: 'dcp-head-title' }, bucket.label),
-            h('span', { className: 'dcp-faint' }, t('mcp.tools', { count: bucket.count, tokens: formatTokens(bucket.tokens) }))),
-          h('div', { className: 'dcp-tgroups' }, bucket.entries.map(entry => entryRow(bucket, entry))))),
-        (data.hidden ?? []).length > 0 ? h('div', { className: 'dcp-faint' }, `${t('tools.hiddenHead', { count: data.hidden.length })}: ${data.hidden.map(tool => tool.name).join(', ')}`) : null,
-        h('div', { className: 'dcp-foot' }, h('div', null, h('button', { type: 'button', className: 'dcp-link', onClick: () => openPage('tools') }, t('tools.open'), h(ArrowIcon)))))
     }
 
     function makePage(ctx, bound) {
@@ -2608,7 +2334,6 @@ window.__ModuleLoader__.load({
           return () => { tag.remove() }
         }, 'context-panel: styles')
         const t = ctx.locale.bind(NS)
-        const SessionTab = makeSessionTab(ctx, t)
         const Page = makePage(ctx, t)
         const ComposerSkills = makeComposerChip(ctx, t)
 
@@ -2639,18 +2364,6 @@ window.__ModuleLoader__.load({
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
           name: 'sidebar.panellist', id: PANEL_ID, order: 30, label: () => t('title'), locale: NS,
         }, props => h(PanelIcon, { size: typeof props?.size === 'number' ? props.size : undefined })))
-
-        ctx.inject(['sidebarRightTabs'], scoped => {
-          const tabs = scoped.sidebarRightTabs
-          if (tabs === undefined || typeof tabs.register !== 'function') return
-          scoped.effect(() => tabs.register({
-            id: TAB_ID,
-            kind: TAB_ID,
-            title: () => t('title'),
-            guide: [{ id: TAB_ID, order: 30, title: () => t('title'), description: () => t('guide.description'), icon: PanelIcon }],
-          }), 'context-panel: right tab type')
-          scoped.slots.inject('sidebar.right.pane.tab', () => scoped.slots.register({ name: 'sidebar.right.pane.tab', key: TAB_ID, locale: NS }, SessionTab))
-        })
       },
     }
   },

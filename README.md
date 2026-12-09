@@ -15,7 +15,7 @@ A [DeepSeek Harness](https://github.com/deepseek-ai) plugin that shows what is i
 | **Tools** | Every tool the model can call, where it came from, who has it, its size per request | Read-only, with a full detail view per tool |
 | **MCP** | Every MCP server, its status, where it is set up, the tools it adds | Turn a server on or off, connect or reconnect it |
 
-The page is a left-sidebar entry plus a `main` page (`client.js#L2638`). The session-level version of it is a right-sidebar tab (`client.js#L2643`); the same groups are also switched from a button next to the message box (`client.js#L2615`) and from a searchable `/skills` picker (`client.js#L2623`). A system-prompt section is planned and disabled (`client.js#L1120`).
+The page is a left-sidebar entry plus a `main` page (`client.js#L2363`). Per session, the same groups are switched from a button next to the message box (`client.js#L2340`) and from a searchable `/skills` picker (`client.js#L2351`). A system-prompt section is planned and disabled (`client.js#L1040`).
 
 ## Install in a DSH profile
 
@@ -30,7 +30,7 @@ The plugin is a normal bundle. Point the profile at a checkout or a published pa
 
 `plugin_manager install_bundle <spec>` (or **Plugins → Add plugin** in the app) installs a package as a bundle of the running profile; a directory path works for a checkout. Requirements: DSH `>=0.2.2-rc.5 <0.3.0`, Node `>=22` (`package.json`).
 
-What to expect after a refresh: a **Context Panel** row in the left sidebar, a **Context Panel** tab in the right sidebar, a skills button in each open session's composer, and `/skills`. The page opens on **Skills → Library**; the tab opens on its Skills section, which lists the session's groups and their switches. Both need an open session for skills and tools, because both are read through a session's agent preset and workspace; MCP servers are profile-wide.
+What to expect after a refresh: a **Context Panel** row in the left sidebar, a skills button in each open session's composer, and `/skills`. The page opens on **Skills → Library**, and the skills and tools sections need an open session, because both are read through a session's agent preset and workspace; MCP servers are profile-wide.
 
 `cordis.patch.yml` in this package inserts one Host row with an empty `skillsets` list. The browser half needs no build step and no separate install: `package.json` declares `dsh.client` (`platform: web`, the client packages it injects), and DSH loads `client.js` into the page.
 
@@ -41,51 +41,51 @@ What to expect after a refresh: a **Context Panel** row in the left sidebar, a *
 | Half | Files | Job |
 |---|---|---|
 | Host | `index.js`, `lib/` | Config schema, the session projection, the skill mask, the `skillset` tool, `/skills`, the tool and MCP readers, and the JSON routes under `/api/context-panel` |
-| Browser | `client.js` | The page, the right-sidebar tab, the composer button and the `/skills` picker; one file, loaded as `window.__ModuleLoader__.load(...)` (`client.js#L21`), plain React with `h = React.createElement` |
+| Browser | `client.js` | The page, the composer button and the `/skills` picker; one file, loaded as `window.__ModuleLoader__.load(...)` (`client.js#L18`), plain React with `h = React.createElement` |
 
-The browser half imports nothing from `lib/`. The helpers it needs — glob matching, group membership, the `default` rule, small display formatters — are copied into `client.js#L574-L614`, with `lib/core/skillsets.js` as the reference for the matching rules. That is deliberate: `client.js` is served as one file to the browser, and an import from `lib/` would have to be bundled first. The cost is that the pattern syntax and the reserved ids exist twice; a change belongs in both copies and in `test/smoke.mjs`.
+The browser half imports nothing from `lib/`. The helpers it needs — glob matching, group membership, the `default` rule, small display formatters — are copied into `client.js#L532-L564`, with `lib/core/skillsets.js` as the reference for the matching rules. That is deliberate: `client.js` is served as one file to the browser, and an import from `lib/` would have to be bundled first. The cost is that the pattern syntax and the reserved ids exist twice; a change belongs in both copies and in `test/smoke.mjs`.
 
-The panel is written against DSH's own design tokens (`--dsw-alias-*`, `--ds-transition-duration*`) and container queries, so it follows the host theme and rescales to the width it is given (`client.js#L686`, `client.js#L979-L1015`).
+The panel is written against DSH's own design tokens (`--dsw-alias-*`, `--ds-transition-duration*`) and container queries, so it follows the host theme and rescales to the width it is given (`client.js#L640`, `client.js#L908-L940`).
 
 ## Library
 
-Every skill DSH can load, from every source the registry merges. Each row gives the skill's name, its one-line description, its source, the groups whose patterns match it, and its estimated size in the catalog (`client.js#L1592`).
+Every skill DSH can load, from every source the registry merges. Each row gives the skill's name, its one-line description, its source, the groups whose patterns match it, and its estimated size in the catalog (`client.js#L1365`).
 
-- **The sources column** lists each kind with a count, and each source under it with its own count: a folder path for project, custom and user skills, a package name for plugins, the package title for built-in ones, plus a package version when there is one. Clicking a source filters the list; clicking a kind heading filters to the kind and folds its entries away, and a kind holding the selected source stays open (`client.js#L1505`). The chevron in the column header folds the whole column, and **Sources** in the toolbar brings it back (`client.js#L1521-L1537`).
-- **The toolbar** filters by group (`Any group`, each group, `In no group`), sorts by name, source or catalog size, searches names and descriptions, and adds every shown skill to a group in one step (`client.js#L1647`).
-- **A row opens** into a detail view: description, source with the folder or package and version, the file path with a copy button, the loader that provides it, whether it is available to every agent preset or only the session's, who can invoke it (the model from the catalog, you as `/name`, or both), a warning when it replaces a same-name skill from another source, one checkbox per group, and the skill's instructions fetched on demand from `skills/detail` (`client.js#L1389`).
-- **Saving.** Group checkboxes and the bulk add edit a draft. The footer shows unsaved changes and writes them with **Save**, which calls `skills/save` and updates the profile's plugin config; **Revert** drops the draft. Where the profile cannot write plugin config, the footer says so and Save stays disabled (`client.js#L2392`).
+- **The sources column** lists each kind with a count, and each source under it with its own count: a folder path for project, custom and user skills, a package name for plugins, the package title for built-in ones, plus a package version when there is one. Clicking a source filters the list; clicking a kind heading filters to the kind and folds its entries away, and a kind holding the selected source stays open (`client.js#L1278`). The chevron in the column header folds the whole column, and **Sources** in the toolbar brings it back (`client.js#L1334-L1363`).
+- **The toolbar** filters by group (`Any group`, each group, `In no group`), sorts by name, source or catalog size, searches names and descriptions, and adds every shown skill to a group in one step (`client.js#L1420`).
+- **A row opens** into a detail view: description, source with the folder or package and version, the file path with a copy button, the loader that provides it, whether it is available to every agent preset or only the session's, who can invoke it (the model from the catalog, you as `/name`, or both), a warning when it replaces a same-name skill from another source, one checkbox per group, and the skill's instructions fetched on demand from `skills/detail` (`client.js#L1162`).
+- **Saving.** Group checkboxes and the bulk add edit a draft. The footer shows unsaved changes and writes them with **Save**, which calls `skills/save` and updates the profile's plugin config; **Revert** drops the draft. Where the profile cannot write plugin config, the footer says so and Save stays disabled (`client.js#L2118`).
 
-The **Groups** tab next to it is where the definitions themselves are edited: title, id, name patterns with suggestions, a live preview of the matched skills and their cost, and the same Save button (`client.js#L2326`).
+The **Groups** tab next to it is where the definitions themselves are edited: title, id, name patterns with suggestions, a live preview of the matched skills and their cost, and the same Save button (`client.js#L2052`).
 
 ### Narrow layouts
 
 ![The same Library view at 560 px wide: the sources column is replaced by a select](docs/images/narrow.png)
 
-Below 820 px of panel width the source column is dropped and the same sources appear as a select in the toolbar; below 640 px the list rows lose their column headers and stack their source and groups under the name (`client.js#L988-L1011`). The right-sidebar tab is narrower still, so it has its own breakpoints at 300 px and 460 px (`client.js#L979-L987`).
+Below 820 px of panel width the source column is dropped and the same sources appear as a select in the toolbar; below 640 px the list rows lose their column headers and stack their source and groups under the name (`client.js#L908-L940`).
 
 ## Tools
 
 ![The Tools view: total per request, a bar split by source, and the tool list](docs/images/tools.png)
 
-Every tool the session's agent can call, with its source (Builtin, Plugin, MCP, Other), the layer it is registered in — all sessions, the agent preset, or this session only — and its estimated size per request (`client.js#L1895`). The bar above the list splits the total by source, and the summary names how many tools were in the session's last request.
+Every tool the session's agent can call, with its source (Builtin, Plugin, MCP, Other), the layer it is registered in — all sessions, the agent preset, or this session only — and its estimated size per request (`client.js#L1668`). The bar above the list splits the total by source, and the summary names how many tools were in the session's last request.
 
 The size is `JSON.stringify({ name, description, parameters })` estimated at one token per CJK character and one per 3.4 characters otherwise, which is the part of a definition the model receives (`lib/tools/runtime.js#L28`).
 
-A row opens into its full description, a parameter table, the raw JSON schema, the owning package and version, whether it was in the last request, and whether it replaces a profile tool of the same name (`client.js#L1835`). Tools the session is restricted from — by plan mode or a subagent's limits — are listed separately below, marked `hidden here` (`client.js#L1953`). Nothing here switches a tool: the view is read-only.
+A row opens into its full description, a parameter table, the raw JSON schema, the owning package and version, whether it was in the last request, and whether it replaces a profile tool of the same name (`client.js#L1608`). Tools the session is restricted from — by plan mode or a subagent's limits — are listed separately below, marked `hidden here` (`client.js#L1726`). Nothing here switches a tool: the view is read-only.
 
 ## MCP
 
 ![The MCP view: three server cards with status, where they are set up, and their tools](docs/images/mcp.png)
 
-Every MCP server in the profile, whether it is connected, where it is set up (this profile's `cordis.patch.yml`, a bundle, the MCP server settings, or a plugin at runtime), its transport and endpoint or command, and the tools it adds (`client.js#L1969`). Header and environment values are listed by name only; their values never leave the Host (`lib/tools/runtime.js`).
+Every MCP server in the profile, whether it is connected, where it is set up (this profile's `cordis.patch.yml`, a bundle, the MCP server settings, or a plugin at runtime), its transport and endpoint or command, and the tools it adds (`client.js#L1808`). Header and environment values are listed by name only; their values never leave the Host (`lib/tools/runtime.js`).
 
 Each card carries the two controls the plugin has:
 
 - **On/off.** Saved in the profile and applied to every session. A server that is its own Loader entry is switched through the plugin manager, the way Settings → Plugins does it; a server in the MCP server settings has its `enabled` field changed through the config editor, with its other fields kept (`lib/tools/mcp-control.js`).
 - **Connect** — **Retry now** while reconnecting, **Reconnect** inside a connected server's details. It opens a new connection and resets the retry count: the MCP manager's `restart(name)` for a managed server, a restart of the server's plugin for a Loader entry.
 
-After an action the view polls `mcp/state` until no server is still connecting, at most 45 s (`client.js#L2044`). A server a plugin adds while it runs can be connected but not switched off here, and a preset's server cannot be switched at all; the card says which and why. MCP servers add tools, not skills.
+After an action the view polls `mcp/state` until no server is still connecting, at most 45 s (`client.js#L1816`). A server a plugin adds while it runs can be connected but not switched off here, and a preset's server cannot be switched at all; the card says which and why. MCP servers add tools, not skills.
 
 ## Skill groups
 
@@ -114,8 +114,8 @@ The definitions are the `skillsets` key of the plugin's row in the profile's `co
 - **New sessions** start with the group whose id is `default`; without such a group they start with every group (`lib/core/skillsets.js#L79`).
 - **A session selects any number of groups.** Its catalog is the union, each skill once, plus the skills in no group while at least one group is selected. Selecting no group lists nothing. Everything else is **hidden**: not in the catalog, and the `skill` tool refuses it — but the `skillset` tool can still find and load it, and you can still run it as `/name` (`lib/core/skillsets.js#L136`, `lib/skills/mask.js#L1`).
 - **All** and **None** are built-in presets stored as a single `*` override; an explicit group id still beats `*`, and **Reset** returns to the new-session selection (`lib/core/skillsets.js#L152`).
-- **Per session**, the selection is changed from the skills button in the composer, the `/skills` picker, the right-sidebar tab, typed `/skills on <id>` / `off <id>` / `all` / `none` / `reset` / `status`, or the agent's own `skillset` tool. The UI paths run `/skills` through the command runtime, so a switch is logged as the user's own command; the tool records the same overrides in its result's `meta`. The session projection folds both, so a switch survives resume, replay and fork, and no files are written (`lib/skills/routes.js#L31`, `lib/core/state.js#L94`). A subagent follows its parent session until it changes its own groups.
-- **What a group costs** is the sum of its skills' catalog lines, each estimated as `` - `name`: description `` with the description cut to 500 characters, one token per CJK character and one per 4 characters otherwise (`lib/core/tokens.js#L36`). That is the same number the tab's meter, the page footer, the group card and `/skills status` show: the cost of listing a group, not of loading a skill's body.
+- **Per session**, the selection is changed from the skills button in the composer, the `/skills` picker, typed `/skills on <id>` / `off <id>` / `all` / `none` / `reset` / `status`, or the agent's own `skillset` tool. The UI paths run `/skills` through the command runtime, so a switch is logged as the user's own command; the tool records the same overrides in its result's `meta`. The session projection folds both, so a switch survives resume, replay and fork, and no files are written (`lib/skills/routes.js#L31`, `lib/core/state.js#L94`). A subagent follows its parent session until it changes its own groups.
+- **What a group costs** is the sum of its skills' catalog lines, each estimated as `` - `name`: description `` with the description cut to 500 characters, one token per CJK character and one per 4 characters otherwise (`lib/core/tokens.js#L36`). That is the same number the composer button's popover, the page footer and `/skills status` show: the cost of listing a group, not of loading a skill's body.
 
 ## Where a skill comes from
 
@@ -134,15 +134,15 @@ Three rules explain where a skill lands:
 
 1. A skill with a file is classified by the folder that holds it: inside an app path it is Builtin, inside an installed plugin package it is Plugin, inside one of the profile's own skill folders it is Project, Custom or User.
 2. A skill with no file is classified by its provider name or the package that registered it: a known built-in provider or an app path is Builtin, a package installed in the profile is Plugin, and the rest is Other (`lib/skills/sources.js#L304`).
-3. When two sources provide the same name, the nearer layer wins — Project, then Custom, then User, then Builtin and Plugin, because a preset's own folders are a nearer registry layer than host plugins. The Library marks the winner and names the source it hides (`client.js#L1668`).
+3. When two sources provide the same name, the nearer layer wins — Project, then Custom, then User, then Builtin and Plugin, because a preset's own folders are a nearer registry layer than host plugins. The Library marks the winner and names the source it hides (`client.js#L1212`).
 
-A folder DSH reads that holds no skills is not listed in the column, exactly as in the Tools column: the column shows sources that hold something, and the table above is the reference for where skills can go (`client.js#L1370`). Skill files are never moved or edited, so another tool that shares `~/.agents/skills` is unaffected.
+A folder DSH reads that holds no skills is not listed in the column, exactly as in the Tools column: the column shows sources that hold something, and the table above is the reference for where skills can go (`client.js#L1146`). Skill files are never moved or edited, so another tool that shares `~/.agents/skills` is unaffected.
 
 ## Files
 
 ```
 index.js                 Host entry: Config, projection, skills and tools modules, routes
-client.js                Browser half: page, right-sidebar tab, composer button, /skills picker
+client.js                Browser half: page, composer button, /skills picker
 lib/core/                skillsets (matching), state (projection), agents, scope, tokens, api
 lib/skills/              runtime, sources, mask, command (/skills), tool (skillset), routes, format
 lib/tools/               runtime (tools, layers, MCP servers), origins, mcp-control, routes
@@ -155,7 +155,7 @@ test/smoke.mjs           12 tests over pure matching, fake registries and fake s
 
 ## Troubleshooting
 
-**A scrolling list that does not scroll.** `.dcp-lib-scroll` is a flex column, and a flex child shrinks to fit before it overflows. With 212 skills the list was squeezed to the column's height, `overflow: hidden` clipped it, `scrollHeight === clientHeight`, and neither axis had anything to scroll (0.8.11). Its children now carry `flex: none`, so the list keeps its natural height and the container owns the y-axis; the source column needed the same rule for a long source list (`client.js#L881-L885`, `client.js#L848-L849`). If a scroll container inside a flex column shows no scrollbar, check the children's flex shrinking first.
+**A scrolling list that does not scroll.** `.dcp-lib-scroll` is a flex column, and a flex child shrinks to fit before it overflows. With 212 skills the list was squeezed to the column's height, `overflow: hidden` clipped it, `scrollHeight === clientHeight`, and neither axis had anything to scroll (0.8.11). Its children now carry `flex: none`, so the list keeps its natural height and the container owns the y-axis; the source column needed the same rule for a long source list (`client.js#L831-L835`, `client.js#L798-L799`). If a scroll container inside a flex column shows no scrollbar, check the children's flex shrinking first.
 
 **A route refusing a name the catalog can produce.** `skills/detail` validated the name against a pattern without `_`, while group matching allows `bytedance_tce` and the registry can list it — so the panel answered `Invalid skill name.` for a skill it had just shown (0.8.12). `SKILL_NAME` now spans the registry's name space; it is a hygiene check only, because the name reaches `skills.get()` and never a path (`lib/skills/routes.js#L29`, `test/smoke.mjs` `route guards`). Keep route guards and catalog name rules in step.
 

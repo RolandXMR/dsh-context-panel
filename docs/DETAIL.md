@@ -23,7 +23,6 @@ Skill files are never moved or edited, so other tools that share the same skill 
 
 - **Message box → skills button** (next to the permission chip): shows the selection, e.g. *Default* or *Bytedance + Default*. Click it for one checklist (All, each group, None) and tick as many groups as you need, without leaving the chat.
 - **Bare `/skills`:** opens the same list as a searchable picker.
-- **Right sidebar → Context Panel tab:** the catalog budget, All / None, and one card per group with its switch, cost, and skills.
 - **Typed commands:** `/skills status` shows the status. `/skills on <id>`, `/skills off <id>`, `/skills all`, `/skills none` and `/skills reset` change the session.
 - **The agent:** the `skillset` tool can list groups, search and load hidden skills, and switch a group (or `all`) for its own session.
 
@@ -47,7 +46,7 @@ The **Context Panel** entry in the left sidebar opens a page with three sections
 
 ## Tools
 
-The **Tools** section of the page and of the right-sidebar tab lists every tool the session's agent can call. For each tool it shows:
+The **Tools** section of the page lists every tool the session's agent can call. For each tool it shows:
 
 - **Source:** one of Builtin (most of these come from the agent preset), Plugin, MCP, or Other — the four names the source column uses.
 - **Available to:** all sessions, the agent preset, or this session only.
