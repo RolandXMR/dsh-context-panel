@@ -6,9 +6,9 @@ import { EMPTY_VIEW, foldEvent, parseSkillsCommand, projectionDefinition, toolMe
 import { catalogEntryTokens, cjkCount, estimateTokens } from '../lib/core/tokens.js'
 import { SkillsRuntime } from '../lib/skills/runtime.js'
 import { installMask } from '../lib/skills/mask.js'
+import { installSkills } from '../lib/skills/index.js'
 import { createTool, searchSkills } from '../lib/skills/tool.js'
-import { statusText } from '../lib/skills/format.js'
-import { SKILL_NAME } from '../lib/skills/routes.js'
+import { SKILL_NAME, skillRoutes } from '../lib/skills/routes.js'
 
 let passed = 0
 const test = async (name, fn) => {
@@ -64,6 +64,14 @@ await test('command parsing', () => {
   assert.deepEqual(parseSkillsCommand('None'), { op: 'none' })
   assert.deepEqual(parseSkillsCommand('off all'), { op: 'none' })
   assert.equal(parseSkillsCommand('default').op, 'invalid', '"default" is a group id, not a verb')
+  // Logs written by the 1.0–1.1 `/skills` command still fold the same way.
+  assert.deepEqual(parseSkillsCommand('enable bytedance'), { op: 'on', ids: ['bytedance'] })
+  assert.deepEqual(parseSkillsCommand('disable research'), { op: 'off', ids: ['research'] })
+  assert.deepEqual(parseSkillsCommand('disable all'), { op: 'none' })
+  let old = projectionDefinition().init({}, 0)
+  old = foldEvent(old, { type: 'command/run', data: { commandId: 'o1', name: 'skills', args: 'enable bytedance' } })
+  old = foldEvent(old, { type: 'command/done', data: { commandId: 'o1', kind: 'success' } })
+  assert.deepEqual(old.v.overrides, { bytedance: true }, 'an old /skills enable replays')
 })
 
 await test('route guards', () => {
@@ -159,7 +167,7 @@ function fakeRegistry() {
 
 const scopeModule = await import('../lib/core/scope.js')
 
-await test('runtime, mask, command text, tool', async () => {
+await test('runtime, mask, tool', async () => {
   const { registry, agentSkills, agentProviders } = fakeRegistry()
   const states = new Map()
   const parent = { id: 'p', session: { header: {} } }
@@ -207,9 +215,9 @@ await test('runtime, mask, command text, tool', async () => {
   assert.equal(described.preset, 'custom')
   assert.equal(described.skillsets.find(set => set.id === 'bytedance').count, 3)
   assert.equal(described.ungrouped.count, 1)
-  assert.match(statusText(described), /\| `bytedance` \| on \(this session\) \| 3 \|/u)
+  assert.equal(described.masking, true)
 
-  const tool = createTool(ctx, runtime)
+  const tool = createTool(runtime)
   assert.match(tool.description, /`bytedance` \(Bytedance\)/u)
   const exec = { agent: parent, signal: new AbortController().signal }
   const off = await tool.execute({ action: 'disable', skillset: 'bytedance' }, exec)
@@ -252,6 +260,162 @@ await test('brief describe: the same counts, no skill entries', async () => {
     delete globalThis.__contextPanelTestScope
   }
 })
+
+await test('switch routes log one lifecycle pair, not a command', async () => {
+  const { registry, agentSkills } = fakeRegistry()
+  const session = {
+    header: {},
+    events: [],
+    fold: { v: { overrides: {}, touched: false }, pending: {} },
+    // The batch form of Session.append: every member is accepted before any enters the log.
+    append(inputs) {
+      for (const [type, data] of inputs) {
+        this.events.push({ type, data })
+        this.fold = foldEvent(this.fold, { type, data })
+      }
+    },
+  }
+  const agent = { id: 's1', session, ctx: { get: name => (name === 'skills' ? agentSkills(agent) : undefined) } }
+  const ctx = {
+    skills: registry,
+    logger: { warn() {}, info() {} },
+    get: name => (name === 'agents' ? { list: () => [agent] } : undefined),
+  }
+  globalThis.__contextPanelTestScope = PRESET
+  try {
+    const runtime = new SkillsRuntime(ctx, { readSkillsets: () => RAW, stateOf: target => target.fold, maskingAvailable: true })
+    const routes = skillRoutes(ctx, runtime, { save: async () => {}, writable: () => true })
+    const value = await routes['skills/switch']({ sessionId: 's1', skillset: 'bytedance', on: true, brief: true })
+    assert.deepEqual(session.events.map(event => event.type), ['command/run', 'command/done'], 'one logged pair per switch')
+    assert.equal(session.events[0].data.name, 'skills')
+    assert.equal(session.events[0].data.args, 'on bytedance')
+    assert.equal(session.events[1].data.kind, 'success')
+    assert.deepEqual(Object.keys(session.events[0].data).sort(), ['args', 'commandId', 'name', 'source'], 'the run carries exactly the command/run payload')
+    assert.deepEqual(Object.keys(session.events[1].data).sort(), ['commandId', 'kind', 'text'], 'the done carries exactly the command/done payload')
+    assert.equal(session.events[1].data.text, '`bytedance` on.', 'the conversation row says what changed')
+    assert.deepEqual(session.fold.v.overrides, { bytedance: true }, 'the log carries the new selection')
+    assert.equal(value.skillsets.find(set => set.id === 'bytedance').active, true, 'the reply describes the new state')
+    assert.equal(value.skills.length, 0, 'brief replies carry no skill entries')
+    assert.equal(value.masking, true)
+    await assert.rejects(routes['skills/switch']({ sessionId: 's1', skillset: 'nope', on: true }), /Unknown skillset/u)
+    assert.equal(session.events.length, 2, 'a refused switch logs nothing')
+    await assert.rejects(routes['skills/switch']({ sessionId: 'gone', skillset: 'bytedance', on: true }), /not open/u)
+    assert.equal((await routes['skills/preset']({ sessionId: 's1', preset: 'none', brief: true })).preset, 'none')
+    assert.equal((await routes['skills/reset']({ sessionId: 's1', brief: true })).preset, 'default')
+
+    // A pair the log refuses fails loud and logs nothing: no run without its done.
+    const before = schedule(session)
+    const logged = session.events.length
+    const write = session.append
+    session.append = inputs => {
+      if (inputs.some(([type]) => type === 'command/done')) throw new Error('log is closed')
+      write.call(session, inputs)
+    }
+    await assert.rejects(routes['skills/switch']({ sessionId: 's1', skillset: 'research', on: true, brief: true }), /log is closed/u)
+    session.append = write
+    assert.equal(session.events.length, logged, 'the refused pair leaves no dangling command/run')
+    assert.deepEqual(schedule(session), before, 'the refused pair leaves the selection alone')
+
+    // Prototype keys are not presets, and a refused preset opens nothing.
+    for (const preset of ['constructor', 'toString', '__proto__']) {
+      await assert.rejects(routes['skills/preset']({ sessionId: 's1', preset }), /preset must be/u, preset)
+    }
+    assert.equal(session.events.length, logged)
+
+    // A session that cannot be opened shows the defaults, not the live session's selection.
+    await routes['skills/switch']({ sessionId: 's1', skillset: 'bytedance', on: true })
+    assert.equal((await routes['skills/state']({ sessionId: 's1', brief: true })).preset, 'custom')
+    assert.equal((await routes['skills/state']({ sessionId: 'closed', brief: true })).preset, 'default')
+    assert.equal((await routes['skills/state']({ brief: true })).preset, 'default')
+
+    // A save without a list must not wipe the definitions.
+    let saved = 0
+    const saving = skillRoutes(ctx, runtime, { save: async () => { saved += 1 }, writable: () => true })
+    await assert.rejects(saving['skills/save']({}), /must be a list/u)
+    assert.equal(saved, 0)
+    await saving['skills/save']({ skillsets: [] })
+    assert.equal(saved, 1, 'an explicit empty list still saves')
+  } finally {
+    delete globalThis.__contextPanelTestScope
+  }
+})
+
+await test('a switch invalidates the cached catalog once, after the fold', async () => {
+  const { registry, agentSkills } = fakeRegistry()
+  const listeners = []
+  const session = {
+    header: {},
+    events: [],
+    state: { v: { overrides: {}, touched: false }, pending: {} },
+    append(inputs) {
+      for (const [type, data] of inputs) {
+        this.events.push({ type, data })
+        this.state = foldEvent(this.state, { type, data })
+        // The host drives every projection unit first, then reports the change.
+        const changes = type === 'command/done' ? [{ key: 'contextPanel', val: this.state.v }] : []
+        for (const listener of listeners) listener(this, changes, this.events.length)
+      }
+    },
+  }
+  const agent = { id: 's1', session }
+  agent.ctx = {
+    get: name => (name === 'skills' ? agentSkills(agent) : undefined),
+    effect: fn => { const cleanup = fn(); return () => cleanup?.() },
+  }
+  const ctx = {
+    skills: registry,
+    logger: { warn() {}, info() {} },
+    get: name => (name === 'agents' ? { list: () => [agent] } : undefined),
+    on: () => () => {},
+    effect: fn => { const cleanup = fn(); return () => cleanup?.() },
+    tools: { register: () => () => {} },
+    sessionProjections: {
+      onEventChanged: listener => { listeners.push(listener); return () => {} },
+    },
+  }
+  globalThis.__contextPanelTestScope = PRESET
+  try {
+    const { routes } = installSkills(ctx, {
+      readSkillsets: () => RAW,
+      stateOf: target => target.state,
+      maskingAvailable: true,
+      onConfigChange: () => {},
+      config: { save: async () => {}, writable: () => true },
+    })
+    assert.equal(listeners.length, 1, 'one invalidation listener')
+    assert.equal(registry.invalidations, 0)
+    await routes['skills/switch']({ sessionId: 's1', skillset: 'bytedance', on: true, brief: true })
+    assert.equal(registry.invalidations, 1, 'the switch invalidates the catalog exactly once')
+    // An event that leaves the selection alone costs nothing.
+    for (const listener of listeners) listener(session, [{ key: 'otherPanel', val: null }], 99)
+    assert.equal(registry.invalidations, 1, 'an unrelated projection change does not invalidate')
+  } finally {
+    delete globalThis.__contextPanelTestScope
+  }
+})
+
+await test('only a session id reaches the session controller', async () => {
+  const { resolveAgent, viewingAgent } = await import('../lib/core/agents.js')
+  const asked = []
+  const live = { id: 'live', session: { header: {} } }
+  const ctx = {
+    get: name => ({
+      agents: { list: () => [live] },
+      sessionController: { resolveAgent: async id => { asked.push(id); return id === 'stored' ? { agent: { id } } : { error: {} } } },
+    })[name],
+  }
+  for (const junk of [undefined, null, '', 42, {}, ['live']]) assert.equal(await resolveAgent(ctx, junk), undefined)
+  assert.deepEqual(asked, [], 'junk ids never resume a session')
+  assert.equal(await resolveAgent(ctx, 'live'), live)
+  assert.equal((await resolveAgent(ctx, 'stored')).id, 'stored')
+  assert.equal(await resolveAgent(ctx, 'gone'), undefined)
+  assert.equal(await viewingAgent(ctx, {}), live, 'a profile view still falls back to a live session')
+})
+
+/** The overrides a session log produces, as the projection folds them. */
+function schedule(session) {
+  return session.events.reduce((state, { type, data }) => foldEvent(state, { type, data }), { v: { overrides: {}, touched: false }, pending: {} }).v
+}
 
 // ---- skill sources ------------------------------------------------------------
 
@@ -305,6 +469,10 @@ await test('skill sources', async () => {
     const proj = r.originOf({ name: 'p', source: 'project-dsh', provider: 'filesystem', path: path.join(project, '.dsh/skills/p/SKILL.md') }, { cwd })
     assert.equal(proj.kind, 'project')
     assert.equal(proj.root, path.join(project, '.dsh/skills'), 'project root is the nearest .git ancestor')
+    const customFile = r.originOf({ name: 'c', source: 'custom', provider: 'filesystem', path: path.join(root, 'extra/c/SKILL.md') })
+    const customDir = r.originOf({ name: 'd', source: 'custom', provider: 'filesystem', resourceBase: { kind: 'directory', path: path.join(root, 'extra/d') } })
+    assert.equal(customFile.root, path.join(root, 'extra'), 'a custom SKILL.md belongs to the folder above its own')
+    assert.equal(customFile.key, customDir.key, 'one custom folder is one source, with or without a resource base')
     const roots = r.folderRoots(cwd)
     assert.deepEqual(roots.map(item => item.source), ['project-dsh', 'project-agents', 'user-dsh', 'user-agents'])
     assert.equal(roots.find(item => item.source === 'user-agents').exists, true)

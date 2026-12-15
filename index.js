@@ -9,7 +9,7 @@
  * planned as a further section.
  *
  * Host half: Config, the per-session projection, and the skills module.
- * Browser half: `client.js` (the Context Panel page, the composer button and the `/skills` picker).
+ * Browser half: `client.js` (the Context Panel page and the composer button).
  *
  * @module dsh-context-panel
  */
@@ -22,7 +22,7 @@ import { SourceResolver } from './lib/skills/sources.js'
 import { installTools } from './lib/tools/index.js'
 
 export const name = 'dsh-context-panel'
-export const inject = ['skills', 'sessionProjections', 'tools', 'commands']
+export const inject = ['skills', 'sessionProjections', 'tools']
 
 let Schema
 try {
@@ -37,7 +37,7 @@ try {
  */
 export const Config = Schema === undefined ? undefined : Schema.object({
   skillsets: Schema.array(Schema.object({
-    id: Schema.string().required().description('Lowercase id, e.g. "bytedance". Used by /skills on <id>.'),
+    id: Schema.string().required().description('Lowercase id, e.g. "bytedance". Used by the skillset tool and the page.'),
     title: Schema.string().default('').description('Short human title.'),
     include: Schema.array(Schema.string()).default([]).description('Skill names or globs ("bytedance-*").'),
   })).default([]).description('Skill groups. New sessions start with the group whose id is "default". "all" and "none" are reserved preset names.').volatile(),

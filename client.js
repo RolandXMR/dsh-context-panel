@@ -3,12 +3,11 @@
  *
  * - Left-sidebar entry and main page "Context Panel": define skill groups for
  *   the whole profile, with a live preview of what each pattern matches, this
- *   session's catalog budget with its All / Default / None presets, and a
- *   read-only Tools and MCP section.
+ *   session's catalog budget with its All / Default / None presets, a
+ *   read-only Tools section, and an MCP section that switches, restarts and
+ *   logs in to servers.
  * - Composer button (next to the permission chip): the session's groups and
  *   presets in a popover, switchable while chatting.
- * - Bare `/skills` opens a searchable picker of presets and groups; argued
- *   `/skills on <id>` etc. still run directly.
  *
  * Data comes from the Host routes under /api/context-panel/ and the session
  * projection `contextPanel` (re-fetch trigger). Plain React without JSX, so
@@ -32,11 +31,20 @@ window.__ModuleLoader__.load({
         'title': 'Context Panel',
         'section.skills': 'Skills',
         'section.tools': 'Tools',
-        'section.prompt': 'Prompt',
-        'section.soon': 'Coming soon',
         'loading': 'Loading…',
         'retry': 'Retry',
         'budget.title': 'Skill catalog',
+        'metric.skills': 'Available skills',
+        'metric.groups': 'Skill groups',
+        'metric.ungrouped': 'In no group',
+        'metric.ungrouped.hint': 'Listed while any group is on',
+        'metric.tools': 'Available tools',
+        'metric.tokens': 'Tokens / request',
+        'metric.tokens.hint': 'Estimated definition cost',
+        'metric.sent': 'Tools in last request',
+        'metric.servers': 'MCP servers',
+        'metric.connected': '{count} connected',
+        'metric.noRequest': 'No request recorded',
         'budget.tokens': '~{tokens} tokens',
         'preset.all': 'All',
         'preset.none': 'None',
@@ -48,14 +56,13 @@ window.__ModuleLoader__.load({
         'group.start': 'new sessions',
         'showAll': 'Show all {count}',
         'empty.body': 'Every skill is listed in every session. Group skills to hide the ones a task does not need.',
-        'page.subtitle': 'Group skills to keep each session\'s context small. A session lists the groups it selects, each skill once. New sessions start with the Default group; switch groups from the skills button next to the message box or with /skills.',
         'page.groups': 'Groups',
         'page.presets': 'Built-in presets',
         'page.builtin': 'built-in',
         'page.new': 'New group',
         'page.select': 'Select a group or create one.',
         'page.id': 'Id',
-        'page.id.hint': 'Used by /skills on <id>.',
+        'page.id.hint': 'Used by the skillset tool and this page.',
         'page.titleField': 'Title',
         'page.start': 'New sessions start with this group. Choose others from the skills button next to the message box.',
         'page.startNone': 'No group has the id "default", so new sessions start with every group.',
@@ -63,6 +70,7 @@ window.__ModuleLoader__.load({
         'page.patterns': 'Skill names and globs',
         'page.patterns.hint': 'For example bytedance-*. Press Enter to add.',
         'page.patterns.add': 'Add a name or glob…',
+        'page.patterns.remove': 'Remove {pattern}',
         'page.matches': 'Matches {count} skills · ~{tokens} tokens',
         'page.unmatched': 'Matches nothing: {patterns}',
         'page.shared': '{count} of these are also in another group.',
@@ -78,7 +86,7 @@ window.__ModuleLoader__.load({
         'page.unsaved': 'Unsaved changes',
         'page.preset.all': 'Every group on: a session lists all {total} skills (~{tokens} tokens).',
         'page.preset.none': 'No group on: a session lists no skills.',
-        'page.preset.use': 'Pick it from the skills button next to the message box or with {command}. Reset returns to the Default group.',
+        'page.preset.use': 'Pick it from the skills button next to the message box. Reset returns to the Default group.',
         'chip.label': 'Skills',
         'chip.all': 'All Skills',
         'chip.none': 'No skills',
@@ -86,17 +94,9 @@ window.__ModuleLoader__.load({
         'chip.reset': 'Reset',
         'chip.tip': 'Skill groups: {listed} of {total} skills listed (~{tokens} tokens)',
         'chip.manage': 'Manage groups',
-        'cmd.search': 'Search presets and groups',
-        'cmd.empty': 'No skill groups are defined.',
-        'cmd.noResults': 'No preset or group matches.',
-        'cmd.on': 'on',
-        'cmd.off': 'off',
-        'cmd.turnOn': 'Select to turn on',
-        'cmd.turnOff': 'Select to turn off',
         'lang': 'en',
         'view.groups': 'Groups',
         'view.library': 'Library',
-        'lib.subtitle': 'Every skill DSH can load here, where it comes from, and which groups list it. Group changes made here are saved with the Save button below.',
         'lib.search': 'Search names and descriptions',
         'lib.sources': 'Sources',
         'lib.sources.hide': 'Collapse the sources column',
@@ -165,11 +165,8 @@ window.__ModuleLoader__.load({
         'd.resources': 'Resources in {path}',
         'tip.source': 'Source: {source}',
         'section.mcp': 'MCP',
-        'tools.subtitle': 'Every tool the model can call, where it comes from, and how much of each request it takes. A tool\'s name, description and parameters are sent with every request. This view is read-only.',
         'tools.noAgent': 'Open a session to see its tools: they are read through a session\'s agent preset.',
         'tools.viewing': 'As seen by session {id} (agent preset: {preset}).',
-        'tools.summary': '{count} tools · ~{tokens} tokens per request',
-        'tools.sent': 'Last request: {count} tools · ~{tokens} tokens',
         'tools.count': '{shown} of {total} tools · ~{tokens} tokens',
         'tools.search': 'Search tool names and descriptions',
         'tools.layer.any': 'Available to: any',
@@ -218,9 +215,7 @@ window.__ModuleLoader__.load({
         'td.schema': 'Show JSON schema',
         'td.hideSchema': 'Hide JSON schema',
         'td.truncated': 'Truncated.',
-        'mcp.subtitle': 'MCP servers in this profile, whether they are connected, and the tools each adds to every request. Turn a server on or off, or connect it again. MCP servers add tools, not skills.',
         'mcp.empty': 'No MCP servers are set up. Add one with a configuration bundle (the dsh-doc skill explains how) or in Settings.',
-        'mcp.summary': '{count} servers · {tools} tools · ~{tokens} of the ~{all} tokens all tools take per request',
         'mcp.tools': '{count} tools · ~{tokens} tokens',
         'mcp.noTools': 'No tools right now.',
         'mcp.refresh': 'Refresh',
@@ -258,16 +253,30 @@ window.__ModuleLoader__.load({
         'mcp.toolsHead': 'Tools',
         'mcp.turnOn': 'Turn {name} on',
         'mcp.turnOff': 'Turn {name} off',
-        'mcp.connect': 'Connect',
-        'mcp.reconnect': 'Reconnect',
-        'mcp.retryNow': 'Retry now',
-        'mcp.busy.connect': 'Connecting…',
+        'mcp.restart': 'Restart',
+        'mcp.busy.restart': 'Restarting…',
+        'mcp.login': 'Login',
+        'mcp.busy.login': 'Preparing login…',
+        'mcp.login.pending': 'Complete login in your browser, then return here. If nothing opened, use Open login page.',
+        'mcp.login.open': 'Open login page',
+        'mcp.login.success': 'Login saved. The MCP connection is restarting.',
+        'mcp.login.failed': 'Login did not finish. Try Login again.',
+        'mcp.login.authError': 'Authentication was rejected. Restart reuses the same credential; use Login or update the server’s credential.',
+        'mcp.login.no-oauth': 'This server does not advertise a supported OAuth login. Configure its token or API key instead.',
+        'mcp.login.no-editor': 'Login cannot update this server’s configuration in this profile.',
+        'mcp.login.no-callback': 'Login needs this GUI’s HTTPS or loopback HTTP callback.',
+        'mcp.login.no-credentials': 'Login needs a writable DSH credential store.',
+        'mcp.login.no-sdk': 'The installed MCP SDK does not provide OAuth login.',
+        'mcp.login.network': 'OAuth discovery failed. Check the endpoint, then refresh this view.',
+        'mcp.login.checking': 'Checking OAuth login support…',
+        'mcp.login.scope': 'Login authorizes this profile, stores tokens on the Host, and updates only this server’s Authorization header.',
         'mcp.busy.enable': 'Turning on…',
         'mcp.busy.disable': 'Turning off…',
         'mcp.saved.restart': 'Saved. It takes effect the next time DSH starts.',
-        'mcp.scope': 'On/off is saved in your profile and applies to every session. Connect opens a new connection and resets the retry count.',
+        'mcp.scope': 'On/off is saved in your profile and applies to every session. Restart opens a new connection with the existing credential and resets the retry count. Login authorizes access separately.',
+        'mcp.login.off': 'Turn this server on before logging in.',
         'mcp.offHint': 'Off: this server is not running and adds no tools.',
-        'mcp.credHint': 'The server is waiting for credentials it references. Add them, then connect.',
+        'mcp.credHint': 'The server is waiting for credentials it references. Add them, then restart, or use Login where supported.',
         'mcp.note.plugin': 'A plugin adds this server while it runs. To turn the server off, turn off that plugin in Plugins.',
         'mcp.note.preset': 'This server comes from an agent preset or is defined more than once, so it cannot be switched here.',
         'mcp.note.protected': 'This server cannot be switched off here.',
@@ -280,11 +289,20 @@ window.__ModuleLoader__.load({
         'title': '上下文面板',
         'section.skills': '技能',
         'section.tools': '工具',
-        'section.prompt': '提示词',
-        'section.soon': '即将推出',
         'loading': '加载中…',
         'retry': '重试',
         'budget.title': '技能目录',
+        'metric.skills': '可用技能',
+        'metric.groups': '技能分组',
+        'metric.ungrouped': '未分组',
+        'metric.ungrouped.hint': '有任一分组开启时会列出',
+        'metric.tools': '可用工具',
+        'metric.tokens': '每次请求 tokens',
+        'metric.tokens.hint': '定义占用的估算值',
+        'metric.sent': '上次请求的工具',
+        'metric.servers': 'MCP 服务器',
+        'metric.connected': '{count} 个已连接',
+        'metric.noRequest': '还没有请求记录',
         'budget.tokens': '约 {tokens} tokens',
         'preset.all': '全部',
         'preset.none': '无',
@@ -296,14 +314,13 @@ window.__ModuleLoader__.load({
         'group.start': '新会话',
         'showAll': '显示全部 {count} 个',
         'empty.body': '目前每个会话都会列出所有技能。把技能分组后，可以隐藏任务用不到的技能。',
-        'page.subtitle': '把技能分组，让每个会话的上下文保持精简。会话列出它选中的分组，每个技能只加载一次。新会话默认使用 Default 分组；可在输入框旁的技能按钮或用 /skills 切换。',
         'page.groups': '分组',
         'page.presets': '内置预设',
         'page.builtin': '内置',
         'page.new': '新建分组',
         'page.select': '选择一个分组，或新建一个。',
         'page.id': 'Id',
-        'page.id.hint': '用于 /skills on <id>。',
+        'page.id.hint': '技能集工具和本页面使用它。',
         'page.titleField': '标题',
         'page.start': '新会话默认使用这个分组。可在输入框旁的技能按钮中选择其他分组。',
         'page.startNone': '没有 Id 为 "default" 的分组，新会话会开启所有分组。',
@@ -311,6 +328,7 @@ window.__ModuleLoader__.load({
         'page.patterns': '技能名和通配符',
         'page.patterns.hint': '例如 bytedance-*。按回车添加。',
         'page.patterns.add': '添加技能名或通配符…',
+        'page.patterns.remove': '移除 {pattern}',
         'page.matches': '匹配 {count} 个技能 · 约 {tokens} tokens',
         'page.unmatched': '未匹配任何技能：{patterns}',
         'page.shared': '其中 {count} 个同时属于其他分组。',
@@ -326,7 +344,7 @@ window.__ModuleLoader__.load({
         'page.unsaved': '有未保存的修改',
         'page.preset.all': '开启所有分组：会话列出全部 {total} 个技能（约 {tokens} tokens）。',
         'page.preset.none': '不开启任何分组：会话不列出任何技能。',
-        'page.preset.use': '在输入框旁的技能按钮中选择，或使用 {command}。「重置」会恢复为 Default 分组。',
+        'page.preset.use': '在输入框旁的技能按钮中选择。「重置」会恢复为 Default 分组。',
         'chip.label': '技能',
         'chip.all': '全部技能',
         'chip.none': '无技能',
@@ -334,17 +352,9 @@ window.__ModuleLoader__.load({
         'chip.reset': '重置',
         'chip.tip': '技能分组：已列出 {listed}/{total} 个技能（约 {tokens} tokens）',
         'chip.manage': '管理分组',
-        'cmd.search': '搜索预设和分组',
-        'cmd.empty': '还没有定义技能分组。',
-        'cmd.noResults': '没有匹配的预设或分组。',
-        'cmd.on': '开',
-        'cmd.off': '关',
-        'cmd.turnOn': '选择以开启',
-        'cmd.turnOff': '选择以关闭',
         'lang': 'zh',
         'view.groups': '分组',
         'view.library': '技能库',
-        'lib.subtitle': 'DSH 在这里能加载的每个技能、它的来源，以及哪些分组会列出它。在这里修改分组后，用下方的「保存」按钮保存。',
         'lib.search': '搜索名称和描述',
         'lib.sources': '来源',
         'lib.sources.hide': '收起来源栏',
@@ -413,11 +423,8 @@ window.__ModuleLoader__.load({
         'd.resources': '资源目录 {path}',
         'tip.source': '来源：{source}',
         'section.mcp': 'MCP',
-        'tools.subtitle': '模型可以调用的每个工具、它的来源，以及它在每次请求中占用多少。每个工具的名称、描述和参数都会随每次请求发送。此视图只读。',
         'tools.noAgent': '请先打开一个会话：工具要通过会话的 Agent 预设读取。',
         'tools.viewing': '以会话 {id} 的视角显示（Agent 预设：{preset}）。',
-        'tools.summary': '{count} 个工具 · 每次请求约 {tokens} tokens',
-        'tools.sent': '上次请求：{count} 个工具 · 约 {tokens} tokens',
         'tools.count': '显示 {shown}/{total} 个工具 · 约 {tokens} tokens',
         'tools.search': '搜索工具名称和描述',
         'tools.layer.any': '适用范围：全部',
@@ -466,9 +473,7 @@ window.__ModuleLoader__.load({
         'td.schema': '查看 JSON Schema',
         'td.hideSchema': '收起 JSON Schema',
         'td.truncated': '已截断。',
-        'mcp.subtitle': '此配置档中的 MCP 服务器、连接状态，以及每个服务器在每次请求中添加的工具。可以开关服务器，或重新连接。MCP 服务器提供工具，不提供技能。',
         'mcp.empty': '还没有设置 MCP 服务器。可以用配置包添加（dsh-doc 技能有说明），或在设置中添加。',
-        'mcp.summary': '{count} 个服务器 · {tools} 个工具 · 占全部工具每次请求约 {all} tokens 中的约 {tokens}',
         'mcp.tools': '{count} 个工具 · 约 {tokens} tokens',
         'mcp.noTools': '目前没有工具。',
         'mcp.refresh': '刷新',
@@ -506,16 +511,30 @@ window.__ModuleLoader__.load({
         'mcp.toolsHead': '工具',
         'mcp.turnOn': '开启 {name}',
         'mcp.turnOff': '关闭 {name}',
-        'mcp.connect': '连接',
-        'mcp.reconnect': '重新连接',
-        'mcp.retryNow': '立即重试',
-        'mcp.busy.connect': '连接中…',
+        'mcp.restart': '重启',
+        'mcp.busy.restart': '重启中…',
+        'mcp.login': '登录',
+        'mcp.busy.login': '准备登录…',
+        'mcp.login.pending': '请在浏览器完成登录，再回到这里。如未打开，请点击「打开登录页」。',
+        'mcp.login.open': '打开登录页',
+        'mcp.login.success': '登录已保存，正在重启 MCP 连接。',
+        'mcp.login.failed': '登录未完成，请重新登录。',
+        'mcp.login.authError': '身份验证被拒绝。重启会沿用原凭据；请登录或更新这个服务器的凭据。',
+        'mcp.login.no-oauth': '这个服务器未提供受支持的 OAuth 登录，请设置它的 token 或 API key。',
+        'mcp.login.no-editor': '此配置档无法更新这个服务器的配置，因此无法登录。',
+        'mcp.login.no-callback': '登录需要当前 GUI 的 HTTPS 或本机 HTTP 回调地址。',
+        'mcp.login.no-credentials': '登录需要可写的 DSH 凭据存储。',
+        'mcp.login.no-sdk': '当前 MCP SDK 未提供 OAuth 登录。',
+        'mcp.login.network': 'OAuth 发现失败，请检查服务器地址后刷新此视图。',
+        'mcp.login.checking': '正在检查 OAuth 登录支持…',
+        'mcp.login.scope': '登录授权对整个配置档生效；token 只存于 Host，只更新这个服务器的 Authorization 请求头。',
         'mcp.busy.enable': '开启中…',
         'mcp.busy.disable': '关闭中…',
         'mcp.saved.restart': '已保存，下次启动 DSH 时生效。',
-        'mcp.scope': '开关会保存到你的配置档，对所有会话生效。“连接”会建立新连接并重置重试次数。',
+        'mcp.scope': '开关会保存到你的配置档，对所有会话生效。“重启”会沿用原凭据建立新连接并重置重试次数；“登录”单独进行授权。',
+        'mcp.login.off': '请先开启这个服务器，再登录。',
         'mcp.offHint': '已关闭：这个服务器没有运行，不提供任何工具。',
-        'mcp.credHint': '服务器在等待它引用的凭据。添加凭据后再连接。',
+        'mcp.credHint': '服务器在等待它引用的凭据。添加凭据后重启，或在支持时使用登录。',
         'mcp.note.plugin': '这个服务器由某个插件在运行时添加。要关闭它，请在插件页关闭那个插件。',
         'mcp.note.preset': '这个服务器来自智能体预设，或被定义了不止一次，因此无法在这里开关。',
         'mcp.note.protected': '这个服务器无法在这里关闭。',
@@ -636,194 +655,244 @@ window.__ModuleLoader__.load({
       return parsed.value
     }
 
-    const BORDER = 'var(--dsw-alias-border-l2,rgba(127,127,127,.2))'
     const CSS = `
-.dcp-root{container-type:inline-size;container-name:dcp;min-height:100%;font-size:13px;line-height:1.45;color:var(--dsw-alias-label-primary,inherit);box-sizing:border-box;-webkit-font-smoothing:antialiased}
-/* motion: DSH's own durations and easing, with literal fallbacks for the web build */
-.dcp-root{--dcp-dur:var(--ds-transition-duration,.2s);--dcp-dur-fast:var(--ds-transition-duration-fast,.1s);--dcp-dur-slow:var(--ds-transition-duration-slow,.3s);--dcp-ease:var(--ds-ease-in-out,cubic-bezier(.4,0,.2,1));--dcp-ease-out:cubic-bezier(.2,.8,.2,1)}
+/* The same contract as the Memory / Artifacts / Sessions side cards: one accent,
+   neutral surfaces, and colour that only ever means selection or state. Keep the
+   tokens on every root: the composer popover is portalled out of .dcp-root. */
+:where(.dcp-root,.dcp-pop,.dcp-chip-btn){
+  --dcp-ink:var(--dsw-alias-label-primary,#20242c);
+  --dcp-ink-2:var(--dsw-alias-label-secondary,#525b68);
+  --dcp-ink-3:color-mix(in srgb,var(--dsw-alias-label-tertiary,#737b87) 70%,var(--dcp-ink-2));
+  --dcp-base:var(--dsw-alias-bg-base,#fff);
+  --dcp-layer:var(--dsw-alias-bg-layer-1,var(--dcp-base));
+  --dcp-surface:color-mix(in srgb,var(--dcp-ink) 3%,var(--dcp-base));
+  --dcp-hover:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.1));
+  --dcp-l1:var(--dsw-alias-border-l1,rgba(127,127,127,.12));
+  --dcp-l2:var(--dsw-alias-border-l2,rgba(127,127,127,.2));
+  --dcp-accent:var(--dsw-alias-state-business-primary,var(--dsw-alias-brand-primary,#3b82f6));
+  --dcp-accent-ink:color-mix(in srgb,var(--dcp-accent) 84%,var(--dcp-ink));
+  --dcp-ok:var(--dsw-alias-state-success-primary,#1f9d55);
+  --dcp-warn:var(--dsw-alias-state-warn-primary,#d99a06);
+  --dcp-danger:var(--dsw-alias-state-error-primary,#d33);
+  --dcp-done:var(--dsw-alias-state-done-primary,#6b5cff);
+  /* MCP's hue comes from the fixed palette, not the accent: app styles (dsh-ppt's
+     mint, pixel8bit, …) recolour the accent, and a green one made MCP look like Tools. */
+  --dcp-mcp:var(--dsw-static-blue-500,#3b82f6);
+  --dcp-card-hue:var(--dcp-accent);
+  --dcp-tone:var(--dcp-ink-3);
+  /* motion: DSH's own durations and easing, with literal fallbacks for the web build */
+  --dcp-dur:var(--ds-transition-duration,.2s);--dcp-dur-fast:var(--ds-transition-duration-fast,.1s);--dcp-dur-slow:var(--ds-transition-duration-slow,.3s);
+  --dcp-ease:var(--ds-ease-in-out,cubic-bezier(.4,0,.2,1));--dcp-ease-out:cubic-bezier(.2,.8,.2,1);
+  --dcp-radius:10px;--dcp-control-radius:8px;
+  font-family:var(--dsw-font-family,system-ui,sans-serif);color:var(--dcp-ink)
+}
+/* A tone names a role, never a category: accent is interaction, ok is enabled or
+   connected, warn is waiting, danger is failed. The three sections borrow the same
+   three tones Memory gives its scopes, so each section's cards carry its own hue. */
+:where(.dcp-root,.dcp-pop) [data-tone="accent"]{--dcp-tone:var(--dcp-accent)}
+:where(.dcp-root,.dcp-pop) [data-tone="info"]{--dcp-tone:var(--dcp-ink-3)}
+:where(.dcp-root,.dcp-pop) [data-tone="ok"]{--dcp-tone:var(--dcp-ok)}
+:where(.dcp-root,.dcp-pop) [data-tone="warn"]{--dcp-tone:var(--dcp-warn)}
+:where(.dcp-root,.dcp-pop) [data-tone="error"]{--dcp-tone:var(--dcp-danger)}
+:where(.dcp-root,.dcp-pop) [data-tone="off"]{--dcp-tone:var(--dcp-ink-3)}
+.dcp-root{container-type:inline-size;container-name:dcp;min-height:100%;font-size:13px;line-height:20px;box-sizing:border-box;-webkit-font-smoothing:antialiased;--dcp-section-gap:10px}
+/* Skills keeps the violet, Tools the green, MCP a fixed blue: three hues that stay
+   apart under every app style. Selection takes the section's hue too, so a page
+   never shows a second colour: a pale fill of the hue under its deeper variant. */
+.dcp-page{--dcp-card-ink:color-mix(in srgb,var(--dcp-card-hue) 80%,var(--dcp-ink));--dcp-sel-bg:color-mix(in srgb,var(--dcp-card-hue) 11%,var(--dcp-base));--dcp-sel-ink:var(--dcp-card-ink)}
+.dcp-page[data-section="skills"]{--dcp-card-hue:var(--dcp-done)}
+.dcp-page[data-section="tools"]{--dcp-card-hue:var(--dcp-ok)}
+.dcp-page[data-section="mcp"]{--dcp-card-hue:var(--dcp-mcp)}
 @keyframes dcp-view-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 @keyframes dcp-reveal{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:none}}
 .dcp-root *,.dcp-root *::before,.dcp-root *::after{box-sizing:border-box}
-.dcp-root button{font:inherit;color:inherit}
-.dcp-muted{color:var(--dsw-alias-label-secondary,inherit)}
-.dcp-faint{color:var(--dsw-alias-label-tertiary,inherit);font-size:12px}
-.dcp-mono{font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:12px}
-.dcp-error{color:var(--dsw-alias-state-error-primary,#d33);font-size:12px}
+.dcp-root :where(button){font:inherit;color:inherit}
+.dcp-muted{color:var(--dcp-ink-2)}
+.dcp-faint{color:var(--dcp-ink-3);font-size:12px;line-height:18px}
+.dcp-mono{font-family:var(--ds-font-family-code,var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace));font-size:12px}
+.dcp-error{color:var(--dcp-ink-2);font-size:12px;border-left:2px solid var(--dcp-danger);padding-left:6px}
 .dcp-icon{flex:none;display:block}
-.dcp-callout{display:flex;gap:8px;align-items:flex-start;font-size:12px;padding:8px 10px;border-radius:8px;background:var(--dsw-alias-card-fill,rgba(127,127,127,.08));color:var(--dsw-alias-label-secondary,inherit)}
-.dcp-callout[data-tone="warn"]{background:var(--dsw-alias-state-warn-tertiary,rgba(220,160,0,.12));color:var(--dsw-alias-state-warn-label,inherit)}
-.dcp-callout[data-tone="error"]{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#d33) 9%,transparent);color:var(--dsw-alias-state-error-primary,#d33)}
-.dcp-callout .dcp-icon{margin-top:1px}
+:where(.dcp-callout){--dcp-tone:var(--dcp-ink-3)}
+.dcp-callout{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:20px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--dcp-tone) 20%,var(--dcp-l1));border-radius:var(--dcp-radius);background:color-mix(in srgb,var(--dcp-tone) 6%,var(--dcp-base));color:var(--dcp-ink-2)}
+.dcp-callout[data-tone="error"]{border-left:2px solid var(--dcp-danger)}
+.dcp-callout .dcp-icon{margin-top:1px;color:color-mix(in srgb,var(--dcp-tone) 82%,var(--dcp-ink))}
 .dcp-callout-body{flex:1;min-width:0}
 
-/* section switcher: Skills | Tools | Prompt */
-.dcp-sections{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--dsw-alias-card-fill,rgba(127,127,127,.08));width:max-content;max-width:100%}
-.dcp-section{border:0;background:transparent;padding:3px 10px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:500;color:var(--dsw-alias-label-secondary,inherit);white-space:nowrap}
-.dcp-section[aria-selected="true"]{background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dsw-alias-label-primary,inherit);box-shadow:0 0 0 1px ${BORDER},0 1px 2px rgba(0,0,0,.06)}
-.dcp-section:disabled{cursor:default;color:var(--dsw-alias-label-tertiary,inherit)}
+/* section switcher: Skills | Tools | MCP, read as the side cards' views — plain
+   labels over a shared rule, with a 2px mark in the section's hue under the current one. */
+.dcp-sections{display:flex;align-items:flex-end;gap:22px;width:100%;max-width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--dcp-l1)}
+.dcp-sections::-webkit-scrollbar{display:none}
+.dcp-section{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;margin-bottom:-1px;padding:2px 0 10px;border:0;background:transparent;color:var(--dcp-ink-2);font-size:13px;line-height:20px;font-weight:500;white-space:nowrap;cursor:pointer;transition:color var(--dcp-dur-fast) var(--dcp-ease)}
+.dcp-section:hover{color:var(--dcp-ink)}
+.dcp-section>.dcp-icon{color:var(--dcp-ink-3);transition:color var(--dcp-dur-fast) var(--dcp-ease)}
+.dcp-section[aria-selected="true"]{color:var(--dcp-ink);font-weight:600}
+.dcp-section[aria-selected="true"]>.dcp-icon{color:var(--dcp-card-ink)}
+.dcp-section[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--dcp-card-ink)}
+.dcp-section:focus-visible{outline:2px solid var(--dcp-accent-ink);outline-offset:-2px}
 
 /* budget */
 .dcp-budget{display:flex;flex-direction:column;gap:6px}
-.dcp-budget-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.dcp-budget-value{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
-.dcp-budget-tokens{margin-left:auto;font-size:12px;color:var(--dsw-alias-label-secondary,inherit);font-variant-numeric:tabular-nums}
-.dcp-meter{position:relative;height:6px;border-radius:3px;background:var(--dsw-alias-interactive-bg-active,rgba(127,127,127,.16));overflow:hidden}
-.dcp-meter>span{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--dsw-alias-brand-primary,#3b82f6);transition:width .25s ease}
+.dcp-meter{position:relative;height:6px;border-radius:3px;background:var(--dcp-l1);overflow:hidden}
+.dcp-meter>span{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--dcp-card-ink);transition:width var(--dcp-dur,.2s) ease}
 
 /* headings + search */
-.dcp-search{position:relative;display:flex;align-items:center}
-.dcp-search .dcp-icon{position:absolute;left:9px;color:var(--dsw-alias-label-tertiary,inherit);pointer-events:none}
-.dcp-input{width:100%;font:inherit;font-size:13px;color:inherit;background:var(--dsw-alias-bg-layer-1,transparent);border:1px solid var(--dsw-alias-border-l3,rgba(127,127,127,.3));border-radius:8px;padding:5px 9px;outline:none;transition:border-color .12s,box-shadow .12s}
+.dcp-search{position:relative;display:flex;align-items:center;min-width:0}
+.dcp-search .dcp-icon{position:absolute;left:10px;color:var(--dcp-ink-3);pointer-events:none}
+.dcp-input{width:100%;min-height:32px;font:inherit;font-size:13px;line-height:20px;color:inherit;background:var(--dcp-layer);border:1px solid var(--dcp-l2);border-radius:var(--dcp-control-radius);padding:5px 10px;outline:none;transition:border-color var(--dcp-dur-fast) var(--dcp-ease),box-shadow var(--dcp-dur-fast) var(--dcp-ease)}
 .dcp-search .dcp-input{padding-left:30px}
-.dcp-input:focus{border-color:var(--dsw-alias-brand-primary,#3b82f6);box-shadow:0 0 0 3px var(--dsw-alias-interactive-bg-active,rgba(59,130,246,.15))}
-.dcp-input::placeholder{color:var(--dsw-alias-label-tertiary,#999)}
+.dcp-input:focus{border-color:var(--dcp-accent-ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--dcp-accent) 16%,transparent)}
+.dcp-input::placeholder{color:var(--dcp-ink-3)}
 
 /* group cards */
 .dcp-groups{display:flex;flex-direction:column;gap:8px}
-.dcp-group{border:1px solid ${BORDER};border-radius:10px;background:var(--dsw-alias-bg-layer-1,transparent);overflow:hidden;transition:border-color .15s}
-.dcp-group[data-active="true"]{border-color:var(--dsw-alias-border-l3,rgba(127,127,127,.35))}
+.dcp-group{position:relative;border:1px solid var(--dcp-l2);border-radius:var(--dcp-radius);background:var(--dcp-layer);overflow:hidden;transition:border-color var(--dcp-dur-fast) var(--dcp-ease)}
 .dcp-group-row{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;min-height:52px}
-.dcp-group-toggle{flex:1;min-width:0;display:flex;align-items:center;gap:6px;border:0;background:transparent;text-align:left;padding:6px 6px;border-radius:7px;cursor:pointer;transition:background var(--dcp-dur-fast) var(--dcp-ease)}
-.dcp-group-toggle:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.08))}
-.dcp-group-toggle:disabled{cursor:default;background:transparent}
-.dcp-chev{color:var(--dsw-alias-label-tertiary,inherit);transition:transform var(--dcp-dur) var(--dcp-ease)}
+.dcp-group-toggle{flex:1;min-width:0;display:flex;align-items:center;gap:6px;border:0;background:transparent;text-align:left;padding:6px 8px;border-radius:var(--dcp-control-radius);cursor:pointer;transition:background var(--dcp-dur-fast) var(--dcp-ease)}
+.dcp-group-toggle:hover{background:var(--dcp-hover)}
+.dcp-chev{color:var(--dcp-ink-3);transition:transform var(--dcp-dur) var(--dcp-ease)}
 .dcp-chev[data-open="true"]{transform:rotate(90deg)}
 .dcp-group-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.dcp-group-title{display:flex;align-items:center;gap:6px;min-width:0;font-weight:600}
+.dcp-group-title{display:flex;align-items:center;gap:6px;min-width:0;font-size:14px;line-height:20px;font-weight:600}
 .dcp-group-title>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dcp-group-sub{font-size:12px;color:var(--dsw-alias-label-secondary,inherit);font-variant-numeric:tabular-nums;text-wrap:pretty}
-.dcp-group[data-active="false"] .dcp-group-title{color:var(--dsw-alias-label-secondary,inherit)}
-.dcp-tag{flex:none;font-size:11px;font-weight:500;line-height:16px;padding:0 6px;border-radius:5px;background:var(--dsw-alias-card-fill,rgba(127,127,127,.1));color:var(--dsw-alias-label-secondary,inherit);white-space:nowrap}
-.dcp-tag[data-tone="accent"]{background:var(--dsw-alias-interactive-bg-active,rgba(127,127,127,.16));color:var(--dsw-alias-label-primary,inherit)}
-.dcp-skill{display:flex;align-items:baseline;gap:8px;padding:3px 12px 3px 34px}
-.dcp-skill:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.06))}
-.dcp-skill[data-hidden="true"] .dcp-skill-name{color:var(--dsw-alias-label-tertiary,inherit)}
+.dcp-group-sub{font-size:12px;color:var(--dcp-ink-2);font-variant-numeric:tabular-nums;text-wrap:pretty}
+.dcp-group[data-active="false"] .dcp-group-title{color:var(--dcp-ink-2)}
+.dcp-tag{flex:none;font-size:11px;line-height:16px;font-weight:500;padding:0 6px;border-radius:5px;background:var(--dcp-hover);color:var(--dcp-ink-2);white-space:nowrap}
+.dcp-skill{display:flex;align-items:baseline;gap:8px;padding:3px 8px;border-radius:6px}
+.dcp-skill:hover{background:var(--dcp-hover)}
+.dcp-skill[data-hidden="true"] .dcp-skill-name{color:var(--dcp-ink-3)}
 .dcp-skill-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dcp-skill-tokens{flex:none;font-size:11px;color:var(--dsw-alias-label-tertiary,inherit);font-variant-numeric:tabular-nums}
-.dcp-more{display:block;width:100%;border:0;background:transparent;text-align:left;padding:4px 12px 2px 34px;font-size:12px;color:var(--dsw-alias-link,var(--dsw-alias-label-secondary,inherit));cursor:pointer}
+.dcp-skill-tokens{flex:none;font-size:11px;color:var(--dcp-ink-3);font-variant-numeric:tabular-nums}
+.dcp-more{display:block;width:100%;border:0;background:transparent;text-align:left;padding:4px 12px 2px 34px;font-size:12px;color:var(--dcp-ink-2);cursor:pointer}
 
 /* switch */
-.dcp-switch{position:relative;flex:none;width:30px;height:18px;border-radius:9px;border:0;padding:0;cursor:pointer;background:var(--dsw-alias-border-l3,rgba(127,127,127,.35));transition:background .15s}
-.dcp-switch[aria-checked="true"]{background:var(--dsw-alias-brand-primary,#3b82f6)}
+.dcp-switch{position:relative;flex:none;width:30px;height:18px;border-radius:9px;border:0;padding:0;cursor:pointer;background:var(--dcp-l2);transition:background var(--dcp-dur-fast) var(--dcp-ease)}
+/* on is the host's own switch fill, as in DSH settings: a row of bright green switches
+   would paint every MCP card the Tools colour */
+.dcp-switch[aria-checked="true"]{background:var(--dsw-alias-brand-primary,var(--dcp-ink))}
 .dcp-switch::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--dsw-alias-switch-thumb,#fff);transition:transform .15s,background .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
 .dcp-switch[aria-checked="true"]::after{transform:translateX(12px);background:var(--dsw-alias-label-primary-foreground,#fff)}
 .dcp-switch:disabled{opacity:.45;cursor:default}
 .dcp-switch[aria-busy="true"]{opacity:.7}
 
 /* buttons + links */
-.dcp-btn{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;border:1px solid var(--dsw-alias-border-l3,rgba(127,127,127,.3));background:transparent;border-radius:8px;padding:5px 12px;cursor:pointer;white-space:nowrap;transition:background .12s}
-.dcp-btn:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.1))}
+.dcp-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:28px;font-size:12px;line-height:18px;font-weight:500;color:var(--dcp-ink);text-decoration:none;border:1px solid var(--dcp-l2);background:transparent;border-radius:var(--dcp-control-radius);padding:4px 11px;cursor:pointer;white-space:nowrap;transition:background var(--dcp-dur-fast) var(--dcp-ease),border-color var(--dcp-dur-fast) var(--dcp-ease)}
+.dcp-btn:hover:not(:disabled){background:var(--dcp-hover)}
 .dcp-btn:disabled{opacity:.45;cursor:default}
-.dcp-btn-primary{background:var(--dsw-alias-button-primary-fill,#3b82f6);border-color:transparent;color:var(--dsw-alias-label-primary-foreground,#fff)!important}
-.dcp-btn-primary:hover:not(:disabled){background:var(--dsw-alias-button-primary-hover,#2f6fe0)}
-.dcp-btn-ghost{border-color:transparent;color:var(--dsw-alias-label-secondary,inherit)!important}
-.dcp-btn-danger{border-color:transparent;color:var(--dsw-alias-state-error-primary,#d33)!important}
-.dcp-btn-danger:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover-danger,rgba(220,50,50,.08))}
-.dcp-link{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;font-size:12px;font-weight:500;padding:2px 0;cursor:pointer;color:var(--dsw-alias-label-secondary,inherit)}
-.dcp-link:hover{color:var(--dsw-alias-label-primary,inherit)}
-.dcp-root :is(button,input):focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:1px}
-.dcp-empty{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:16px;border:1px dashed var(--dsw-alias-border-l3,rgba(127,127,127,.35));border-radius:10px}
+.dcp-btn-primary{background:color-mix(in srgb,var(--dcp-accent) 10%,var(--dcp-layer));border-color:color-mix(in srgb,var(--dcp-accent) 38%,var(--dcp-base));color:var(--dcp-ink)}
+.dcp-btn-primary:hover:not(:disabled){background:color-mix(in srgb,var(--dcp-accent) 16%,var(--dcp-layer))}
+.dcp-btn-ghost,.dcp-btn-danger{border-color:transparent;color:var(--dcp-ink-2)}
+.dcp-btn-danger>.dcp-icon{color:color-mix(in srgb,var(--dcp-danger) 75%,var(--dcp-ink))}
+.dcp-btn-danger:hover:not(:disabled){background:color-mix(in srgb,var(--dcp-danger) 7%,var(--dcp-layer))}
+.dcp-link{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;font-size:12px;font-weight:500;padding:2px 0;cursor:pointer;color:var(--dcp-ink-2)}
+.dcp-link:hover{color:var(--dcp-ink);text-decoration:underline;text-underline-offset:2px}
+.dcp-root :is(button,input):focus-visible{outline:2px solid var(--dcp-accent-ink);outline-offset:1px}
+.dcp-empty{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:16px;border:1px dashed var(--dcp-l2);border-radius:var(--dcp-radius);color:var(--dcp-ink-3)}
 
 /* ---- page ---- */
 .dcp-page{display:flex;flex-direction:column;height:100%;min-height:0}
-.dcp-page-head{flex:none;display:flex;flex-direction:column;gap:12px;padding:24px 32px 0;max-width:1120px;width:100%;margin:0 auto}
-.dcp-page-titlebar{display:flex;align-items:center;gap:10px}
+.dcp-page-head{flex:none;display:flex;flex-direction:column;gap:var(--dcp-section-gap);padding:24px 32px 0;max-width:1120px;width:100%;margin:0 auto}
+.dcp-page-titlebar{display:flex;align-items:center;gap:12px}
+.dcp-page-mark{display:flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;border:1px solid color-mix(in srgb,var(--dcp-card-ink) 32%,var(--dcp-l2));border-radius:var(--dcp-radius);background:color-mix(in srgb,var(--dcp-card-hue) 8%,var(--dcp-base));color:var(--dcp-card-ink)}
 .dcp-page-title{font-size:20px;font-weight:600;margin:0;letter-spacing:-.01em}
-.dcp-page-sub{max-width:760px;color:var(--dsw-alias-label-secondary,inherit)}
 .dcp-page-body{flex:1;min-height:0;overflow:auto}
 /* List views own the height: the sources column and the list scroll apart. */
 .dcp-page-body[data-split="true"]{overflow:hidden}
 .dcp-page-body[data-split="true"]>.dcp-page-inner{height:100%;display:flex;flex-direction:column;min-height:0}
-.dcp-page-inner{max-width:1120px;margin:0 auto;padding:16px 32px 24px;animation:dcp-view-in var(--dcp-dur-fast) var(--dcp-ease-out) 1}
+.dcp-page-inner{max-width:1120px;margin:0 auto;padding:var(--dcp-section-gap) 32px 24px;animation:dcp-view-in var(--dcp-dur-fast) var(--dcp-ease-out) 1}
 .dcp-cols{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:20px;align-items:start}
 .dcp-nav{display:flex;flex-direction:column;gap:2px;position:sticky;top:0}
-.dcp-nav-label{font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--dsw-alias-label-tertiary,inherit);padding:10px 10px 4px}
+.dcp-nav-label{font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--dcp-ink-3);padding:10px 10px 4px}
 .dcp-nav-label:first-child{padding-top:0}
-.dcp-nav-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:7px 10px;border-radius:8px;cursor:pointer}
-.dcp-nav-item:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.08))}
-.dcp-nav-item[aria-current="true"]{background:var(--dsw-alias-interactive-bg-active,rgba(127,127,127,.16))}
+.dcp-nav-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:7px 10px;border-radius:var(--dcp-control-radius);cursor:pointer;transition:background var(--dcp-dur-fast) var(--dcp-ease)}
+.dcp-nav-item:hover{background:var(--dcp-hover)}
+.dcp-nav-item:focus-visible{outline:2px solid var(--dcp-accent-ink);outline-offset:-2px}
 .dcp-nav-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .dcp-nav-title{display:flex;align-items:center;gap:6px;font-weight:500;min-width:0}
 .dcp-nav-title>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dcp-nav-sub{font-size:12px;color:var(--dsw-alias-label-secondary,inherit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-.dcp-dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--dsw-alias-border-l3,rgba(127,127,127,.4))}
-.dcp-dot[data-preset]{background:transparent;box-shadow:inset 0 0 0 1.5px var(--dsw-alias-label-tertiary,#999)}
-.dcp-dot[data-preset="all"]{background:var(--dsw-alias-label-tertiary,#999);box-shadow:none}
-.dcp-dot[data-on="true"]{background:var(--dsw-alias-state-success-primary,#2a7)}
-.dcp-nav-new{color:var(--dsw-alias-label-secondary,inherit)}
-.dcp-card{border:1px solid ${BORDER};border-radius:12px;background:var(--dsw-alias-bg-layer-1,transparent);display:flex;flex-direction:column}
-.dcp-card-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid ${BORDER}}
-.dcp-card-title{font-size:15px;font-weight:600;flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.dcp-nav-sub{font-size:12px;color:var(--dcp-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.dcp-dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--dcp-l2)}
+.dcp-dot[data-preset]{background:transparent;box-shadow:inset 0 0 0 1.5px var(--dcp-ink-3)}
+.dcp-dot[data-preset="all"]{background:var(--dcp-ink-3);box-shadow:none}
+.dcp-nav-new{color:var(--dcp-ink-2)}
+.dcp-card{border:1px solid var(--dcp-l2);border-radius:var(--dcp-radius);background:var(--dcp-layer);display:flex;flex-direction:column}
+.dcp-card-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--dcp-l1);border-radius:var(--dcp-radius) var(--dcp-radius) 0 0}
+.dcp-card-title{font-size:14px;line-height:20px;font-weight:600;flex:1;min-width:0;display:flex;align-items:center;gap:8px}
 .dcp-card-title>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dcp-card-body{display:flex;flex-direction:column;gap:18px;padding:18px}
 .dcp-grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .dcp-field{display:flex;flex-direction:column;gap:5px;min-width:0}
-.dcp-label{font-size:12px;font-weight:600;color:var(--dsw-alias-label-secondary,inherit)}
-.dcp-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;border:1px solid var(--dsw-alias-border-l3,rgba(127,127,127,.3));border-radius:8px;background:var(--dsw-alias-bg-layer-1,transparent);cursor:text;transition:border-color .12s,box-shadow .12s}
-.dcp-tags:focus-within{border-color:var(--dsw-alias-brand-primary,#3b82f6);box-shadow:0 0 0 3px var(--dsw-alias-interactive-bg-active,rgba(59,130,246,.15))}
-.dcp-chip{display:inline-flex;align-items:center;gap:2px;height:24px;padding:0 2px 0 8px;border-radius:6px;background:var(--dsw-alias-card-fill,rgba(127,127,127,.12));border:1px solid ${BORDER}}
-.dcp-chip[data-unmatched="true"]{border-style:dashed;color:var(--dsw-alias-state-warn-label,inherit)}
-.dcp-chip button{display:inline-flex;border:0;background:transparent;color:var(--dsw-alias-label-tertiary,inherit);cursor:pointer;padding:3px;border-radius:4px}
-.dcp-chip button:hover{color:var(--dsw-alias-label-primary,inherit);background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.1))}
+.dcp-label{font-size:12px;font-weight:600;color:var(--dcp-ink-2)}
+.dcp-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;border:1px solid var(--dcp-l2);border-radius:var(--dcp-control-radius);background:var(--dcp-layer);cursor:text;transition:border-color var(--dcp-dur-fast) var(--dcp-ease),box-shadow var(--dcp-dur-fast) var(--dcp-ease)}
+.dcp-tags:focus-within{border-color:var(--dcp-accent-ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--dcp-accent) 16%,transparent)}
+.dcp-chip{display:inline-flex;align-items:center;gap:2px;height:24px;padding:0 2px 0 8px;border-radius:6px;background:var(--dcp-hover);border:1px solid var(--dcp-l2)}
+.dcp-chip[data-unmatched="true"]{border-style:dashed;color:var(--dcp-ink-2);background:color-mix(in srgb,var(--dcp-warn) 6%,var(--dcp-base));border-color:color-mix(in srgb,var(--dcp-warn) 40%,var(--dcp-l2))}
+.dcp-chip button{display:inline-flex;border:0;background:transparent;color:var(--dcp-ink-3);cursor:pointer;padding:3px;border-radius:4px}
+.dcp-chip button:hover{color:var(--dcp-ink);background:var(--dcp-hover)}
 .dcp-tags input{flex:1;min-width:140px;border:0;outline:none;background:transparent;font:inherit;font-size:12px;color:inherit;padding:3px 4px;font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace)}
-.dcp-tags input::placeholder{color:var(--dsw-alias-label-tertiary,#999)}
+.dcp-tags input::placeholder{color:var(--dcp-ink-3)}
 .dcp-matches-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .dcp-matches-head .dcp-label{flex:1}
 .dcp-matches-head .dcp-search{width:200px}
-.dcp-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 12px;max-height:340px;overflow:auto;border:1px solid ${BORDER};border-radius:10px;padding:6px 4px}
-.dcp-preview .dcp-skill{padding:3px 8px;border-radius:6px}
+.dcp-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 12px;max-height:340px;overflow:auto;border:1px solid var(--dcp-l2);border-radius:var(--dcp-radius);padding:6px 4px;list-style:none;margin:0}
 .dcp-preset-body{display:flex;flex-direction:column;gap:10px;padding:18px}
-.dcp-page-foot{flex:none;border-top:1px solid ${BORDER};background:var(--dsw-alias-bg-layer-1,transparent)}
+.dcp-page-foot{flex:none;border-top:1px solid var(--dcp-l1);background:var(--dcp-surface)}
 .dcp-page-foot-inner{max-width:1120px;margin:0 auto;padding:12px 32px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .dcp-page-budget{flex:1;min-width:240px;display:flex;flex-direction:column;gap:6px}
 .dcp-page-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 
 /* page views: Library | Groups */
-.dcp-subtabs{display:flex;gap:20px;border-bottom:1px solid ${BORDER}}
-.dcp-subtab{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;padding:6px 0 9px;margin-bottom:-1px;border-bottom:2px solid transparent;font-size:13px;font-weight:500;cursor:pointer;color:var(--dsw-alias-label-secondary,inherit);transition:color var(--dcp-dur-fast) var(--dcp-ease),border-color var(--dcp-dur-fast) var(--dcp-ease)}
-.dcp-subtab:hover{color:var(--dsw-alias-label-primary,inherit)}
-.dcp-subtab[aria-selected="true"]{color:var(--dsw-alias-label-primary,inherit);border-bottom-color:var(--dsw-alias-label-primary,currentColor)}
-.dcp-count{font-size:11px;font-weight:500;color:var(--dsw-alias-label-tertiary,inherit);font-variant-numeric:tabular-nums}
-.dcp-tag[data-tone="warn"]{background:var(--dsw-alias-state-warn-tertiary,rgba(220,160,0,.14));color:var(--dsw-alias-state-warn-label,inherit)}
+/* The second level is one compact segment, the way grouping is chosen in Artifacts. */
+.dcp-subtabs{display:inline-flex;align-items:center;gap:2px;padding:2px;width:max-content;max-width:100%;border:1px solid var(--dcp-l2);border-radius:var(--dcp-control-radius);background:var(--dcp-surface)}
+.dcp-subtab{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--dcp-ink-2);font-size:12px;line-height:18px;font-weight:500;white-space:nowrap;cursor:pointer;transition:background var(--dcp-dur-fast) var(--dcp-ease),color var(--dcp-dur-fast) var(--dcp-ease)}
+.dcp-subtab:hover{color:var(--dcp-ink)}
+.dcp-subtab[aria-selected="true"]{background:var(--dcp-layer);color:var(--dcp-ink);font-weight:600;box-shadow:0 1px 3px color-mix(in srgb,var(--dcp-ink) 10%,transparent)}
+.dcp-subtab:focus-visible{outline:2px solid var(--dcp-accent-ink);outline-offset:-2px}
+.dcp-count{min-width:18px;padding:0 5px;border-radius:5px;background:var(--dcp-hover);color:var(--dcp-ink-2);font-size:11px;line-height:18px;font-weight:400;text-align:center;font-variant-numeric:tabular-nums}
 
 /* all skills */
 /* the column keeps its width in a registered property, so folding it can be animated */
 @property --dcp-src-w{syntax:"<length>";inherits:false;initial-value:250px}
 .dcp-lib{--dcp-src-w:250px;display:grid;grid-template-columns:var(--dcp-src-w) minmax(0,1fr);gap:20px;align-items:stretch;flex:1;min-height:0;transition:--dcp-src-w var(--dcp-dur-slow) var(--dcp-ease),gap var(--dcp-dur-slow) var(--dcp-ease)}
 .dcp-lib[data-sources="closed"]{--dcp-src-w:0px;gap:0}
-.dcp-facets{display:flex;flex-direction:column;gap:1px;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;padding:0 8px 8px 0;border-right:1px solid ${BORDER};transition:opacity var(--dcp-dur-fast) var(--dcp-ease),border-color var(--dcp-dur-fast) var(--dcp-ease),visibility 0s linear 0s}
+/* The sources column is a plain navigation rail like the Groups list: no box of its
+   own, so the list beside it is the only card and the two sidebars read alike. */
+.dcp-facets{display:flex;flex-direction:column;gap:1px;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 4px 12px 0;transition:opacity var(--dcp-dur-fast) var(--dcp-ease),visibility 0s linear 0s}
 /* Same reason as .dcp-lib-scroll: a long source list has to grow and scroll, not squash. */
 .dcp-facets>*{flex:none}
-.dcp-lib[data-sources="closed"]>.dcp-facets{overflow:hidden;opacity:0;visibility:hidden;border-right-color:transparent;transition:opacity var(--dcp-dur-fast) var(--dcp-ease),border-color var(--dcp-dur-fast) var(--dcp-ease),visibility 0s linear var(--dcp-dur-slow)}
-.dcp-facets-head{display:flex;align-items:center;gap:6px;padding:4px 4px 2px 10px}
-.dcp-facets-head .dcp-nav-label{flex:1;min-width:0;padding:6px 0 4px}
-.dcp-facets-fold{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-tertiary,inherit);cursor:pointer}
-.dcp-facets-fold:hover{color:var(--dsw-alias-label-primary,inherit);background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.1))}
-.dcp-facets-fold:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:1px}
-.dcp-facets-open{display:inline-flex;align-items:center;gap:6px;flex:none;border:1px solid var(--dsw-alias-border-l3,rgba(127,127,127,.3));background:transparent;border-radius:8px;padding:5px 9px;font:inherit;font-size:12px;color:var(--dsw-alias-label-secondary,inherit);cursor:pointer;white-space:nowrap;animation:dcp-reveal var(--dcp-dur-fast) var(--dcp-ease-out) 1}
-.dcp-facets-open:hover{color:var(--dsw-alias-label-primary,inherit);background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.08))}
-.dcp-facets-open:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:1px}
-.dcp-facet{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;text-align:left;padding:5px 10px;border-radius:7px;cursor:pointer;font-size:13px;transition:background var(--dcp-dur-fast) var(--dcp-ease)}
-.dcp-facet:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.08))}
-.dcp-facet[aria-current="true"]{background:var(--dsw-alias-interactive-bg-active,rgba(127,127,127,.16))}
-.dcp-facet:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:-2px}
-.dcp-facet-entries{position:relative;display:flex;flex-direction:column;gap:1px;min-height:0;overflow:hidden;padding-left:32px}
-/* a rail under the group icon, so the entries read as that group's children */
-.dcp-facet-entries::before{content:"";position:absolute;left:17px;top:0;bottom:2px;border-left:1px solid ${BORDER}}
+.dcp-lib[data-sources="closed"]>.dcp-facets{overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--dcp-dur-fast) var(--dcp-ease),visibility 0s linear var(--dcp-dur-slow)}
+.dcp-facets-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:6px;padding:0 0 4px 10px;background:var(--dcp-base)}
+.dcp-facets-head .dcp-nav-label{flex:1;min-width:0;padding:4px 0}
+.dcp-facets-fold{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:var(--dcp-ink-3);cursor:pointer}
+.dcp-facets-fold:hover{color:var(--dcp-ink);background:var(--dcp-hover)}
+.dcp-facets-fold:focus-visible{outline:2px solid var(--dcp-accent-ink);outline-offset:1px}
+.dcp-facets-open{display:inline-flex;align-items:center;gap:6px;flex:none;border:1px solid var(--dcp-l2);background:transparent;border-radius:var(--dcp-control-radius);padding:5px 9px;font:inherit;font-size:12px;color:var(--dcp-ink-2);cursor:pointer;white-space:nowrap;animation:dcp-reveal var(--dcp-dur-fast) var(--dcp-ease-out) 1}
+.dcp-facets-open:hover{color:var(--dcp-ink);background:var(--dcp-hover)}
+.dcp-facets-open:focus-visible{outline:2px solid var(--dcp-accent-ink);outline-offset:1px}
+.dcp-facet{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;text-align:left;padding:6px 10px;border-radius:var(--dcp-control-radius);cursor:pointer;font-size:13px;line-height:20px;color:var(--dcp-ink-2);transition:background var(--dcp-dur-fast) var(--dcp-ease),color var(--dcp-dur-fast) var(--dcp-ease)}
+.dcp-facet:hover{background:var(--dcp-hover);color:var(--dcp-ink)}
+.dcp-facet[aria-current="true"]{background:var(--dcp-sel-bg);color:var(--dcp-ink);font-weight:600}
+.dcp-facet[aria-current="true"] .dcp-facet-n{color:var(--dcp-sel-ink)}
+.dcp-facet:focus-visible{outline:2px solid var(--dcp-accent-ink);outline-offset:-2px}
+.dcp-facet-entries{position:relative;display:flex;flex-direction:column;gap:1px;min-height:0;overflow:hidden;padding:1px 0 2px 34px}
+/* a rail under the kind icon, so the entries read as that kind's children; entry
+   labels line up with the heading's name */
+.dcp-facet-entries::before{content:"";position:absolute;left:29px;top:2px;bottom:4px;border-left:1px solid var(--dcp-l2)}
 /* fold: the entries collapse to their own height instead of popping in and out */
 .dcp-fold{display:grid;grid-template-rows:1fr;visibility:visible;transition:grid-template-rows var(--dcp-dur) var(--dcp-ease),visibility 0s linear 0s}
 .dcp-fold[data-open="false"]{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows var(--dcp-dur) var(--dcp-ease),visibility 0s linear var(--dcp-dur)}
-/* group headings read as section titles: small caps, a rule above, quieter than the entries */
-.dcp-facet-kind{position:relative;margin-top:16px;padding-top:3px;padding-bottom:3px;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--dsw-alias-label-secondary,inherit)}
-.dcp-facet-kind::before{content:"";position:absolute;left:10px;right:10px;top:-8px;border-top:1px solid ${BORDER}}
-.dcp-facet-kind:hover{color:var(--dsw-alias-label-primary,inherit)}
-.dcp-facet-kind .dcp-facet-n{font-size:11px;letter-spacing:0;font-weight:600}
+/* A kind heading is a fold control: chevron, kind icon, name, count. It never
+   looks selected, so the chosen entry stays the one coloured row. */
+.dcp-facet-kind{position:relative;margin-top:10px;gap:6px;padding:5px 10px 5px 4px;font-size:12px;font-weight:600;color:var(--dcp-ink-2)}
+.dcp-facet-kind>.dcp-chev,.dcp-chev-gap{flex:none;width:12px;height:12px}
+.dcp-facet-kind>.dcp-kind-icon{margin-right:2px}
+.dcp-facet-kind .dcp-facet-n{font-size:11px}
 .dcp-facet-main{flex:1;min-width:0;display:flex;flex-direction:column}
 .dcp-facet-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dcp-facet-note{font-size:11px;color:var(--dsw-alias-label-tertiary,inherit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dcp-facet-n{flex:none;font-size:11px;color:var(--dsw-alias-label-tertiary,inherit);font-variant-numeric:tabular-nums}
-.dcp-facet[data-empty="true"] .dcp-facet-label{color:var(--dsw-alias-label-tertiary,inherit)}
-.dcp-kind-icon{color:var(--dsw-alias-label-tertiary,inherit)}
+.dcp-facet-note{font-size:11px;line-height:16px;font-weight:400;color:var(--dcp-ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* counts are plain right-aligned numbers, one column down the rail */
+.dcp-facet-n{flex:none;min-width:20px;font-size:12px;line-height:20px;font-weight:500;text-align:right;color:var(--dcp-ink-3);font-variant-numeric:tabular-nums}
+.dcp-facet[data-empty="true"] .dcp-facet-label{color:var(--dcp-ink-3)}
+.dcp-kind-icon{color:var(--dcp-ink-3)}
 .dcp-lib-main{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
 /* The column is a flex container, so its children would shrink to fit instead of
    overflowing: the list would be clipped and the column could never scroll. Keep
@@ -832,153 +901,193 @@ window.__ModuleLoader__.load({
 .dcp-lib-scroll>*{flex:none}
 .dcp-lib-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dcp-lib-tools .dcp-search{flex:1;min-width:200px}
-.dcp-select{font:inherit;font-size:12px;color:inherit;background:var(--dsw-alias-bg-layer-1,transparent);border:1px solid var(--dsw-alias-border-l3,rgba(127,127,127,.3));border-radius:8px;padding:5px 8px;cursor:pointer;max-width:220px}
+.dcp-select{font:inherit;font-size:12px;line-height:18px;color:inherit;background:var(--dcp-layer);border:1px solid var(--dcp-l2);border-radius:var(--dcp-control-radius);padding:5px 8px;min-height:30px;cursor:pointer;max-width:220px}
 .dcp-facets-select{display:none}
-.dcp-select:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:1px}
+.dcp-select:focus-visible{outline:2px solid var(--dcp-accent-ink);outline-offset:1px}
 .dcp-lib-meta{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:12px}
-.dcp-lib-list{border:1px solid ${BORDER};border-radius:10px;background:var(--dsw-alias-bg-layer-1,transparent);overflow:hidden}
+.dcp-lib-list{border:1px solid var(--dcp-l2);border-radius:var(--dcp-radius);background:var(--dcp-layer);overflow:hidden}
 .dcp-lib-cols,.dcp-lib-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,190px) minmax(90px,160px) 52px;gap:12px;align-items:center;padding:8px 12px}
-.dcp-lib-cols{font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--dsw-alias-label-tertiary,inherit);padding-top:7px;padding-bottom:7px;border-bottom:1px solid ${BORDER}}
-.dcp-lib-item+.dcp-lib-item{border-top:1px solid ${BORDER}}
+.dcp-lib-cols{font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--dcp-ink-3);background:var(--dcp-surface);border-bottom:1px solid var(--dcp-l1)}
+.dcp-lib-item+.dcp-lib-item{border-top:1px solid var(--dcp-l1)}
 .dcp-lib-row{width:100%;border:0;background:transparent;text-align:left;cursor:pointer;transition:background var(--dcp-dur-fast) var(--dcp-ease)}
-.dcp-lib-row:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.06))}
-.dcp-lib-row:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:-2px}
-.dcp-lib-item[data-open="true"]>.dcp-lib-row{background:var(--dsw-alias-card-fill,rgba(127,127,127,.06))}
+.dcp-lib-row:hover{background:var(--dcp-hover)}
+.dcp-lib-row:focus-visible{outline:2px solid var(--dcp-accent-ink);outline-offset:-2px}
+.dcp-lib-item[data-open="true"]>.dcp-lib-row{background:var(--dcp-sel-bg);box-shadow:inset 2px 0 var(--dcp-sel-ink)}
 .dcp-lib-name{display:flex;flex-direction:column;gap:2px;min-width:0}
 .dcp-lib-title{display:flex;align-items:center;gap:6px;min-width:0}
-.dcp-lib-title>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;font-size:12.5px}
-.dcp-lib-desc{font-size:12px;color:var(--dsw-alias-label-secondary,inherit);overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
-.dcp-lib-src{display:flex;align-items:center;gap:6px;min-width:0;font-size:12px;color:var(--dsw-alias-label-secondary,inherit)}
+.dcp-lib-title>.dcp-item-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:13px}
+.dcp-lib-desc{font-size:13px;line-height:20px;color:var(--dcp-ink-2);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-wrap:pretty}
+.dcp-lib-src{display:flex;align-items:center;gap:6px;min-width:0;font-size:12px;color:var(--dcp-ink-2)}
 .dcp-lib-src>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dcp-lib-groups{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
-.dcp-lib-size{text-align:right;font-size:12px;color:var(--dsw-alias-label-tertiary,inherit);font-variant-numeric:tabular-nums}
-.dcp-detail{display:flex;flex-direction:column;gap:14px;padding:6px 16px 16px;background:var(--dsw-alias-card-fill,rgba(127,127,127,.06));animation:dcp-reveal var(--dcp-dur-fast) var(--dcp-ease-out) 1}
+.dcp-lib-size{text-align:right;font-size:12px;color:var(--dcp-ink-3);font-variant-numeric:tabular-nums}
+.dcp-detail{display:flex;flex-direction:column;gap:14px;padding:12px 16px 16px;background:var(--dcp-surface);animation:dcp-reveal var(--dcp-dur-fast) var(--dcp-ease-out) 1}
 .dcp-detail-desc{max-width:760px}
-.dcp-facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 18px;margin:0;font-size:12.5px}
-.dcp-facts dt{color:var(--dsw-alias-label-secondary,inherit)}
+.dcp-facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 18px;margin:0;font-size:13px;line-height:20px}
+.dcp-facts dt{color:var(--dcp-ink-2)}
 .dcp-facts dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .dcp-path{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
 .dcp-checks{display:flex;flex-wrap:wrap;gap:6px 18px}
 .dcp-checkrow{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .dcp-checkrow[data-disabled="true"]{cursor:default}
-.dcp-checkrow input{margin:0;accent-color:var(--dsw-alias-brand-primary,#3b82f6)}
-.dcp-code{margin:0;max-height:380px;overflow:auto;padding:10px 12px;border-radius:8px;border:1px solid ${BORDER};background:var(--dsw-alias-bg-layer-1,transparent);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.dcp-checkrow input{margin:0;accent-color:var(--dcp-accent)}
+.dcp-code{margin:0;max-height:380px;overflow:auto;padding:10px 12px;border-radius:var(--dcp-control-radius);border:1px solid var(--dcp-l1);background:var(--dcp-surface);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 
 /* tools + MCP */
 .dcp-tools-page{display:flex;flex-direction:column;gap:18px;flex:1;min-height:0}
 .dcp-tools-page>.dcp-budget{flex:none}
-.dcp-subtabs-empty{border-bottom-color:transparent;height:0}
 .dcp-stackwrap{display:flex;flex-direction:column;gap:6px}
-.dcp-stack{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--dsw-alias-interactive-bg-active,rgba(127,127,127,.16));gap:2px}
+.dcp-stack{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--dcp-l1);gap:2px}
 .dcp-stack>span{display:block;height:100%;min-width:3px;transition:width .25s ease}
-.dcp-root [data-kind="builtin"]:is(span,i){background:var(--dsw-alias-chart-system,#8b95a7)}
-.dcp-root [data-kind="plugin"]:is(span,i){background:var(--dsw-alias-chart-messages,#3b82f6)}
-.dcp-root [data-kind="mcp"]:is(span,i){background:var(--dsw-alias-chart-tools,#8b5cf6)}
-.dcp-root [data-kind="other"]:is(span,i){background:var(--dsw-alias-state-idle-primary,rgba(127,127,127,.45))}
+/* The cost chart uses one hue plus neutral shades: two greens in one legend are a trap. */
+.dcp-stack>span,.dcp-legend-item>i{background:var(--dcp-series,var(--dcp-ink-3))}
+:where(.dcp-stack>span,.dcp-legend-item>i)[data-kind="plugin"]{--dcp-series:var(--dcp-card-ink)}
+:where(.dcp-stack>span,.dcp-legend-item>i)[data-kind="mcp"]{--dcp-series:color-mix(in srgb,var(--dcp-ink-3) 70%,var(--dcp-ink))}
+:where(.dcp-stack>span,.dcp-legend-item>i)[data-kind="other"]{--dcp-series:color-mix(in srgb,var(--dcp-ink-3) 40%,var(--dcp-base))}
 .dcp-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px}
 .dcp-legend-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .dcp-legend-item i{display:inline-block;width:8px;height:8px;border-radius:2px}
 .dcp-lib-cols.dcp-tool-row,.dcp-lib-row.dcp-tool-row{grid-template-columns:minmax(0,1fr) minmax(120px,190px) minmax(96px,150px) 52px}
-.dcp-lib-item[data-dim="true"] .dcp-lib-title .dcp-mono{color:var(--dsw-alias-label-tertiary,inherit)}
+.dcp-lib-item[data-dim="true"] .dcp-lib-title .dcp-mono{color:var(--dcp-ink-3)}
 .dcp-prose{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
-.dcp-params{display:flex;flex-direction:column;border:1px solid ${BORDER};border-radius:10px;background:var(--dsw-alias-bg-layer-1,transparent)}
+.dcp-params{display:flex;flex-direction:column;border:1px solid var(--dcp-l2);border-radius:var(--dcp-radius);background:var(--dcp-layer)}
 .dcp-param{display:flex;flex-direction:column;gap:3px;padding:8px 12px}
-.dcp-param+.dcp-param{border-top:1px solid ${BORDER}}
+.dcp-param+.dcp-param{border-top:1px solid var(--dcp-l1)}
 .dcp-param-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .dcp-param-name{font-weight:600}
-.dcp-param-type{color:var(--dsw-alias-label-secondary,inherit);overflow-wrap:anywhere}
-.dcp-param-desc{font-size:12px;color:var(--dsw-alias-label-secondary,inherit)}
-.dcp-tag[data-tone="ok"]{background:color-mix(in srgb,var(--dsw-alias-state-success-primary,#2a9d6f) 13%,transparent);color:var(--dsw-alias-state-success-primary,inherit)}
-.dcp-tag[data-tone="error"]{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#d33) 12%,transparent);color:var(--dsw-alias-state-error-primary,#d33)}
-.dcp-tag[data-tone="off"]{color:var(--dsw-alias-label-tertiary,inherit)}
-.dcp-status-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--dsw-alias-label-tertiary,#999)}
-.dcp-status-dot[data-tone="ok"]{background:var(--dsw-alias-state-success-primary,#2a9d6f)}
-.dcp-status-dot[data-tone="warn"]{background:var(--dsw-alias-state-warn-primary,#d9a400)}
-.dcp-status-dot[data-tone="error"]{background:var(--dsw-alias-state-error-primary,#d33)}
+.dcp-param-type{color:var(--dcp-ink-2);overflow-wrap:anywhere}
+.dcp-param-desc{font-size:12px;color:var(--dcp-ink-2)}
+.dcp-tag[data-tone]{background:color-mix(in srgb,var(--dcp-tone) 10%,var(--dcp-layer));color:var(--dcp-ink-2)}
+.dcp-tag[data-tone="off"]{background:transparent;color:var(--dcp-ink-3)}
+.dcp-status-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--dcp-ink-3)}
+.dcp-status-dot[data-tone="accent"]{background:var(--dcp-accent)}
+.dcp-status-dot[data-tone="ok"]{background:var(--dcp-ok)}
+.dcp-status-dot[data-tone="warn"]{background:var(--dcp-warn)}
+.dcp-status-dot[data-tone="error"]{background:var(--dcp-danger);border-radius:2px}
 .dcp-mcp-view{display:flex;flex-direction:column;gap:12px}
-.dcp-mcp .dcp-mcp-body{border-top:1px solid ${BORDER};padding-top:12px}
+.dcp-mcp .dcp-mcp-body{border-top:1px solid var(--dcp-l1);padding-top:12px}
 .dcp-mcp-tools{max-height:300px}
 .dcp-mcp-connect{padding:3px 10px;flex:none}
 .dcp-mcp-actions{display:flex;gap:8px;flex-wrap:wrap}
 .dcp-mcp-msg{padding:0 12px 10px}
 .dcp-mcp[data-off="true"] .dcp-group-title .dcp-mono{opacity:.6}
-.dcp-mcp .dcp-group-title{flex-wrap:wrap;row-gap:2px}
+.dcp-mcp .dcp-group-title{flex-wrap:wrap;gap:8px}
 .dcp-mcp .dcp-group-title>span:first-child{flex:0 1 auto;min-width:3ch}
+/* Read-only count tiles: informational, never styled as clickable filters. */
+.dcp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dcp-stat{min-width:0;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--dcp-l2);border-radius:var(--dcp-radius);background:var(--dcp-surface)}
+.dcp-stat-top{display:flex;align-items:center;gap:8px}
+.dcp-stat-top>.dcp-icon{color:var(--dcp-ink-3)}
+.dcp-stat[data-tone="accent"] .dcp-stat-top>.dcp-icon{color:var(--dcp-card-ink)}
+.dcp-stat-value{font-size:17px;line-height:24px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.dcp-stat-label,.dcp-stat-hint{font-size:12px;line-height:18px;color:var(--dcp-ink-2)}
+.dcp-group-tag{max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--dcp-l1);background:var(--dcp-surface);color:var(--dcp-ink-2);font-size:12px;line-height:20px;border-radius:6px}
+.dcp-group-glyph{flex:none;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:var(--dcp-surface);color:var(--dcp-ink-3)}
+.dcp-nav-item[aria-current="true"]{background:var(--dcp-sel-bg)}
+.dcp-nav-item[aria-current="true"] .dcp-nav-title{font-weight:600}
+.dcp-nav-item[aria-current="true"] .dcp-group-glyph{background:var(--dcp-base);color:var(--dcp-sel-ink)}
+.dcp-nav-item[aria-current="true"] .dcp-dot[data-preset]{box-shadow:inset 0 0 0 1.5px var(--dcp-sel-ink)}
+.dcp-nav-item[aria-current="true"] .dcp-dot[data-preset="all"]{background:var(--dcp-sel-ink);box-shadow:none}
+.dcp-card-title>.dcp-item-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcp-mcp .dcp-group-row{min-height:64px;gap:8px;padding:6px 12px 6px 8px}
+.dcp-mcp .dcp-group-title>.dcp-mono{font-size:14px}
+.dcp-mcp .dcp-group-sub{margin-top:3px}
+.dcp-mcp .dcp-status-dot{margin:0 3px}
+.dcp-notice{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:18px;padding:2px 7px;border-radius:5px;background:color-mix(in srgb,var(--dcp-tone) 10%,var(--dcp-layer));color:var(--dcp-ink-2)}
+.dcp-notice>.dcp-icon{color:color-mix(in srgb,var(--dcp-tone) 75%,var(--dcp-ink))}
+.dcp-sidebar-icon{display:inline-flex;color:inherit}
+.dcp-pop-row[aria-checked="true"]{background:color-mix(in srgb,var(--dcp-accent) 7%,var(--dcp-layer))}
 /* rescale to the width the page gets */
 @container dcp (max-width:300px){
-  .dcp-group-row{padding-right:8px}
-  .dcp-skill{padding-left:28px}
+  .dcp-stats{grid-template-columns:1fr}
+  .dcp-section{padding:2px 0 8px}
+  .dcp-stat-top{gap:4px}
+  .dcp-stat-top>.dcp-icon{display:none}
 }
 @container dcp (max-width:820px){
   .dcp-cols{grid-template-columns:1fr}
   .dcp-nav{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
   .dcp-nav-label,.dcp-nav-sub{display:none}
-  .dcp-nav-item{width:auto;padding:5px 10px;border:1px solid ${BORDER};border-radius:999px;gap:7px}
-  .dcp-nav-item[aria-current="true"]{border-color:var(--dsw-alias-border-l3,rgba(127,127,127,.35))}
+  .dcp-nav-item{width:auto;padding:5px 10px;border:1px solid var(--dcp-l2);border-radius:999px;gap:7px}
+  .dcp-nav-item[aria-current="true"]{border-color:color-mix(in srgb,var(--dcp-sel-ink) 45%,var(--dcp-base))}
   .dcp-page-head{padding:16px 16px 0}
-  .dcp-page-inner{padding:12px 16px 20px}
+  .dcp-page-inner{padding:var(--dcp-section-gap) 16px 20px}
   .dcp-page-foot-inner{padding:10px 16px}
-  .dcp-lib,.dcp-lib[data-sources="closed"]{grid-template-columns:1fr}
+  .dcp-lib{grid-template-columns:1fr}
   .dcp-facets{display:none}
+  .dcp-facets-open{display:none}
   .dcp-lib-tools .dcp-facets-select{display:block;max-width:none;flex:1 1 100%}
 }
 @container dcp (max-width:640px){
   .dcp-lib-cols{display:none}
-  .dcp-lib-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
-  .dcp-lib-row.dcp-tool-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
-  .dcp-tool-row .dcp-lib-src{grid-column:1/-1}
+  .dcp-lib-row,.dcp-lib-row.dcp-tool-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
   .dcp-lib-size{grid-row:1;grid-column:2}
   .dcp-lib-src,.dcp-lib-groups{grid-column:1/-1}
   .dcp-facts{grid-template-columns:1fr;gap:2px}
   .dcp-facts dd{margin-bottom:6px}
-  .dcp-subtabs{gap:14px}
+  .dcp-sections{gap:14px}
+  .dcp-lib-size::after{content:" tokens";font-size:11px}
 }
 @container dcp (max-width:560px){
   .dcp-grid2{grid-template-columns:1fr}
+  .dcp-stats{gap:6px}
+  .dcp-stat{padding:8px 10px}
+  .dcp-mcp .dcp-group-row{flex-wrap:wrap}
+  .dcp-mcp .dcp-group-toggle{flex-basis:100%}
   .dcp-matches-head .dcp-search{width:100%}
 }
+/* ---- coloured cards ---- */
+/* A card keeps colour the way a Memory note does: a pale wash of the section's hue
+   under a stronger edge of the same hue. Only the small cards are coloured — the
+   list, the sources column and the tables stay neutral, so a page of hundreds of
+   rows is never washed in one colour. */
+.dcp-card,.dcp-stat,.dcp-group{
+  border-color:color-mix(in srgb,var(--dcp-card-ink) 30%,var(--dcp-base));
+  background:color-mix(in srgb,var(--dcp-card-hue) 4%,var(--dcp-base))
+}
+.dcp-card-head{background:color-mix(in srgb,var(--dcp-card-hue) 8%,var(--dcp-base))}
+.dcp-group[data-active="true"]{border-color:color-mix(in srgb,var(--dcp-card-ink) 50%,var(--dcp-base))}
+/* A switched-off server quietly drops out of the group it belongs to. */
+.dcp-group[data-off="true"]{border-color:var(--dcp-l2);background:var(--dcp-layer)}
+/* The opened server body sits on the card, not inside a second one. */
+.dcp-mcp .dcp-detail{background:transparent}
+
 /* ---- composer chip + popover ---- */
-.dcp-chip-btn{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:200px;height:28px;padding:0 4px 0 8px;border:0;border-radius:var(--dsw-radius-sm,6px);background:transparent;color:var(--dsw-alias-label-secondary,inherit);font:inherit;font-size:13px;line-height:20px;font-weight:500;cursor:pointer}
-@media (hover:hover){.dcp-chip-btn:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.1))}}
-.dcp-chip-btn[aria-expanded="true"]{background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.1))}
-.dcp-chip-btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#3b82f6))}
-.dcp-chip-btn:disabled{color:var(--dsw-alias-label-dimmed,#999);cursor:default}
+.dcp-chip-btn{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:200px;height:28px;padding:0 4px 0 8px;border:0;border-radius:var(--dsw-radius-sm,6px);background:transparent;color:var(--dcp-ink-2);font:inherit;font-size:13px;line-height:20px;font-weight:500;cursor:pointer}
+@media (hover:hover){.dcp-chip-btn:hover{background:var(--dcp-hover)}}
+.dcp-chip-btn[aria-expanded="true"]{background:var(--dcp-hover)}
+.dcp-chip-btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--dcp-accent-ink)}
 .dcp-chip-icon{display:inline-flex;flex:none}
 .dcp-chip-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dcp-chip-chev{display:inline-flex;flex:none;color:var(--dsw-alias-label-caption,#999);transition:transform var(--dcp-dur) var(--dcp-ease)}
 .dcp-chip-btn[aria-expanded="true"] .dcp-chip-chev{transform:rotate(180deg)}
-@container (max-width:460px){.dcp-chip-text{display:none}}
-.dcp-pop{position:fixed;z-index:1200;width:304px;max-width:calc(100vw - 16px);display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;background:var(--dsw-specific-menu,var(--dsw-alias-bg-overlay,var(--dsw-alias-bg-layer-1,#fff)));border:1px solid ${BORDER};box-shadow:var(--dsw-elevation-prominent,0 12px 32px rgba(0,0,0,.18));color:var(--dsw-alias-label-primary,inherit);font-size:13px;line-height:1.45;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);animation:dcp-pop-in 120ms ease-out}
+@media (max-width:460px){.dcp-chip-text{display:none}}
+.dcp-pop{position:fixed;z-index:1200;width:304px;max-width:calc(100vw - 16px);display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;background:var(--dsw-specific-menu,var(--dsw-alias-bg-overlay,var(--dsw-alias-bg-layer-1,#fff)));border:1px solid var(--dcp-l2);box-shadow:var(--dsw-elevation-prominent,0 12px 32px rgba(0,0,0,.18));color:var(--dcp-ink);font-size:13px;line-height:1.45;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);animation:dcp-pop-in 120ms ease-out}
 @keyframes dcp-pop-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .dcp-pop *,.dcp-pop *::before,.dcp-pop *::after{box-sizing:border-box}
-.dcp-pop button{font:inherit;color:inherit}
+.dcp-pop :where(button){font:inherit;color:inherit}
 .dcp-pop-head{display:flex;align-items:baseline;gap:8px}
 .dcp-pop-title{flex:1;font-weight:600}
-.dcp-pop-stat{font-size:12px;color:var(--dsw-alias-label-secondary,inherit);font-variant-numeric:tabular-nums}
+.dcp-pop-stat{font-size:12px;color:var(--dcp-ink-2);font-variant-numeric:tabular-nums}
 .dcp-pop-list{display:flex;flex-direction:column;gap:2px;margin:0 -4px}
 .dcp-pop-row{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:7px 8px;border-radius:8px;cursor:pointer}
-.dcp-pop-row:hover:not(:disabled){background:var(--dsw-alias-interactive-bg-hover,rgba(127,127,127,.08))}
+.dcp-pop-row:hover:not(:disabled){background:var(--dcp-hover)}
 .dcp-pop-row:disabled{cursor:default;opacity:.6}
-.dcp-pop-row:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:-2px}
-.dcp-check{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;border:1.5px solid var(--dsw-alias-border-l4,var(--dsw-alias-label-tertiary,#999));color:transparent;transition:background .12s,border-color .12s}
-.dcp-check[data-checked="true"]{background:var(--dsw-alias-brand-primary,#3b82f6);border-color:var(--dsw-alias-brand-primary,#3b82f6);color:var(--dsw-alias-label-primary-foreground,#fff)}
+.dcp-pop-row:focus-visible{outline:2px solid var(--dcp-accent-ink);outline-offset:-2px}
+.dcp-check{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;border:1.5px solid var(--dcp-l2);color:transparent;transition:background var(--dcp-dur-fast) var(--dcp-ease),border-color var(--dcp-dur-fast) var(--dcp-ease)}
+.dcp-check[data-checked="true"]{background:color-mix(in srgb,var(--dcp-accent) 12%,var(--dcp-layer));border-color:var(--dcp-accent-ink);color:var(--dcp-ink)}
 .dcp-check[aria-busy="true"]{opacity:.5}
 .dcp-pop-row[data-kind="preset"] .dcp-check{border-radius:50%}
 .dcp-pop-row[data-kind="preset"]+.dcp-pop-row[data-kind="set"],.dcp-pop-row[data-kind="set"]+.dcp-pop-row[data-kind="preset"]{margin-top:5px;position:relative}
-.dcp-pop-row[data-kind="preset"]+.dcp-pop-row[data-kind="set"]::before,.dcp-pop-row[data-kind="set"]+.dcp-pop-row[data-kind="preset"]::before{content:"";position:absolute;left:8px;right:8px;top:-3px;border-top:1px solid ${BORDER}}
+.dcp-pop-row[data-kind="preset"]+.dcp-pop-row[data-kind="set"]::before,.dcp-pop-row[data-kind="set"]+.dcp-pop-row[data-kind="preset"]::before{content:"";position:absolute;left:8px;right:8px;top:-3px;border-top:1px solid var(--dcp-l1)}
 .dcp-pop-row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .dcp-pop-row-title{display:flex;align-items:center;gap:6px;font-weight:500;min-width:0}
 .dcp-pop-row-title>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dcp-pop-row-sub{font-size:12px;color:var(--dsw-alias-label-secondary,inherit);font-variant-numeric:tabular-nums}
-.dcp-pop-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid ${BORDER};padding-top:8px;margin:0 -12px -4px;padding-left:12px;padding-right:12px}
+.dcp-pop-row-sub{font-size:12px;color:var(--dcp-ink-2);font-variant-numeric:tabular-nums}
+.dcp-pop-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--dcp-l1);padding-top:8px;margin:0 -12px -4px;padding-left:12px;padding-right:12px}
 .dcp-pop .dcp-meter{height:4px}
 @media (prefers-reduced-motion:reduce){.dcp-root *,.dcp-pop,.dcp-pop *{transition:none!important;animation:none!important}}
 `
-
-    /** Styles are installed once per document by apply(); views render nothing for them. */
-    function Style() {
-      return null
-    }
 
     // ---- icons (16px line icons, currentColor) --------------------------------
 
@@ -993,6 +1102,8 @@ window.__ModuleLoader__.load({
     const TrashIcon = () => h(Icon, { size: 14, d: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3' })
     const ArrowIcon = () => h(Icon, { size: 14, d: 'M5 12h14m-6-6 6 6-6 6' })
     const InfoIcon = () => h(Icon, { size: 14 }, h('circle', { cx: 12, cy: 12, r: 9 }), h('path', { d: 'M12 11v5M12 8h.01' }))
+    const WarningIcon = () => h(Icon, { size: 14, d: 'M12 3 2 21h20L12 3ZM12 9v5M12 17h.01' })
+    const ErrorIcon = () => h(Icon, { size: 14 }, h('circle', { cx: 12, cy: 12, r: 9 }), h('path', { d: 'm9 9 6 6m0-6-6 6' }))
 
     function PanelIcon({ size }) {
       const s = typeof size === 'number' ? size : 16
@@ -1019,7 +1130,7 @@ window.__ModuleLoader__.load({
 
     function Callout({ tone, children }) {
       return h('div', { className: 'dcp-callout', 'data-tone': tone },
-        h(InfoIcon), h('div', { className: 'dcp-callout-body' }, children))
+        h(tone === 'error' ? ErrorIcon : tone === 'warn' ? WarningIcon : InfoIcon), h('div', { className: 'dcp-callout-body' }, children))
     }
 
     function SearchBox({ value, onChange, placeholder }) {
@@ -1028,16 +1139,45 @@ window.__ModuleLoader__.load({
         h('input', { className: 'dcp-input', type: 'search', placeholder, 'aria-label': placeholder, value, onChange: event => onChange(event.target.value) }))
     }
 
+    const SECTION_PATHS = {
+      skills: 'M12 3 3 7.5 12 12l9-4.5L12 3ZM3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5',
+      tools: 'm14 6 4 4M3 21l6-6M14 3a6 6 0 0 0-7 7l-4 4 7 7 4-4a6 6 0 0 0 7-7l-4 4-7-7 4-4Z',
+      mcp: 'M5 5h14v5H5zM5 14h14v5H5zM8 7.5h.01M8 16.5h.01M12 10v4',
+    }
+
+    function StatTiles({ items }) {
+      return h('div', { className: 'dcp-stats' }, items.map(item => h('div', {
+        key: item.label, className: 'dcp-stat', 'data-tone': item.tone, title: item.hint,
+      }, h('div', { className: 'dcp-stat-top' },
+        h(Icon, { size: 16, d: SECTION_PATHS[item.icon] ?? 'M9 3 7 21M17 3l-2 18M3 9h18M3 15h18' }),
+        h('span', { className: 'dcp-stat-value' }, item.value)),
+      h('span', { className: 'dcp-stat-label' }, item.label),
+      item.hint ? h('span', { className: 'dcp-stat-hint' }, item.hint) : null)))
+    }
+
+    /** Arrow/Home/End keys move the current tab, and roving focus follows it. */
+    function navigateTabs(event, keys, current, onChange) {
+      const index = keys.indexOf(current)
+      let next
+      if (event.key === 'ArrowRight') next = (index + 1) % keys.length
+      else if (event.key === 'ArrowLeft') next = (index + keys.length - 1) % keys.length
+      else if (event.key === 'Home') next = 0
+      else if (event.key === 'End') next = keys.length - 1
+      else return
+      event.preventDefault()
+      onChange?.(keys[next])
+      event.currentTarget.parentElement?.querySelectorAll('[role="tab"]:not(:disabled)')[next]?.focus()
+    }
+
     const SECTIONS = ['skills', 'tools', 'mcp']
     function SectionTabs({ t, value = 'skills', onChange }) {
-      const soon = key => h('button', { type: 'button', className: 'dcp-section', role: 'tab', 'aria-selected': 'false', 'aria-disabled': 'true', disabled: true, title: t('section.soon'), key },
-        t(`section.${key}`))
-      return h('div', { className: 'dcp-sections', role: 'tablist' },
+      return h('div', { className: 'dcp-sections', role: 'tablist', 'aria-label': t('title') },
         ...SECTIONS.map(key => h('button', {
-          key, type: 'button', className: 'dcp-section', role: 'tab', 'aria-selected': value === key ? 'true' : 'false',
+          key, type: 'button', className: 'dcp-section', 'data-section': key, role: 'tab', 'aria-selected': value === key ? 'true' : 'false',
+          tabIndex: value === key ? 0 : -1,
+          onKeyDown: event => navigateTabs(event, SECTIONS, value, onChange),
           onClick: () => onChange?.(key),
-        }, t(`section.${key}`))),
-        soon('prompt'))
+        }, h(Icon, { size: 14, d: SECTION_PATHS[key] }), t(`section.${key}`))))
     }
 
     function Meter({ part, whole, label }) {
@@ -1045,21 +1185,14 @@ window.__ModuleLoader__.load({
         h('span', { style: { width: `${percent(part, whole)}%` } }))
     }
 
-    function SkillRows({ skills, t, limit, onMore, dim = true }) {
-      const shown = limit === undefined ? skills : skills.slice(0, limit)
-      return [
-        ...shown.map(skill => h('li', {
-          key: skill.name,
-          className: 'dcp-skill',
-          'data-hidden': dim && skill.hidden ? 'true' : 'false',
-          title: skill.origin ? `${skill.description}\n\n${t('tip.source', { source: originText(skill.origin, t) })}` : skill.description,
-        },
-          h('span', { className: 'dcp-skill-name dcp-mono' }, skill.name),
-          h('span', { className: 'dcp-skill-tokens' }, `~${formatTokens(skill.tokens)}`))),
-        shown.length < skills.length
-          ? h('li', { key: '__more' }, h('button', { type: 'button', className: 'dcp-more', onClick: onMore }, t('showAll', { count: skills.length })))
-          : null,
-      ]
+    function SkillRows({ skills, t }) {
+      return skills.map(skill => h('li', {
+        key: skill.name,
+        className: 'dcp-skill',
+        title: skill.origin ? `${skill.description}\n\n${t('tip.source', { source: originText(skill.origin, t) })}` : skill.description,
+      },
+        h('span', { className: 'dcp-skill-name dcp-mono' }, skill.name),
+        h('span', { className: 'dcp-skill-tokens' }, `~${formatTokens(skill.tokens)}`)))
     }
 
     // ---- helpers shared by the page and the composer chip -----------------------
@@ -1068,6 +1201,8 @@ window.__ModuleLoader__.load({
       return typeof props.t === 'function' ? props.t : bound
     }
 
+    /** Section the page opens on next (set by the composer chip's links). */
+    let pendingSection = null
     /** Pages listening for "open on this section" requests. */
     const sectionListeners = new Set()
     function pageOpener(ctx) {
@@ -1167,10 +1302,18 @@ window.__ModuleLoader__.load({
       const origin = skill.origin ?? { kind: 'other' }
       const folder = FOLDER_KINDS.includes(origin.kind)
 
+      // "Copied" reverts after a moment; the timer is cleared if the detail closes first.
+      useEffect(() => {
+        if (!copied) return undefined
+        const timer = setTimeout(() => setCopied(false), 1500)
+        return () => clearTimeout(timer)
+      }, [copied])
+
       const toggleBody = () => {
         const next = !showBody
         setShowBody(next)
         if (next && body === null) {
+          setError(null)
           call('skills/detail', { name: skill.name }).then(value => { setBody(value); setError(null) }, err => setError(err.message))
         }
       }
@@ -1196,7 +1339,7 @@ window.__ModuleLoader__.load({
           h('span', { className: 'dcp-mono' }, skill.path),
           h('button', {
             type: 'button', className: 'dcp-link',
-            onClick: () => copyText(skill.path).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) }, () => {}),
+            onClick: () => copyText(skill.path).then(() => setCopied(true), () => {}),
           }, copied ? t('d.copied') : t('d.copy'))))
       }
       fact('provider', t('d.provider'), h('span', { className: 'dcp-mono' }, `${skill.provider ?? '?'} · ${skill.source ?? '?'}`))
@@ -1232,7 +1375,7 @@ window.__ModuleLoader__.load({
           showBody && body !== null ? h('pre', { className: 'dcp-code dcp-mono' }, body.content) : null))
     }
 
-    /** Sources column: its own scroll axis and a fold control, shared by both list views. */
+    // Fold controls of the sources column, shared by both list views.
     const FoldIcon = () => h(Icon, { size: 14, d: 'm14 6-6 6 6 6' })
     const UnfoldIcon = () => h(Icon, { size: 14, d: 'm10 6 6 6-6 6' })
 
@@ -1282,11 +1425,11 @@ window.__ModuleLoader__.load({
       const hidden = foldable && folded && !active
       return [
         h('button', {
-          key: `row:${kind}`, type: 'button', className: 'dcp-facet dcp-facet-kind', onClick: foldable ? onFold : undefined,
+          key: `row:${kind}`, type: 'button', className: 'dcp-facet dcp-facet-kind', 'data-kind': kind, onClick: foldable ? onFold : undefined,
           'aria-expanded': foldable ? (hidden ? 'false' : 'true') : undefined, 'aria-controls': foldable ? id : undefined,
           title: foldable ? t(hidden ? 'lib.groupOpen' : 'lib.groupFold', { label }) : title,
-        }, h(KindIcon, { kind }), h('span', { className: 'dcp-facet-label' }, label), h('span', { className: 'dcp-facet-n' }, count)),
-        h('div', { key: `entries:${kind}`, className: 'dcp-fold', 'data-open': hidden ? 'false' : 'true' },
+        }, foldable ? h(Chevron, { size: 12, className: 'dcp-icon dcp-chev', 'data-open': hidden ? 'false' : 'true' }) : h('span', { className: 'dcp-chev-gap' }), h(KindIcon, { kind }), h('span', { className: 'dcp-facet-label' }, label), h('span', { className: 'dcp-facet-n' }, count)),
+        h('div', { key: `entries:${kind}`, className: 'dcp-fold', 'data-kind': kind, 'data-open': hidden ? 'false' : 'true' },
           h('div', { id, className: 'dcp-facet-entries' }, ...entries)),
       ]
     }
@@ -1310,11 +1453,12 @@ window.__ModuleLoader__.load({
     }
 
     /** One source entry in the column: label, count and an optional side note. */
-    function sourceEntry({ key, label, count, note, title, current, onPick, empty }) {
+    function sourceEntry({ key, label, count, note, title, current, onPick, empty, kind }) {
       return h('button', {
         key,
         type: 'button',
         className: 'dcp-facet',
+        'data-kind': kind,
         'aria-current': current === key ? 'true' : 'false',
         ...(empty ? { 'data-empty': count === 0 ? 'true' : 'false' } : {}),
         title,
@@ -1332,7 +1476,7 @@ window.__ModuleLoader__.load({
      * supplies its kinds' labels and hints and its entries' notes and tooltips.
      */
     function SourcesColumn({ t, facets, current, onPick, folds, onFold, headRef, allCount, allNote, empty }) {
-      const entry = (key, label, count, note, title) => sourceEntry({ key, label, count, note, title, current, onPick, empty })
+      const entry = (key, label, count, note, title, kind) => sourceEntry({ key, label, count, note, title, current, onPick, empty, kind })
       return h('nav', { className: 'dcp-facets', id: 'dcp-sources', 'aria-label': t('lib.sources') },
         h(SourcesHead, { t, onFold, buttonRef: headRef }),
         entry('all', t('lib.allSources'), allCount, allNote),
@@ -1345,7 +1489,7 @@ window.__ModuleLoader__.load({
           current,
           folded: folds.folded(bucket.kind),
           onFold: () => folds.toggle(bucket.kind),
-          entries: bucket.entries.map(item => entry(item.key, item.label, item.count, item.note, item.title)),
+          entries: bucket.entries.map(item => entry(item.key, item.label, item.count, item.note, item.title, bucket.kind)),
         })))
     }
 
@@ -1384,7 +1528,7 @@ window.__ModuleLoader__.load({
           const ids = memberOf.get(skill.name) ?? []
           if (group === 'none' && ids.length > 0) return false
           if (group !== 'any' && group !== 'none' && !ids.includes(group)) return false
-          return needle === '' || skill.name.includes(needle) || skill.description.toLowerCase().includes(needle)
+          return needle === '' || skill.name.toLowerCase().includes(needle) || skill.description.toLowerCase().includes(needle)
         })
         if (sort === 'source') list.sort(bySource(t))
         else if (sort === 'tokens') list.sort((x, y) => (y.tokens - x.tokens) || x.name.localeCompare(y.name))
@@ -1438,16 +1582,16 @@ window.__ModuleLoader__.load({
         const tags = []
         if (!skill.model) tags.push(h('span', { key: 'u', className: 'dcp-tag' }, t('tag.userOnly')))
         else if (!skill.user) tags.push(h('span', { key: 'm', className: 'dcp-tag' }, t('tag.modelOnly')))
-        if (skill.shadows) tags.push(h('span', { key: 's', className: 'dcp-tag', 'data-tone': 'warn' }, t('tag.wins')))
+        if (skill.shadows) tags.push(h('span', { key: 's', className: 'dcp-tag' }, t('tag.wins')))
         return h('div', { key: skill.name, className: 'dcp-lib-item', role: 'listitem', 'data-open': open ? 'true' : 'false' },
           h('button', { type: 'button', className: 'dcp-lib-row', 'aria-expanded': open ? 'true' : 'false', onClick: () => setOpenName(open ? null : skill.name) },
             h('span', { className: 'dcp-lib-name' },
-              h('span', { className: 'dcp-lib-title' }, h('span', { className: 'dcp-mono' }, skill.name), ...tags),
+              h('span', { className: 'dcp-lib-title' }, h(Chevron, { className: 'dcp-icon dcp-chev', 'data-open': open ? 'true' : 'false' }), h('span', { className: 'dcp-mono dcp-item-name', title: skill.name }, skill.name), ...tags),
               h('span', { className: 'dcp-lib-desc' }, skill.description)),
             h('span', { className: 'dcp-lib-src', title: originText(skill.origin, t) }, h(KindIcon, { kind: skill.origin?.kind ?? 'other' }), h('span', null, originLabel(skill.origin, t))),
             h('span', { className: 'dcp-lib-groups' }, ids.length === 0
-              ? h('span', { className: 'dcp-faint' }, '—')
-              : ids.map(id => h('span', { key: id, className: 'dcp-tag' }, groupTitle(draft.find(set => set.id === id) ?? { id })))),
+              ? h('span', { className: 'dcp-tag', title: t('metric.ungrouped.hint') }, t('lib.group.none'))
+              : ids.map(id => h('span', { key: id, className: 'dcp-tag dcp-group-tag' }, groupTitle(draft.find(set => set.id === id) ?? { id })))),
             h('span', { className: 'dcp-lib-size' }, skill.model ? `~${formatTokens(skill.tokens)}` : '—')),
           open ? h(SkillDetail, { skill, t, ids, draft, editable, onToggle: toggle, data }) : null)
       })
@@ -1473,8 +1617,6 @@ window.__ModuleLoader__.load({
 
     const TOOL_KINDS = ['builtin', 'plugin', 'mcp', 'other']
     const LAYERS = ['profile', 'preset', 'agent']
-    /** Section the page opens on next (set by the composer chip's links). */
-    let pendingSection = null
 
     function toolOriginLabel(origin, t) {
       if (origin === undefined || origin === null) return ''
@@ -1545,9 +1687,11 @@ window.__ModuleLoader__.load({
 
     function ToolsSummary({ data, t }) {
       return h('section', { className: 'dcp-budget', 'aria-label': t('section.tools') },
-        h('div', { className: 'dcp-budget-head' },
-          h('span', { className: 'dcp-budget-value' }, t('tools.summary', { count: data.total.count, tokens: formatTokens(data.total.tokens) })),
-          data.sent ? h('span', { className: 'dcp-budget-tokens' }, t('tools.sent', { count: data.sent.count, tokens: formatTokens(data.sent.tokens) })) : null),
+        h(StatTiles, { items: [
+          { label: t('metric.tools'), value: data.total.count, icon: 'tools', tone: 'accent' },
+          { label: t('metric.tokens'), value: `~${formatTokens(data.total.tokens)}`, tone: 'off', hint: t('metric.tokens.hint') },
+          { label: t('metric.sent'), value: data.sent?.count ?? '—', tone: 'off', hint: data.sent ? t('budget.tokens', { tokens: formatTokens(data.sent.tokens) }) : t('metric.noRequest') },
+        ] }),
         h(StackBar, { parts: kindTotals(data.tools), t }))
     }
 
@@ -1587,9 +1731,9 @@ window.__ModuleLoader__.load({
 
     function ToolTags({ tool, t }) {
       const tags = []
-      if (tool.hidden) tags.push(h('span', { key: 'h', className: 'dcp-tag', 'data-tone': 'warn' }, t('tag.hidden')))
+      if (tool.hidden) tags.push(h('span', { key: 'h', className: 'dcp-tag' }, t('tag.hidden')))
       else if (tool.sent === false) tags.push(h('span', { key: 'n', className: 'dcp-tag' }, t('tag.notSent')))
-      if (tool.shadows) tags.push(h('span', { key: 's', className: 'dcp-tag', 'data-tone': 'warn' }, t('tag.replaces')))
+      if (tool.shadows) tags.push(h('span', { key: 's', className: 'dcp-tag' }, t('tag.replaces')))
       return tags
     }
 
@@ -1599,7 +1743,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dcp-param-head', role: 'cell' },
           h('span', { className: 'dcp-mono dcp-param-name' }, row.name),
           h('span', { className: 'dcp-mono dcp-param-type' }, row.type),
-          h('span', { className: 'dcp-tag', 'data-tone': row.required ? 'accent' : undefined }, row.required ? t('td.required') : t('td.optional')),
+          h('span', { className: 'dcp-tag' }, row.required ? t('td.required') : t('td.optional')),
           row.default !== undefined ? h('span', { className: 'dcp-faint dcp-mono' }, t('td.default', { value: row.default })) : null,
           row.nested ? h('span', { className: 'dcp-faint' }, t('td.nested')) : null),
         row.description ? h('div', { className: 'dcp-param-desc', role: 'cell' }, row.description) : null)))
@@ -1657,7 +1801,7 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'dcp-lib-item', role: 'listitem', 'data-open': open ? 'true' : 'false', 'data-dim': tool.hidden ? 'true' : 'false' },
         h('button', { type: 'button', className: 'dcp-lib-row dcp-tool-row', 'aria-expanded': open ? 'true' : 'false', onClick: onOpen },
           h('span', { className: 'dcp-lib-name' },
-            h('span', { className: 'dcp-lib-title' }, h('span', { className: 'dcp-mono' }, tool.name), ...ToolTags({ tool, t })),
+            h('span', { className: 'dcp-lib-title' }, h(Chevron, { className: 'dcp-icon dcp-chev', 'data-open': open ? 'true' : 'false' }), h('span', { className: 'dcp-mono dcp-item-name', title: tool.name }, tool.name), ...ToolTags({ tool, t })),
             h('span', { className: 'dcp-lib-desc' }, tool.description)),
           h('span', { className: 'dcp-lib-src', title: toolOriginText(tool.origin, t) }, h(KindIcon, { kind: tool.origin?.kind ?? 'other' }), h('span', null, toolOriginLabel(tool.origin, t))),
           h('span', { className: 'dcp-lib-src', title: t(`layer.${tool.layer}.hint`, { preset: data.agentPreset ?? 'default' }) }, h('span', null, h(LayerText, { tool, data, t }))),
@@ -1732,16 +1876,17 @@ window.__ModuleLoader__.load({
 
     function statusTone(state) {
       if (state === 'connected') return 'ok'
-      if (state === 'connecting' || state === 'reconnecting') return 'warn'
-      if (state === 'failed' || state === 'waiting-credentials') return 'error'
+      if (state === 'connecting' || state === 'reconnecting') return 'accent'
+      if (state === 'waiting-credentials') return 'warn'
+      if (state === 'failed') return 'error'
       return 'off'
     }
 
     const MCP_TRANSITIONAL = new Set(['connecting', 'reconnecting'])
 
-    function McpServerCard({ server, t, open, onToggle, busy, failure, notice, onAction }) {
+    function McpServerCard({ server, t, open, onToggle, busy, failure, notice, loginUrl, onAction }) {
       // While a connect or turn-on is in flight, show it as connecting rather than the stale state.
-      const status = busy === 'connect' || busy === 'enable' ? { state: 'connecting' } : server.status ?? { state: 'unknown' }
+      const status = busy === 'restart' || busy === 'enable' ? { state: 'connecting' } : server.status ?? { state: 'unknown' }
       const control = server.control ?? { enabled: true, toggle: false, connect: false }
       const visible = server.tools.filter(tool => !tool.hidden)
       const statusText = [t(`mcp.s.${status.state}`) || status.state]
@@ -1761,15 +1906,14 @@ window.__ModuleLoader__.load({
       if (status.nextRetryAtMs) fact('retry', t('mcp.nextRetry'), whenText(status.nextRetryAtMs, t))
       const reason = status.reason ? t(`mcp.reason.${status.reason}`) : ''
 
-      // Connect is offered in the row whenever the server should be running but is not connected.
+      // Restart is offered in the row whenever the server should be running but is not connected.
       const canConnect = control.connect && busy === undefined
       const rowConnect = canConnect && status.state !== 'connected' && status.state !== 'connecting'
-      const connectLabel = status.state === 'reconnecting' ? t('mcp.retryNow') : status.state === 'connected' ? t('mcp.reconnect') : t('mcp.connect')
       const connectButton = (extra) => h('button', {
-        type: 'button', className: `dcp-btn${extra ?? ''}`, disabled: !canConnect, onClick: () => onAction(server.name, 'connect'),
-      }, connectLabel)
+        type: 'button', className: `dcp-btn${extra ?? ''}`, disabled: !canConnect || server.auth?.phase === 'pending', onClick: () => onAction(server.name, 'restart'),
+      }, t('mcp.restart'))
 
-      return h('div', { className: 'dcp-group dcp-mcp', 'data-active': status.state === 'connected' ? 'true' : 'false', 'data-off': control.enabled ? 'false' : 'true' },
+      return h('div', { className: 'dcp-group dcp-mcp', 'data-tone': statusTone(status.state), 'data-active': status.state === 'connected' ? 'true' : 'false', 'data-off': control.enabled ? 'false' : 'true' },
         h('div', { className: 'dcp-group-row' },
           h('button', { type: 'button', className: 'dcp-group-toggle', 'aria-expanded': open ? 'true' : 'false', onClick: onToggle },
             h(Chevron, { 'data-open': open ? 'true' : 'false', className: 'dcp-icon dcp-chev' }),
@@ -1778,6 +1922,11 @@ window.__ModuleLoader__.load({
               h('span', { className: 'dcp-group-title' }, h('span', { className: 'dcp-mono' }, server.name), h('span', { className: 'dcp-tag', 'data-tone': statusTone(status.state) }, statusText.join(' · '))),
               h('span', { className: 'dcp-group-sub' }, busy !== undefined ? t(`mcp.busy.${busy}`)
                 : visible.length > 0 ? t('mcp.tools', { count: visible.length, tokens: formatTokens(server.tokens) }) : t('mcp.noTools')))),
+          server.auth?.available ? h('button', {
+            type: 'button', className: 'dcp-btn dcp-mcp-connect',
+            disabled: busy !== undefined,
+            onClick: () => onAction(server.name, 'login'),
+          }, t('mcp.login')) : null,
           rowConnect ? connectButton(' dcp-mcp-connect') : null,
           control.toggle ? h(Switch, {
             checked: control.enabled,
@@ -1788,11 +1937,18 @@ window.__ModuleLoader__.load({
           }) : null),
         failure ? h('div', { className: 'dcp-mcp-msg' }, h(Callout, { tone: 'error' }, failure)) : null,
         notice ? h('div', { className: 'dcp-mcp-msg' }, h(Callout, { tone: 'info' }, notice)) : null,
+        loginUrl && !['success', 'failed'].includes(server.auth?.phase) ? h('div', { className: 'dcp-mcp-msg' },
+          h('a', { className: 'dcp-btn', href: loginUrl, target: '_blank', rel: 'noopener noreferrer' }, t('mcp.login.open'))) : null,
+        server.auth?.phase && server.auth.phase !== 'idle' ? h('div', { className: 'dcp-mcp-msg' },
+          h(Callout, { tone: server.auth.phase === 'failed' ? 'error' : server.auth.phase === 'success' ? 'ok' : 'info' }, t(`mcp.login.${server.auth.phase}`))) : null,
         open ? h('div', { className: 'dcp-detail dcp-mcp-body' },
           !control.enabled ? h('div', { className: 'dcp-muted' }, t('mcp.offHint')) : null,
           control.enabled && (reason || status.lastError) ? h(Callout, { tone: statusTone(status.state) === 'error' ? 'error' : 'warn' },
             reason ? h('div', null, reason) : null,
             status.lastError ? h('div', null, h('strong', null, `${t('mcp.error')}: `), h('span', { className: 'dcp-mono' }, status.lastError)) : null) : null,
+          /401|invalid_token|unauthori[sz]ed|authorization/iu.test(status.lastError ?? '') ? h(Callout, { tone: 'warn' }, t('mcp.login.authError')) : null,
+          server.auth?.note ? h('div', { className: 'dcp-muted' }, t(`mcp.login.${server.auth.note}`)) : null,
+          server.auth?.available ? h('div', { className: 'dcp-faint' }, t('mcp.login.scope')) : null,
           status.state === 'waiting-credentials' ? h('div', { className: 'dcp-muted' }, t('mcp.credHint')) : null,
           status.derived ? h('div', { className: 'dcp-faint' }, t('mcp.statusUnknown')) : null,
           h('dl', { className: 'dcp-facts' }, ...facts),
@@ -1800,7 +1956,7 @@ window.__ModuleLoader__.load({
           control.note ? h('div', { className: 'dcp-faint' }, t(`mcp.note.${control.note}`)) : null,
           server.tools.length > 0 ? h('div', { className: 'dcp-field' },
             h('div', { className: 'dcp-label' }, t('mcp.toolsHead')),
-            h('ul', { className: 'dcp-preview dcp-mcp-tools', style: { listStyle: 'none', margin: 0 } }, server.tools.map(tool => h('li', {
+            h('ul', { className: 'dcp-preview dcp-mcp-tools' }, server.tools.map(tool => h('li', {
               key: tool.name, className: 'dcp-skill', 'data-hidden': tool.hidden ? 'true' : 'false', title: tool.description,
             }, h('span', { className: 'dcp-skill-name dcp-mono' }, tool.raw ?? tool.name), h('span', { className: 'dcp-skill-tokens' }, `~${formatTokens(tool.tokens)}`))))) : null) : null)
     }
@@ -1811,29 +1967,42 @@ window.__ModuleLoader__.load({
       const [busy, setBusy] = useState({})
       const [failures, setFailures] = useState({})
       const [notices, setNotices] = useState({})
-      const [pollUntil, setPollUntil] = useState(0)
+      const [loginLinks, setLoginLinks] = useState({})
+      const [pollUntil, setPollUntil] = useState(Date.now() + 45_000)
 
-      // After an action, follow the status until no server is still connecting (at most 45 s).
-      const transitional = data !== null && data.servers.some(server => MCP_TRANSITIONAL.has(server.status?.state))
+      // Reopened pages also follow an unfinished login; the Host owns its deadline.
+      const loginUntil = data?.servers.reduce((until, server) => server.auth?.phase === 'pending' ? Math.max(until, server.auth.until ?? 0) : until, 0) ?? 0
+      const transitional = data !== null && data.servers.some(server => MCP_TRANSITIONAL.has(server.status?.state) || server.auth?.phase === 'pending' || server.auth?.note === 'checking')
       useEffect(() => {
-        if (loading || Date.now() >= pollUntil || (!transitional && Object.keys(busy).length === 0)) return undefined
+        if (loading || Date.now() >= Math.max(pollUntil, loginUntil) || (!transitional && Object.keys(busy).length === 0)) return undefined
         const timer = setTimeout(reload, 1500)
         return () => clearTimeout(timer)
       // eslint-disable-next-line react-hooks/exhaustive-deps
       }, [data, loading, pollUntil, busy])
 
       const act = (name, action) => {
+        if (action === 'login') setLoginLinks(state => { const next = { ...state }; delete next[name]; return next })
         setBusy(state => ({ ...state, [name]: action }))
         setFailures(state => { const next = { ...state }; delete next[name]; return next })
         setNotices(state => { const next = { ...state }; delete next[name]; return next })
-        call('mcp/set', { name, action }).then(result => {
+        const operation = action === 'login' ? call('mcp/login', { name }) : call('mcp/set', { name, action })
+        operation.then(result => {
+          if (action === 'login') {
+            const url = new URL(result?.url)
+            if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error(t('mcp.login.failed'))
+            setLoginLinks(state => ({ ...state, [name]: url.href }))
+            // Desktop opens HTTP(S) in the system browser and intentionally returns
+            // null. Ordinary browsers may block this async open; a real anchor below
+            // always provides a fresh user gesture without requiring a popup handle.
+            try { window.open(url.href, '_blank', 'noopener,noreferrer') } catch { /* use the explicit login link */ }
+          }
           if (result?.restart) setNotices(state => ({ ...state, [name]: t('mcp.saved.restart') }))
           if (action !== 'disable') setOpen(state => ({ ...state, [name]: true }))
-        }, err => {
+        }).catch(err => {
           setFailures(state => ({ ...state, [name]: err.message }))
         }).finally(() => {
           setBusy(state => { const next = { ...state }; delete next[name]; return next })
-          setPollUntil(Date.now() + 45_000)
+          setPollUntil(Date.now() + (action === 'login' ? 10 * 60_000 : 45_000))
           reload()
         })
       }
@@ -1847,23 +2016,27 @@ window.__ModuleLoader__.load({
       const tokens = data.servers.reduce((sum, server) => sum + server.tokens, 0)
       const controllable = data.servers.some(server => server.control?.toggle || server.control?.connect)
       return h('div', { className: 'dcp-mcp-view' },
-        h('div', { className: 'dcp-budget-head' },
-          h('span', { className: 'dcp-muted', style: { flex: 1, minWidth: 0 } }, t('mcp.summary', { count: data.servers.length, tools, tokens: formatTokens(tokens), all: formatTokens(data.total.tokens) })),
-          h('button', { type: 'button', className: 'dcp-link', style: { flex: 'none' }, disabled: loading, onClick: reload }, t('mcp.refresh'))),
+        h(StatTiles, { items: [
+          { label: t('metric.servers'), value: data.servers.length, icon: 'mcp', tone: 'accent', hint: t('metric.connected', { count: data.servers.filter(server => server.status?.state === 'connected').length }) },
+          { label: t('metric.tools'), value: tools, icon: 'tools', tone: 'off' },
+          { label: t('metric.tokens'), value: `~${formatTokens(tokens)}`, tone: 'off', hint: t('metric.tokens.hint') },
+        ] }),
         data.total.tokens > 0 ? h(Meter, { part: tokens, whole: data.total.tokens, label: t('section.mcp') }) : null,
+        h('div', { className: 'dcp-lib-tools' },
+          h('button', { type: 'button', className: 'dcp-btn', disabled: loading, onClick: reload }, t('mcp.refresh'))),
         error !== null ? h('div', { className: 'dcp-error' }, error) : null,
         data.servers.length === 0
           ? h('div', { className: 'dcp-empty dcp-muted' }, t('mcp.empty'))
           : h('div', { className: 'dcp-groups' }, data.servers.map(server => h(McpServerCard, {
             key: server.name, server, t,
-            busy: busy[server.name], failure: failures[server.name], notice: notices[server.name], onAction: act,
+            busy: busy[server.name], failure: failures[server.name], notice: notices[server.name], loginUrl: loginLinks[server.name], onAction: act,
             open: open[server.name] ?? (data.servers.length <= 3),
             onToggle: () => setOpen(state => ({ ...state, [server.name]: !(state[server.name] ?? (data.servers.length <= 3)) })),
           }))),
         controllable ? h('div', { className: 'dcp-faint' }, t('mcp.scope')) : null)
     }
 
-    function makePage(ctx, bound) {
+    function makePage(bound) {
       return function Page(props) {
         const t = useTranslate(props, bound)
         const [data, setData] = useState(null)
@@ -1922,8 +2095,6 @@ window.__ModuleLoader__.load({
           let listed = 0
           let listedTokens = 0
           let all = 0
-          let ungrouped = 0
-          let ungroupedTokens = 0
           const startOn = new Set(draft.filter(set => startsOn(set, draft)).map(set => set.id))
           for (const skill of skills) {
             all += skill.tokens
@@ -1935,16 +2106,15 @@ window.__ModuleLoader__.load({
               entry.count += 1
               entry.tokens += skill.tokens
             }
-            if (ids.length === 0) { ungrouped += 1; ungroupedTokens += skill.tokens }
             if (ids.length === 0 ? startOn.size > 0 : ids.some(id => startOn.has(id))) { listed += 1; listedTokens += skill.tokens }
           }
-          return { counts, members, listed, listedTokens, all, ungrouped, ungroupedTokens }
+          return { counts, members, listed, listedTokens, all }
         }, [draft, skills])
 
         const matched = useMemo(() => (current === null ? [] : skills.filter(skill => (stats.members.get(skill.name) ?? []).includes(current.id))), [current, skills, stats])
         const visible = useMemo(() => {
           const needle = filter.trim().toLowerCase()
-          return needle === '' ? matched : matched.filter(skill => skill.name.includes(needle))
+          return needle === '' ? matched : matched.filter(skill => skill.name.toLowerCase().includes(needle))
         }, [matched, filter])
         const unmatched = current === null ? [] : current.include.filter(p => !skills.some(skill => matchesPattern(skill.name, p)))
         const shared = current === null ? 0 : matched.filter(skill => (stats.members.get(skill.name) ?? []).length > 1).length
@@ -1995,14 +2165,20 @@ window.__ModuleLoader__.load({
           }
         }
 
+        // All sections: switcher → overview → filters/actions → content.
         const head = h('header', { className: 'dcp-page-head' },
-          h('div', { className: 'dcp-page-titlebar' }, h(PanelIcon, { size: 22 }), h('h1', { className: 'dcp-page-title' }, t('title'))),
-          h('div', { className: 'dcp-page-sub' }, t(section === 'tools' ? 'tools.subtitle' : section === 'mcp' ? 'mcp.subtitle' : view === 'library' ? 'lib.subtitle' : 'page.subtitle')),
+          h('div', { className: 'dcp-page-titlebar' }, h('span', { className: 'dcp-page-mark' }, h(PanelIcon, { size: 22 })), h('h1', { className: 'dcp-page-title' }, t('title'))),
           h(SectionTabs, { t, value: section, onChange: setSection }),
-          section === 'skills' ? h('div', { className: 'dcp-subtabs', role: 'tablist' }, ['library', 'groups'].map(key => h('button', {
-            key, type: 'button', role: 'tab', className: 'dcp-subtab', 'aria-selected': view === key ? 'true' : 'false', onClick: () => setView(key),
-          }, t(`view.${key}`), h('span', { className: 'dcp-count' }, key === 'groups' ? draft.length : (data?.skills?.length ?? ''))))) : h('div', { className: 'dcp-subtabs dcp-subtabs-empty', 'aria-hidden': true }))
-        const shell = (inner, foot, split) => h('div', { className: 'dcp-root dcp-page' }, h(Style), head,
+          section === 'skills' && data !== null ? h(StatTiles, { items: [
+            { label: t('metric.skills'), value: data.skills?.length ?? 0, icon: 'skills', tone: 'accent' },
+            { label: t('metric.groups'), value: draft.length, icon: 'skills', tone: 'off' },
+            { label: t('metric.ungrouped'), value: (data.skills ?? []).filter(skill => skillsetsOf(skill.name, draft).length === 0).length, tone: 'off', hint: t('metric.ungrouped.hint') },
+          ] }) : null,
+          section === 'skills' ? h('div', { className: 'dcp-subtabs', role: 'tablist', 'aria-label': t('section.skills') }, ['library', 'groups'].map(key => h('button', {
+            key, type: 'button', role: 'tab', className: 'dcp-subtab', 'aria-selected': view === key ? 'true' : 'false', tabIndex: view === key ? 0 : -1,
+            onKeyDown: event => navigateTabs(event, ['library', 'groups'], view, setView), onClick: () => setView(key),
+          }, t(`view.${key}`), h('span', { className: 'dcp-count' }, key === 'groups' ? draft.length : (data?.skills?.length ?? ''))))) : null)
+        const shell = (inner, foot, split) => h('div', { className: 'dcp-root dcp-page', 'data-section': section }, head,
           h('div', { className: 'dcp-page-body', 'data-split': split === true ? 'true' : undefined },
             h('div', { className: 'dcp-page-inner', key: `${section}:${view}` }, inner)), foot ?? null)
 
@@ -2039,7 +2215,7 @@ window.__ModuleLoader__.load({
             return navItem(`set:${set.id}`, set.id === selected, () => { setSelected(set.id); setFilter('') },
               [h('span', { key: 't' }, groupTitle(set)), startsOn(set, draft) && hasDefault ? h('span', { key: 'r', className: 'dcp-tag' }, t('group.start')) : null],
               t('group.meta', { count: info.count, tokens: formatTokens(info.tokens) }),
-              h('span', { className: 'dcp-dot', 'data-on': startsOn(set, draft) ? 'true' : 'false', 'aria-hidden': true }))
+              h('span', { className: 'dcp-group-glyph', 'aria-hidden': true }, h(PanelIcon, { size: 16 })))
           }),
           h('button', { key: '__new', type: 'button', className: 'dcp-nav-item dcp-nav-new', onClick: createSet }, h(PlusIcon), t('page.new')),
           !hasDefault && draft.length > 0 ? h('div', { key: '__nodefault', className: 'dcp-faint', style: { padding: '4px 10px' } }, t('page.startNone')) : null,
@@ -2060,7 +2236,7 @@ window.__ModuleLoader__.load({
                 ? t('page.preset.all', { total: skills.length, tokens: formatTokens(stats.all) })
                 : t('page.preset.none')),
               h(Meter, { part: preset === 'all' ? stats.all : 0, whole: stats.all, label: t(`preset.${preset}`) }),
-              h('div', { className: 'dcp-faint' }, t('page.preset.use', { command: `/skills ${preset}` }))))
+              h('div', { className: 'dcp-faint' }, t('page.preset.use'))))
         } else if (current === null) {
           editor = h('section', { className: 'dcp-card' }, h('div', { className: 'dcp-preset-body dcp-muted' }, draft.length === 0 ? t('empty.body') : t('page.select')))
         } else {
@@ -2068,7 +2244,7 @@ window.__ModuleLoader__.load({
           const ok = idValid(current.id, draft)
           editor = h('section', { className: 'dcp-card', 'aria-label': groupTitle(current) },
             h('div', { className: 'dcp-card-head' },
-              h('div', { className: 'dcp-card-title' }, h('span', null, groupTitle(current)), h('span', { className: 'dcp-mono dcp-faint' }, current.id)),
+              h('div', { className: 'dcp-card-title' }, h('span', { className: 'dcp-group-glyph' }, h(PanelIcon, { size: 16 })), h('span', { className: 'dcp-item-name' }, groupTitle(current)), h('span', { className: 'dcp-mono dcp-faint' }, current.id)),
               h('button', { type: 'button', className: 'dcp-btn dcp-btn-danger', onClick: removeSet }, h(TrashIcon), t('page.delete'))),
             h('div', { className: 'dcp-card-body' },
               h('div', { className: 'dcp-grid2' },
@@ -2084,7 +2260,7 @@ window.__ModuleLoader__.load({
                 h('div', { className: 'dcp-label' }, t('page.patterns')),
                 h('div', { className: 'dcp-tags', onClick: () => patternRef.current?.focus() },
                   ...current.include.map(item => h('span', { key: item, className: 'dcp-chip dcp-mono', 'data-unmatched': unmatched.includes(item) ? 'true' : 'false' }, item,
-                    h('button', { type: 'button', 'aria-label': `remove ${item}`, onClick: () => update({ include: current.include.filter(value => value !== item) }) }, h(CloseIcon)))),
+                    h('button', { type: 'button', 'aria-label': t('page.patterns.remove', { pattern: item }), onClick: () => update({ include: current.include.filter(value => value !== item) }) }, h(CloseIcon)))),
                   h('input', {
                     ref: patternRef,
                     list: 'dcp-skill-names',
@@ -2111,7 +2287,7 @@ window.__ModuleLoader__.load({
                   matched.length > 12 ? h(SearchBox, { value: filter, onChange: setFilter, placeholder: t('page.filter') }) : null),
                 shared > 0 ? h('div', { className: 'dcp-faint' }, t('page.shared', { count: shared })) : null,
                 visible.length > 0
-                  ? h('ul', { className: 'dcp-preview', style: { listStyle: 'none', margin: 0 } }, h(SkillRows, { skills: visible, t, dim: false }))
+                  ? h('ul', { className: 'dcp-preview' }, h(SkillRows, { skills: visible, t }))
                   : null)))
         }
 
@@ -2124,8 +2300,8 @@ window.__ModuleLoader__.load({
               h(Meter, { part: stats.listedTokens, whole: stats.all, label: t('budget.title') })),
             h('div', { className: 'dcp-page-actions' },
               notice !== null
-                ? h('span', { className: notice.tone === 'error' ? 'dcp-error' : 'dcp-faint' }, notice.text)
-                : (dirty ? h('span', { className: 'dcp-faint' }, t('page.unsaved')) : null),
+                ? h('span', { className: 'dcp-notice', role: 'status', 'data-tone': notice.tone }, notice.tone === 'error' ? h(ErrorIcon) : null, notice.text)
+                : (dirty ? h('span', { className: 'dcp-notice', 'data-tone': 'warn' }, t('page.unsaved')) : null),
               !data.configWritable ? h('span', { className: 'dcp-error' }, t('page.readOnly')) : null,
               h('button', { type: 'button', className: 'dcp-btn dcp-btn-ghost', disabled: !dirty || saving, onClick: () => { setDraft(cloneSets(savedRef.current)); setNotice(null) } }, t('page.revert')),
               h('button', { type: 'button', className: 'dcp-btn dcp-btn-primary', disabled: !dirty || saving || !allValid || !data.configWritable, onClick: save }, saving ? t('page.saving') : t('page.save')))))
@@ -2133,7 +2309,7 @@ window.__ModuleLoader__.load({
         if (view === 'library') {
           return shell(h(SkillLibrary, {
             t, data, draft, editable: data.configWritable,
-            onDraft: next => setDraft(next),
+            onDraft: setDraft,
             onNotice: setNotice,
           }), foot, true)
         }
@@ -2188,6 +2364,8 @@ window.__ModuleLoader__.load({
         const [pos, setPos] = useState(null)
         const anchorRef = useRef(null)
         const popRef = useRef(null)
+        const sessionRef = useRef(sessionId)
+        sessionRef.current = sessionId
 
         useEffect(() => {
           if (sessionId === '') return undefined
@@ -2195,6 +2373,9 @@ window.__ModuleLoader__.load({
           call('skills/state', { sessionId, brief: true }).then(value => { if (live) { setData(value); setError(null) } }, err => { if (live) setError(err.message) })
           return () => { live = false }
         }, [sessionId, logged, open])
+        // The state belongs to one session: drop it when the composer moves to another,
+        // so a row is never switched from the previous session's checkmarks.
+        useEffect(() => () => { setData(null); setError(null) }, [sessionId])
 
         const place = useCallback(() => {
           const rect = anchorRef.current?.getBoundingClientRect()
@@ -2220,8 +2401,9 @@ window.__ModuleLoader__.load({
           window.addEventListener('mousedown', onDown, true)
           window.addEventListener('keydown', onKey, true)
           window.addEventListener('resize', place)
-          requestAnimationFrame(() => popRef.current?.querySelector('button:not(:disabled)')?.focus())
+          const frame = requestAnimationFrame(() => popRef.current?.querySelector('button:not(:disabled)')?.focus())
           return () => {
+            cancelAnimationFrame(frame)
             window.removeEventListener('mousedown', onDown, true)
             window.removeEventListener('keydown', onKey, true)
             window.removeEventListener('resize', place)
@@ -2231,10 +2413,10 @@ window.__ModuleLoader__.load({
         const run = useCallback(async (route, body, key) => {
           setBusy(key)
           try {
-            setData(await call(route, { sessionId, brief: true, ...body }))
-            setError(null)
+            const value = await call(route, { sessionId, brief: true, ...body })
+            if (sessionRef.current === sessionId) { setData(value); setError(null) }
           } catch (err) {
-            setError(err.message)
+            if (sessionRef.current === sessionId) setError(err.message)
           } finally {
             setBusy(null)
           }
@@ -2253,7 +2435,8 @@ window.__ModuleLoader__.load({
           'aria-expanded': open ? 'true' : 'false',
           'aria-label': tip,
           title: tip,
-          onClick: () => setOpen(value => !value),
+          // Place before opening, so the popover mounts with the trigger's click and can take focus.
+          onClick: () => { if (!open) place(); setOpen(value => !value) },
         },
         h('span', { className: 'dcp-chip-icon', 'aria-hidden': true }, h(PanelIcon, { size: 14 })),
         h('span', { className: 'dcp-chip-text' }, label),
@@ -2276,7 +2459,7 @@ window.__ModuleLoader__.load({
           ...selectionRows(data, t).map(row => h('button', {
             key: row.key,
             type: 'button',
-            role: 'menuitemcheckbox',
+            role: 'checkbox',
             'aria-checked': row.checked ? 'true' : 'false',
             'aria-label': row.sub ? `${row.title}, ${row.sub}` : row.title,
             className: 'dcp-pop-row',
@@ -2291,33 +2474,15 @@ window.__ModuleLoader__.load({
           h('span', { className: 'dcp-pop-row-main' },
             h('span', { className: 'dcp-pop-row-title' },
               h('span', null, row.title),
-              row.tag ? h('span', { className: 'dcp-tag' }, row.tag) : null),
+              row.tag ? h('span', { className: 'dcp-tag dcp-group-tag' }, row.tag) : null),
             row.sub ? h('span', { className: 'dcp-pop-row-sub' }, row.sub) : null)))) : null,
         h('div', { className: 'dcp-pop-foot' },
           data !== null && data.preset !== 'default'
             ? h('button', { type: 'button', className: 'dcp-link', title: t('preset.reset.hint'), disabled: locked, onClick: () => run('skills/preset', { preset: 'default' }, 'preset:default') }, t('chip.reset'))
-            : h('span', { className: 'dcp-faint' }, '/skills'),
+            : null,
           h('button', { type: 'button', className: 'dcp-link', onClick: () => { setOpen(false); openPage('skills') } }, t('chip.manage'), h(ArrowIcon))))
         return h(React.Fragment, null, trigger, ReactDOM.createPortal(popover, document.body))
       }
-    }
-
-    // ---- bare /skills picker ------------------------------------------------------------
-
-    function commandOptions(data, t) {
-      return selectionRows(data, t).map(row => ({
-        id: row.kind === 'set' ? `set:${row.checked ? 'off' : 'on'}:${row.id}` : `preset:${row.id}`,
-        label: row.title,
-        ...(row.kind === 'set' ? { badge: t(row.checked ? 'cmd.on' : 'cmd.off') } : {}),
-        detail: row.kind === 'set' ? `${t(row.checked ? 'cmd.turnOff' : 'cmd.turnOn')} · ${row.sub}` : row.sub,
-        ...(row.kind === 'preset' && row.checked ? { active: true } : {}),
-      }))
-    }
-
-    async function onCommandPick(option, sessionId) {
-      const [kind, a, b] = String(option.id).split(':')
-      if (kind === 'preset') await call('skills/preset', { sessionId, preset: a, brief: true })
-      else if (kind === 'set') await call('skills/switch', { sessionId, skillset: b, on: a === 'on', brief: true })
     }
 
     // ---- registration ---------------------------------------------------------------
@@ -2334,7 +2499,7 @@ window.__ModuleLoader__.load({
           return () => { tag.remove() }
         }, 'context-panel: styles')
         const t = ctx.locale.bind(NS)
-        const Page = makePage(ctx, t)
+        const Page = makePage(t)
         const ComposerSkills = makeComposerChip(ctx, t)
 
         ctx.slots.inject('conversation.input.left', () => ctx.slots.register({
@@ -2345,25 +2510,10 @@ window.__ModuleLoader__.load({
           inject: sessionId => ({ contextPanelSessionId: sessionId }),
         }, ComposerSkills))
 
-        ctx.inject(['commandUi'], scoped => {
-          const ui = scoped.commandUi
-          if (ui === undefined || typeof ui.decorate !== 'function') return
-          scoped.effect(() => ui.decorate({
-            name: 'skills',
-            available: () => true,
-            ui: {
-              kind: 'popupSelect',
-              searchLabels: () => ({ placeholder: t('cmd.search'), empty: t('cmd.empty'), noResults: t('cmd.noResults') }),
-              options: async session => commandOptions(await call('skills/state', { sessionId: session.sessionId, brief: true }), t),
-              onSelect: (option, session) => onCommandPick(option, session.sessionId),
-            },
-          }), 'context-panel: /skills picker')
-        })
-
         ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL_ID, locale: NS }, Page))
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
           name: 'sidebar.panellist', id: PANEL_ID, order: 30, label: () => t('title'), locale: NS,
-        }, props => h(PanelIcon, { size: typeof props?.size === 'number' ? props.size : undefined })))
+        }, props => h('span', { className: 'dcp-sidebar-icon' }, h(PanelIcon, { size: typeof props?.size === 'number' ? props.size : undefined }))))
       },
     }
   },
