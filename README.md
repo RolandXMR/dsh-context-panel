@@ -28,7 +28,7 @@ The plugin is a normal bundle. Point the profile at a checkout or a published pa
 }
 ```
 
-`plugin_manager install_bundle <spec>` (or **Plugins → Add plugin** in the app) installs a package as a bundle of the running profile; a directory path works for a checkout. Requirements: DSH `>=0.2.2-rc.5 <0.3.0`, Node `>=22` (`package.json`).
+`plugin_manager install_bundle <spec>` (or **Plugins → Add plugin** in the app) installs a package as a bundle of the running profile; a directory path works for a checkout. Requirements: DSH `>=0.2.2-rc.5 <0.3.0-0 || 0.3.0-rc.3`, Node `>=22` (`package.json`).
 
 What to expect after a refresh: a **Context Panel** row in the left sidebar and a skills button in each open session's composer. The page opens on **Skills → Library**, and the skills and tools sections need an open session, because both are read through a session's agent preset and workspace; MCP servers are profile-wide.
 

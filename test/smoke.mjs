@@ -626,6 +626,16 @@ await test('tools runtime: layers, hidden, sent, MCP servers', async () => {
     assert.deepEqual(detail.parameters, [{ name: 'q', type: 'string', required: true, description: 'query' }])
     assert.equal(runtime.detail(agent, 'nope'), undefined)
 
+    const legacyTools = ctx.tools
+    ctx.tools = {
+      registrations: { getAll: legacyTools.definitions, get: legacyTools.get },
+      getAll: () => [def('run_code')],
+      get: name => name === 'run_code' ? def('run_code') : undefined,
+    }
+    assert.deepEqual(await runtime.describe(agent), view, 'the PTC root does not replace the tool catalog')
+    assert.deepEqual(runtime.detail(agent, 'read'), detail)
+    assert.equal(runtime.detail(agent, 'restricted_one').description, 'restricted_one tool')
+
     const mcp = await runtime.servers(agent)
     assert.equal(mcp.servers.length, 1)
     const notion = mcp.servers[0]

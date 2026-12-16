@@ -52,10 +52,10 @@
   },
   "engines": {
     "node": ">=22",
-    "dsh": ">=0.2.2-rc.5 <0.3.0-0"
+    "dsh": ">=0.2.2-rc.5 <0.3.0-0 || 0.3.0-rc.3"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-scope": ">=0.2.2-rc.5 <0.3.0-0",
+    "@deepseek-ai/dsh-scope": ">=0.2.2-rc.5 <0.3.0-0 || 0.3.0-rc.3",
     "@deepseek-ai/schemastery": "^3.18.0",
     "@modelcontextprotocol/client": ">=2.2.0 <3"
   },
