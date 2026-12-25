@@ -27,7 +27,7 @@ const context = {
           const index = cursor++
           if (!(index in state)) state[index] = initial
           return [state[index], next => { state[index] = typeof next === 'function' ? next(state[index]) : next }]
-        }, useEffect: () => {}, useMemo: fn => fn(), useCallback: fn => fn, useRef: () => ({}),
+         }, useEffect: () => {}, useMemo: fn => fn(), useCallback: fn => fn, useRef: initial => ({ current: initial }),
       }
       if (name === 'react-dom') return { createPortal: node => node }
       throw new Error(`Unexpected client dependency: ${name}`)
@@ -40,9 +40,9 @@ const context = {
       : { ok: true, value: url.endsWith('mcp/login') ? { url: 'https://login.example/authorize?state=fake-state' } : { ok: true } } }
   },
 }
-vm.runInNewContext(source.replace(seam, "    useRoute = globalThis.fakeUseRoute\n    globalThis.clientTest = { McpServerCard, McpView, DICT }\n" + seam), context)
-const { McpServerCard, McpView, DICT } = context.clientTest
-const t = key => DICT.en[key] ?? key
+vm.runInNewContext(source.replace(seam, "    useRoute = globalThis.fakeUseRoute\n    globalThis.clientTest = { McpServerCard, McpView, catalogOf, DICT }\n" + seam), context)
+const { McpServerCard, McpView, catalogOf, DICT } = context.clientTest
+const t = (key, params = {}) => (DICT.en[key] ?? key).replace(/\{([^}]+)\}/gu, (_, name) => String(params[name] ?? `{${name}}`))
 const nodes = node => node && typeof node === 'object' ? [node, ...(node.children ?? []).flatMap(nodes)] : []
 const text = node => typeof node === 'string' ? node : (node?.children ?? []).map(text).join('')
 const buttons = tree => nodes(tree).filter(node => node.type === 'button')
@@ -59,6 +59,17 @@ assert.deepEqual(actions, [['notion', 'login'], ['notion', 'restart']])
 assert.equal(buttons(card({ available: false, note: 'no-oauth', phase: 'idle' })).some(button => text(button) === 'Login'), false)
 assert.equal(buttons(card({ available: true, phase: 'pending' })).find(button => text(button) === 'Login').props.disabled, false, 'a fresh login can replace an abandoned flow')
 assert.ok(nodes(card(server.auth)).some(node => text(node).includes('Restart reuses the same credential')))
+
+const catalogCard = McpServerCard({
+  server: { ...server, status: { state: 'connected', toolCount: 3 }, tools: [{ name: 'mcp__notion__search', raw: 'search', tokens: 9 }], tokens: 9 },
+  t, open: true, catalog: { names: ['search', 'fetch', 'create-page'], truncated: false }, onAction() {}, onToggle() {},
+})
+assert.ok(text(catalogCard).includes('3 tools · 1 loaded'))
+assert.equal(text(catalogCard).includes('On/off is saved in your profile'), false)
+assert.ok(text(catalogCard).includes('fetchon demand'))
+assert.ok(text(catalogCard).includes('create-pageon demand'))
+assert.deepEqual(catalogOf({ notion: { connectedAt: 10, names: ['search'] } }, { name: 'notion', status: { state: 'connected', connectedAt: 10 } }).names, ['search'])
+assert.equal(catalogOf({ notion: { connectedAt: 10, names: ['search'] } }, { name: 'notion', status: { state: 'connected', connectedAt: 11 } }), undefined, 'a catalog from an older connection is not shown after reconnect')
 
 const view = () => {
   data.servers = [server]

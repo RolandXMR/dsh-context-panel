@@ -15,6 +15,7 @@
  */
 
 import { registerRoutes } from './lib/core/api.js'
+import { installConnectors } from './lib/connectors/index.js'
 import { loadScope } from './lib/core/scope.js'
 import { projectionDefinition } from './lib/core/state.js'
 import { installSkills } from './lib/skills/index.js'
@@ -40,7 +41,8 @@ export const Config = Schema === undefined ? undefined : Schema.object({
     id: Schema.string().required().description('Lowercase id, e.g. "bytedance". Used by the skillset tool and the page.'),
     title: Schema.string().default('').description('Short human title.'),
     include: Schema.array(Schema.string()).default([]).description('Skill names or globs ("bytedance-*").'),
-  })).default([]).description('Skill groups. New sessions start with the group whose id is "default". "all" and "none" are reserved preset names.').volatile(),
+    enabled: Schema.boolean().description('Whether new sessions start with this group on. When omitted, the legacy "default" group rule applies.'),
+  })).default([]).description('Skill groups. Each group can choose whether new sessions start with it on; Ungrouped always starts on. "all" and "none" are reserved preset names.').volatile(),
 })
 
 /** Read a config field that may be a volatile reference or a plain value. */
@@ -85,6 +87,7 @@ export async function apply(ctx, config = {}) {
   })
 
   const tools = installTools(ctx, { sources })
+  const connectors = installConnectors(ctx)
 
-  registerRoutes(ctx, { ...routes, ...tools.routes })
+  registerRoutes(ctx, { ...routes, ...tools.routes, ...connectors.routes })
 }

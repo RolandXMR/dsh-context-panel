@@ -34,15 +34,15 @@ window.__ModuleLoader__.load({
         'loading': 'Loading…',
         'retry': 'Retry',
         'budget.title': 'Skill catalog',
-        'metric.skills': 'Available skills',
-        'metric.groups': 'Skill groups',
-        'metric.ungrouped': 'In no group',
-        'metric.ungrouped.hint': 'Listed while any group is on',
-        'metric.tools': 'Available tools',
-        'metric.tokens': 'Tokens / request',
+        'metric.skills': 'Available Skills',
+        'metric.groups': 'Skill Groups',
+        'metric.ungrouped': 'Ungrouped Skills',
+        'group.ungrouped': 'Ungrouped',
+        'metric.tools': 'Available Tools',
+        'metric.tokens': 'Tokens / Request',
         'metric.tokens.hint': 'Estimated definition cost',
-        'metric.sent': 'Tools in last request',
-        'metric.servers': 'MCP servers',
+        'metric.sent': 'Tools in Last Request',
+        'metric.servers': 'MCP Servers',
         'metric.connected': '{count} connected',
         'metric.noRequest': 'No request recorded',
         'budget.tokens': '~{tokens} tokens',
@@ -55,26 +55,32 @@ window.__ModuleLoader__.load({
         'group.meta': '{count} skills · ~{tokens} tokens',
         'group.start': 'new sessions',
         'showAll': 'Show all {count}',
-        'empty.body': 'Every skill is listed in every session. Group skills to hide the ones a task does not need.',
+        'empty.body': 'All skills are in Ungrouped. Create a group to select a subset in a session.',
         'page.groups': 'Groups',
         'page.presets': 'Built-in presets',
         'page.builtin': 'built-in',
+        'page.ungrouped.body': 'Skills that do not match any configured group. This built-in group updates automatically.',
         'page.new': 'New group',
         'page.select': 'Select a group or create one.',
         'page.id': 'Id',
-        'page.id.hint': 'Used by the skillset tool and this page.',
+        'page.id.hint': "Identifies the group for the agent's skillset tool and this page.",
         'page.titleField': 'Title',
-        'page.start': 'New sessions start with this group. Choose others from the skills button next to the message box.',
-        'page.startNone': 'No group has the id "default", so new sessions start with every group.',
+        'page.startLabel': 'Start on new session',
+        'page.startHint': 'New sessions include this group by default. You can still switch it per session.',
+        'page.startNone': 'No group starts on; new sessions list only Ungrouped skills.',
         'page.addLoose': 'Add skills in no group ({count})',
-        'page.patterns': 'Skill names and globs',
-        'page.patterns.hint': 'For example bytedance-*. Press Enter to add.',
-        'page.patterns.add': 'Add a name or glob…',
+        'page.patterns': 'Include skills by name or glob',
+        'page.patterns.hint': 'Type an exact skill name, or use * and ? to match a set. Press Enter to add.',
+        'page.patterns.add': 'Type a skill name or glob…',
+        'page.patterns.count': '{count} rules',
         'page.patterns.remove': 'Remove {pattern}',
-        'page.matches': 'Matches {count} skills · ~{tokens} tokens',
+        'page.matches': 'Matched skills',
+        'page.matches.stats': '{count} skills · ~{tokens} tokens',
         'page.unmatched': 'Matches nothing: {patterns}',
         'page.shared': '{count} of these are also in another group.',
         'page.filter': 'Filter',
+        'page.previewShow': 'Show matched skills',
+        'page.previewHide': 'Hide matched skills',
         'page.footer': 'New sessions list {listed} of {total} skills · ~{tokens} of ~{all} tokens',
         'page.save': 'Save',
         'page.saving': 'Saving…',
@@ -86,11 +92,11 @@ window.__ModuleLoader__.load({
         'page.unsaved': 'Unsaved changes',
         'page.preset.all': 'Every group on: a session lists all {total} skills (~{tokens} tokens).',
         'page.preset.none': 'No group on: a session lists no skills.',
-        'page.preset.use': 'Pick it from the skills button next to the message box. Reset returns to the Default group.',
+        'page.preset.use': 'Pick it from the skills button next to the message box. Reset restores the new-session selection.',
         'chip.label': 'Skills',
         'chip.all': 'All Skills',
-        'chip.none': 'No skills',
-        'chip.groups': '{count} groups',
+        'chip.none': 'No Skills',
+        'chip.groups': '{count} Groups',
         'chip.reset': 'Reset',
         'chip.tip': 'Skill groups: {listed} of {total} skills listed (~{tokens} tokens)',
         'chip.manage': 'Manage groups',
@@ -108,17 +114,18 @@ window.__ModuleLoader__.load({
         'kind.custom': 'Custom',
         'kind.user': 'User',
         'kind.plugin': 'Plugin',
+        'kind.connector': 'Connector',
         'kind.builtin': 'Builtin',
         'kind.other': 'Other',
         'kind.project.hint': 'Skill folders inside the workspace {cwd}. Only sessions in this workspace see them.',
         'kind.custom.hint': 'Extra folders configured on the skill loader.',
         'kind.user.hint': 'Folders in your home directory, read in every workspace.',
         'kind.plugin.hint': 'Plugins you installed that bring their own skills. Removing the plugin removes them.',
+        'kind.connector.hint': 'Skills provided by connector plugins, such as Feishu.',
         'kind.builtin.hint': 'Packaged with the app and updated with DSH.',
-        'kind.other.hint': 'Registered by a plugin while running, without a file DSH can trace.',
+        'kind.other.hint': 'Skills whose source the panel could not identify.',
         'lib.noAgent': 'Open a session to see the skills: they are read through a session\'s agent preset and workspace.',
         'lib.group.any': 'Any group',
-        'lib.group.none': 'In no group',
         'lib.sort': 'Sort',
         'lib.sort.name': 'Name',
         'lib.sort.source': 'Source',
@@ -165,6 +172,27 @@ window.__ModuleLoader__.load({
         'd.resources': 'Resources in {path}',
         'tip.source': 'Source: {source}',
         'section.mcp': 'MCP',
+        'section.connectors': 'Connectors',
+        'metric.connectors': 'Connectors',
+        'metric.connectedAccounts': 'Connected Accounts',
+        'metric.needsAttention': 'Needs Attention',
+        'connectors.refresh': 'Recheck accounts',
+        'connectors.empty': 'No connector accounts are registered. Enable and connect a connector from Plugins.',
+        'connectors.unavailable': 'Connector account status is unavailable in this profile.',
+        'connectors.loading': 'Checking connector accounts…',
+        'connectors.kind.mcp': 'MCP',
+        'connectors.kind.cli': 'CLI + Skills',
+        'connectors.kind.other': 'Connector',
+        'connectors.package': 'Package',
+        'connectors.account': 'Account',
+        'connectors.phase.checking': 'Checking',
+        'connectors.phase.connecting': 'Connecting',
+        'connectors.phase.connected': 'Connected',
+        'connectors.phase.disconnected': 'Disconnected',
+        'connectors.phase.unavailable': 'Unavailable',
+        'connectors.turnOn': 'Connect {name}',
+        'connectors.turnOff': 'Disconnect {name}',
+        'connectors.busy': 'Updating…',
         'tools.noAgent': 'Open a session to see its tools: they are read through a session\'s agent preset.',
         'tools.viewing': 'As seen by session {id} (agent preset: {preset}).',
         'tools.count': '{shown} of {total} tools · ~{tokens} tokens',
@@ -217,7 +245,11 @@ window.__ModuleLoader__.load({
         'td.truncated': 'Truncated.',
         'mcp.empty': 'No MCP servers are set up. Add one with a configuration bundle (the dsh-doc skill explains how) or in Settings.',
         'mcp.tools': '{count} tools · ~{tokens} tokens',
+        'mcp.tools.onDemand': '{count} tools · {loaded} loaded · ~{tokens} tokens',
         'mcp.noTools': 'No tools right now.',
+        'mcp.onDemand': 'on demand',
+        'mcp.tools.loading': 'Reading server tools…',
+        'mcp.tools.truncated': 'Showing the first {count} tools.',
         'mcp.refresh': 'Refresh',
         'mcp.statusUnknown': 'Live status is not available here; the status shown is inferred from the registered tools.',
         'mcp.s.connected': 'Connected',
@@ -273,7 +305,6 @@ window.__ModuleLoader__.load({
         'mcp.busy.enable': 'Turning on…',
         'mcp.busy.disable': 'Turning off…',
         'mcp.saved.restart': 'Saved. It takes effect the next time DSH starts.',
-        'mcp.scope': 'On/off is saved in your profile and applies to every session. Restart opens a new connection with the existing credential and resets the retry count. Login authorizes access separately.',
         'mcp.login.off': 'Turn this server on before logging in.',
         'mcp.offHint': 'Off: this server is not running and adds no tools.',
         'mcp.credHint': 'The server is waiting for credentials it references. Add them, then restart, or use Login where supported.',
@@ -294,8 +325,8 @@ window.__ModuleLoader__.load({
         'budget.title': '技能目录',
         'metric.skills': '可用技能',
         'metric.groups': '技能分组',
-        'metric.ungrouped': '未分组',
-        'metric.ungrouped.hint': '有任一分组开启时会列出',
+        'metric.ungrouped': '未分组技能',
+        'group.ungrouped': '未分组',
         'metric.tools': '可用工具',
         'metric.tokens': '每次请求 tokens',
         'metric.tokens.hint': '定义占用的估算值',
@@ -313,26 +344,32 @@ window.__ModuleLoader__.load({
         'group.meta': '{count} 个技能 · 约 {tokens} tokens',
         'group.start': '新会话',
         'showAll': '显示全部 {count} 个',
-        'empty.body': '目前每个会话都会列出所有技能。把技能分组后，可以隐藏任务用不到的技能。',
+        'empty.body': '所有技能都在「未分组」中。创建分组后，可以在会话中单独选择一部分技能。',
         'page.groups': '分组',
         'page.presets': '内置预设',
         'page.builtin': '内置',
+        'page.ungrouped.body': '未匹配任何自定义分组的技能。这个内置分组会自动更新。',
         'page.new': '新建分组',
         'page.select': '选择一个分组，或新建一个。',
         'page.id': 'Id',
-        'page.id.hint': '技能集工具和本页面使用它。',
+        'page.id.hint': '智能体的 skillset 工具和本页面用它来标识这个分组。',
         'page.titleField': '标题',
-        'page.start': '新会话默认使用这个分组。可在输入框旁的技能按钮中选择其他分组。',
-        'page.startNone': '没有 Id 为 "default" 的分组，新会话会开启所有分组。',
+        'page.startLabel': '新会话默认启用',
+        'page.startHint': '新建会话时默认打开这个分组；仍可在会话中单独开关。',
+        'page.startNone': '没有分组在新会话中启用；新会话只列出未分组技能。',
         'page.addLoose': '添加不在任何分组的技能（{count}）',
-        'page.patterns': '技能名和通配符',
-        'page.patterns.hint': '例如 bytedance-*。按回车添加。',
-        'page.patterns.add': '添加技能名或通配符…',
+        'page.patterns': '按名称或通配符包含技能',
+        'page.patterns.hint': '输入精确技能名，或使用 * 和 ? 匹配一组技能。按回车添加。',
+        'page.patterns.add': '输入技能名或通配符…',
+        'page.patterns.count': '{count} 条规则',
         'page.patterns.remove': '移除 {pattern}',
-        'page.matches': '匹配 {count} 个技能 · 约 {tokens} tokens',
+        'page.matches': '匹配到的技能',
+        'page.matches.stats': '{count} 个技能 · 约 {tokens} tokens',
         'page.unmatched': '未匹配任何技能：{patterns}',
         'page.shared': '其中 {count} 个同时属于其他分组。',
         'page.filter': '筛选',
+        'page.previewShow': '显示匹配技能',
+        'page.previewHide': '隐藏匹配技能',
         'page.footer': '新会话列出 {listed}/{total} 个技能 · 约 {tokens}/{all} tokens',
         'page.save': '保存',
         'page.saving': '保存中…',
@@ -344,7 +381,7 @@ window.__ModuleLoader__.load({
         'page.unsaved': '有未保存的修改',
         'page.preset.all': '开启所有分组：会话列出全部 {total} 个技能（约 {tokens} tokens）。',
         'page.preset.none': '不开启任何分组：会话不列出任何技能。',
-        'page.preset.use': '在输入框旁的技能按钮中选择。「重置」会恢复为 Default 分组。',
+        'page.preset.use': '在输入框旁的技能按钮中选择。「重置」会恢复新会话的默认选择。',
         'chip.label': '技能',
         'chip.all': '全部技能',
         'chip.none': '无技能',
@@ -366,17 +403,18 @@ window.__ModuleLoader__.load({
         'kind.custom': '自定义',
         'kind.user': '用户',
         'kind.plugin': '插件',
+        'kind.connector': '连接器',
         'kind.builtin': '内置',
         'kind.other': '其他',
         'kind.project.hint': '工作区 {cwd} 里的技能目录，只有这个工作区的会话能看到。',
         'kind.custom.hint': '在技能加载器上额外配置的目录。',
         'kind.user.hint': '主目录下的文件夹，在所有工作区都会读取。',
         'kind.plugin.hint': '你安装的插件自带的技能，移除插件后这些技能也会消失。',
+        'kind.connector.hint': '连接器插件提供的技能，例如飞书。',
         'kind.builtin.hint': '随应用打包，随 DSH 更新。',
-        'kind.other.hint': '插件在运行时注册的技能，没有可追溯的文件。',
+        'kind.other.hint': '面板无法识别来源的技能。',
         'lib.noAgent': '请先打开一个会话：技能要通过会话的 Agent 预设和工作区读取。',
         'lib.group.any': '任意分组',
-        'lib.group.none': '不在任何分组',
         'lib.sort': '排序',
         'lib.sort.name': '名称',
         'lib.sort.source': '来源',
@@ -423,6 +461,27 @@ window.__ModuleLoader__.load({
         'd.resources': '资源目录 {path}',
         'tip.source': '来源：{source}',
         'section.mcp': 'MCP',
+        'section.connectors': '连接器',
+        'metric.connectors': '连接器',
+        'metric.connectedAccounts': '已连接账号',
+        'metric.needsAttention': '需要处理',
+        'connectors.refresh': '重新检查账号',
+        'connectors.empty': '还没有注册连接器账号。请在「插件」中启用并连接一个连接器。',
+        'connectors.unavailable': '此配置档无法读取连接器账号状态。',
+        'connectors.loading': '正在检查连接器账号…',
+        'connectors.kind.mcp': 'MCP',
+        'connectors.kind.cli': 'CLI + 技能型',
+        'connectors.kind.other': '连接器',
+        'connectors.package': '软件包',
+        'connectors.account': '账号',
+        'connectors.phase.checking': '检查中',
+        'connectors.phase.connecting': '连接中',
+        'connectors.phase.connected': '已连接',
+        'connectors.phase.disconnected': '未连接',
+        'connectors.phase.unavailable': '不可用',
+        'connectors.turnOn': '连接 {name}',
+        'connectors.turnOff': '断开 {name}',
+        'connectors.busy': '正在更新…',
         'tools.noAgent': '请先打开一个会话：工具要通过会话的 Agent 预设读取。',
         'tools.viewing': '以会话 {id} 的视角显示（Agent 预设：{preset}）。',
         'tools.count': '显示 {shown}/{total} 个工具 · 约 {tokens} tokens',
@@ -475,7 +534,11 @@ window.__ModuleLoader__.load({
         'td.truncated': '已截断。',
         'mcp.empty': '还没有设置 MCP 服务器。可以用配置包添加（dsh-doc 技能有说明），或在设置中添加。',
         'mcp.tools': '{count} 个工具 · 约 {tokens} tokens',
+        'mcp.tools.onDemand': '{count} 个工具 · 已加载 {loaded} 个 · 约 {tokens} tokens',
         'mcp.noTools': '目前没有工具。',
+        'mcp.onDemand': '按需加载',
+        'mcp.tools.loading': '正在读取服务器工具…',
+        'mcp.tools.truncated': '仅显示前 {count} 个工具。',
         'mcp.refresh': '刷新',
         'mcp.statusUnknown': '此处无法读取实时状态；显示的状态是根据已注册的工具推断的。',
         'mcp.s.connected': '已连接',
@@ -531,7 +594,6 @@ window.__ModuleLoader__.load({
         'mcp.busy.enable': '开启中…',
         'mcp.busy.disable': '关闭中…',
         'mcp.saved.restart': '已保存，下次启动 DSH 时生效。',
-        'mcp.scope': '开关会保存到你的配置档，对所有会话生效。“重启”会沿用原凭据建立新连接并重置重试次数；“登录”单独进行授权。',
         'mcp.login.off': '请先开启这个服务器，再登录。',
         'mcp.offHint': '已关闭：这个服务器没有运行，不提供任何工具。',
         'mcp.credHint': '服务器在等待它引用的凭据。添加凭据后重启，或在支持时使用登录。',
@@ -548,6 +610,7 @@ window.__ModuleLoader__.load({
     // ---- shared helpers (same meaning as lib/core/skillsets.js) ------------
 
     const SKILLSET_ID = /^[a-z0-9][a-z0-9_-]{0,47}$/u
+    const UNGROUPED_ID = '@ungrouped'
     const RESERVED = ['all', 'none']
     const compiled = new Map()
     function matchesPattern(name, pattern) {
@@ -565,8 +628,9 @@ window.__ModuleLoader__.load({
       return sets.filter(set => set.include.some(pattern => matchesPattern(name, pattern))).map(set => set.id)
     }
     const DEFAULT_ID = 'default'
-    /** Whether new sessions start with a group on: the `default` group, or every group when none is named so. */
+    /** Whether new sessions start with a group on: explicit flag, or the legacy default-group rule when omitted. */
     function startsOn(set, sets) {
+      if (typeof set.enabled === 'boolean') return set.enabled
       return sets.some(item => item.id === DEFAULT_ID) ? set.id === DEFAULT_ID : true
     }
     function formatTokens(value) {
@@ -578,14 +642,14 @@ window.__ModuleLoader__.load({
     function percent(part, whole) {
       return whole > 0 ? Math.max(0, Math.min(100, (part / whole) * 100)) : 0
     }
-    function groupTitle(set) {
-      return set.title || set.id
+    function groupTitle(set, t) {
+      return set.id === UNGROUPED_ID && t !== undefined ? t('group.ungrouped') : set.title || set.id
     }
 
     // ---- skill sources -----------------------------------------------------------
 
     /** Source kinds in the order the loader prefers them for a duplicate name. */
-    const KIND_ORDER = ['project', 'custom', 'user', 'plugin', 'builtin', 'other']
+    const KIND_ORDER = ['project', 'custom', 'user', 'connector', 'plugin', 'builtin', 'other']
     const FOLDER_KINDS = ['project', 'custom', 'user']
     function pickTitle(title, t) {
       if (title === undefined || title === null) return ''
@@ -597,7 +661,7 @@ window.__ModuleLoader__.load({
      * is labelled by its package, so two plugins with similar titles stay apart.
      */
     function pluginName(origin) {
-      if (origin?.kind !== 'plugin') return undefined
+      if (!['plugin', 'connector'].includes(origin?.kind)) return undefined
       const name = origin.package?.name
       return typeof name === 'string' && name !== '' ? name : undefined
     }
@@ -622,7 +686,7 @@ window.__ModuleLoader__.load({
       if (name === undefined) return title
       // A plugin is labelled by its package, so the tooltip adds the title; a
       // built-in is labelled by its title, so the tooltip adds the package.
-      if (origin.kind !== 'plugin') return name
+      if (!['plugin', 'connector'].includes(origin.kind)) return name
       return title === '' || title === name ? name : `${name} · ${title}`
     }
     /** Label with its kind, for tooltips: "Plugin · dsh-session-handoff · Session handoff". */
@@ -636,6 +700,7 @@ window.__ModuleLoader__.load({
         custom: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z M12 11v5M9.5 13.5h5',
         user: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z',
         plugin: 'M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0V7ZM12 16v5',
+        connector: 'M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M7 10h10v4a5 5 0 0 1-10 0v-4ZM12 19v2',
         builtin: 'M12 3 4 7v10l8 4 8-4V7l-8-4Zm0 0v18M4 7l8 4 8-4',
         mcp: 'M5 5h14v5H5zM5 14h14v5H5zM8 7.5h.01M8 16.5h.01M12 10v4',
         other: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-2.5 7a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 17h.01',
@@ -675,9 +740,10 @@ window.__ModuleLoader__.load({
   --dcp-warn:var(--dsw-alias-state-warn-primary,#d99a06);
   --dcp-danger:var(--dsw-alias-state-error-primary,#d33);
   --dcp-done:var(--dsw-alias-state-done-primary,#6b5cff);
-  /* MCP's hue comes from the fixed palette, not the accent: app styles (dsh-ppt's
-     mint, pixel8bit, …) recolour the accent, and a green one made MCP look like Tools. */
+  /* MCP and Connectors keep separate fixed category hues. App styles can recolour
+     the interaction accent, but these two operational views must remain distinct. */
   --dcp-mcp:var(--dsw-static-blue-500,#3b82f6);
+  --dcp-connectors:var(--dsw-static-orange-500,#f97316);
   --dcp-card-hue:var(--dcp-accent);
   --dcp-tone:var(--dcp-ink-3);
   /* motion: DSH's own durations and easing, with literal fallbacks for the web build */
@@ -687,8 +753,7 @@ window.__ModuleLoader__.load({
   font-family:var(--dsw-font-family,system-ui,sans-serif);color:var(--dcp-ink)
 }
 /* A tone names a role, never a category: accent is interaction, ok is enabled or
-   connected, warn is waiting, danger is failed. The three sections borrow the same
-   three tones Memory gives its scopes, so each section's cards carry its own hue. */
+   connected, warn is waiting, danger is failed. Section category hues stay separate. */
 :where(.dcp-root,.dcp-pop) [data-tone="accent"]{--dcp-tone:var(--dcp-accent)}
 :where(.dcp-root,.dcp-pop) [data-tone="info"]{--dcp-tone:var(--dcp-ink-3)}
 :where(.dcp-root,.dcp-pop) [data-tone="ok"]{--dcp-tone:var(--dcp-ok)}
@@ -696,13 +761,13 @@ window.__ModuleLoader__.load({
 :where(.dcp-root,.dcp-pop) [data-tone="error"]{--dcp-tone:var(--dcp-danger)}
 :where(.dcp-root,.dcp-pop) [data-tone="off"]{--dcp-tone:var(--dcp-ink-3)}
 .dcp-root{container-type:inline-size;container-name:dcp;min-height:100%;font-size:13px;line-height:20px;box-sizing:border-box;-webkit-font-smoothing:antialiased;--dcp-section-gap:10px}
-/* Skills keeps the violet, Tools the green, MCP a fixed blue: three hues that stay
-   apart under every app style. Selection takes the section's hue too, so a page
-   never shows a second colour: a pale fill of the hue under its deeper variant. */
+/* Skills keeps violet, Tools green, MCP blue, and Connectors orange. Selection takes
+   the section's hue too, so a page never shows a second category colour. */
 .dcp-page{--dcp-card-ink:color-mix(in srgb,var(--dcp-card-hue) 80%,var(--dcp-ink));--dcp-sel-bg:color-mix(in srgb,var(--dcp-card-hue) 11%,var(--dcp-base));--dcp-sel-ink:var(--dcp-card-ink)}
 .dcp-page[data-section="skills"]{--dcp-card-hue:var(--dcp-done)}
 .dcp-page[data-section="tools"]{--dcp-card-hue:var(--dcp-ok)}
 .dcp-page[data-section="mcp"]{--dcp-card-hue:var(--dcp-mcp)}
+.dcp-page[data-section="connectors"]{--dcp-card-hue:var(--dcp-connectors)}
 @keyframes dcp-view-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 @keyframes dcp-reveal{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:none}}
 .dcp-root *,.dcp-root *::before,.dcp-root *::after{box-sizing:border-box}
@@ -765,10 +830,8 @@ window.__ModuleLoader__.load({
 .dcp-more{display:block;width:100%;border:0;background:transparent;text-align:left;padding:4px 12px 2px 34px;font-size:12px;color:var(--dcp-ink-2);cursor:pointer}
 
 /* switch */
-.dcp-switch{position:relative;flex:none;width:30px;height:18px;border-radius:9px;border:0;padding:0;cursor:pointer;background:var(--dcp-l2);transition:background var(--dcp-dur-fast) var(--dcp-ease)}
-/* on is the host's own switch fill, as in DSH settings: a row of bright green switches
-   would paint every MCP card the Tools colour */
-.dcp-switch[aria-checked="true"]{background:var(--dsw-alias-brand-primary,var(--dcp-ink))}
+.dcp-switch{position:relative;flex:none;width:30px;height:18px;border-radius:9px;border:0;padding:0;cursor:pointer;background:var(--dsw-alias-state-idle-primary,var(--dcp-l2));transition:background var(--dcp-dur-fast) var(--dcp-ease)}
+.dcp-switch[aria-checked="true"]{background:var(--dcp-ok)}
 .dcp-switch::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--dsw-alias-switch-thumb,#fff);transition:transform .15s,background .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
 .dcp-switch[aria-checked="true"]::after{transform:translateX(12px);background:var(--dsw-alias-label-primary-foreground,#fff)}
 .dcp-switch:disabled{opacity:.45;cursor:default}
@@ -810,9 +873,6 @@ window.__ModuleLoader__.load({
 .dcp-nav-title{display:flex;align-items:center;gap:6px;font-weight:500;min-width:0}
 .dcp-nav-title>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dcp-nav-sub{font-size:12px;color:var(--dcp-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-.dcp-dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--dcp-l2)}
-.dcp-dot[data-preset]{background:transparent;box-shadow:inset 0 0 0 1.5px var(--dcp-ink-3)}
-.dcp-dot[data-preset="all"]{background:var(--dcp-ink-3);box-shadow:none}
 .dcp-nav-new{color:var(--dcp-ink-2)}
 .dcp-card{border:1px solid var(--dcp-l2);border-radius:var(--dcp-radius);background:var(--dcp-layer);display:flex;flex-direction:column}
 .dcp-card-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--dcp-l1);border-radius:var(--dcp-radius) var(--dcp-radius) 0 0}
@@ -822,6 +882,8 @@ window.__ModuleLoader__.load({
 .dcp-grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .dcp-field{display:flex;flex-direction:column;gap:5px;min-width:0}
 .dcp-label{font-size:12px;font-weight:600;color:var(--dcp-ink-2)}
+.dcp-start-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px;border:1px solid var(--dcp-l2);border-radius:var(--dcp-control-radius);background:var(--dcp-layer)}
+.dcp-start-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
 .dcp-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;border:1px solid var(--dcp-l2);border-radius:var(--dcp-control-radius);background:var(--dcp-layer);cursor:text;transition:border-color var(--dcp-dur-fast) var(--dcp-ease),box-shadow var(--dcp-dur-fast) var(--dcp-ease)}
 .dcp-tags:focus-within{border-color:var(--dcp-accent-ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--dcp-accent) 16%,transparent)}
 .dcp-chip{display:inline-flex;align-items:center;gap:2px;height:24px;padding:0 2px 0 8px;border-radius:6px;background:var(--dcp-hover);border:1px solid var(--dcp-l2)}
@@ -830,9 +892,31 @@ window.__ModuleLoader__.load({
 .dcp-chip button:hover{color:var(--dcp-ink);background:var(--dcp-hover)}
 .dcp-tags input{flex:1;min-width:140px;border:0;outline:none;background:transparent;font:inherit;font-size:12px;color:inherit;padding:3px 4px;font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace)}
 .dcp-tags input::placeholder{color:var(--dcp-ink-3)}
-.dcp-matches-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.dcp-matches-head .dcp-label{flex:1}
-.dcp-matches-head .dcp-search{width:200px}
+.dcp-rule-field{display:flex;flex-direction:column;gap:9px}
+.dcp-rule-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.dcp-rule-title{font-size:13px;font-weight:600;color:var(--dcp-ink)}
+.dcp-rule-count{flex:none;color:var(--dcp-ink-3);font-size:11px;font-variant-numeric:tabular-nums}
+.dcp-rule-note{color:var(--dcp-ink-2);font-size:12px;line-height:18px}
+.dcp-rule-picker{position:relative}
+.dcp-rule-entry{display:flex;align-items:center;gap:7px;flex:1;min-width:190px;padding:3px 4px}
+.dcp-rule-entry>.dcp-icon{flex:none;color:var(--dcp-ink-3)}
+.dcp-rule-entry input{flex:1;min-width:120px}
+.dcp-rule-suggestions{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 7px);display:none;flex-direction:column;gap:2px;padding:5px;border:1px solid var(--dcp-l2);border-radius:8px;background:var(--dcp-layer);box-shadow:0 14px 32px color-mix(in srgb,var(--dcp-ink) 15%,transparent);max-height:260px;overflow:auto}
+.dcp-rule-picker:focus-within .dcp-rule-suggestions{display:flex}
+.dcp-rule-suggestion{display:flex;align-items:center;gap:10px;width:100%;min-height:34px;padding:6px 9px;border:0;border-radius:5px;background:transparent;color:var(--dcp-ink);text-align:left;cursor:pointer}
+.dcp-rule-suggestion:hover,.dcp-rule-suggestion[data-active="true"]{background:color-mix(in srgb,var(--dcp-section-signal) 10%,var(--dcp-base))}
+.dcp-rule-suggestion-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:12px}
+.dcp-rule-suggestion-meta{flex:none;color:var(--dcp-ink-3);font-size:11px}
+.dcp-match-panel{display:flex;flex-direction:column;gap:10px;padding-top:2px}
+.dcp-match-summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dcp-match-summary-copy{display:flex;align-items:baseline;gap:8px;flex:1;min-width:170px}
+.dcp-match-summary-copy .dcp-label{margin:0}
+.dcp-match-stat{color:var(--dcp-section-signal);font-size:12px;font-variant-numeric:tabular-nums}
+.dcp-match-summary .dcp-search{width:200px}
+.dcp-match-summary .dcp-disclosure{margin-left:auto}
+.dcp-disclosure{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:var(--dcp-ink-2);font:inherit;font-size:12px;cursor:pointer;padding:3px 0;white-space:nowrap}
+.dcp-disclosure:hover{color:var(--dcp-ink)}
+.dcp-disclosure:focus-visible{outline:2px solid var(--dcp-accent-ink);outline-offset:2px;border-radius:4px}
 .dcp-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 12px;max-height:340px;overflow:auto;border:1px solid var(--dcp-l2);border-radius:var(--dcp-radius);padding:6px 4px;list-style:none;margin:0}
 .dcp-preset-body{display:flex;flex-direction:column;gap:10px;padding:18px}
 .dcp-page-foot{flex:none;border-top:1px solid var(--dcp-l1);background:var(--dcp-surface)}
@@ -964,8 +1048,8 @@ window.__ModuleLoader__.load({
 .dcp-status-dot[data-tone="ok"]{background:var(--dcp-ok)}
 .dcp-status-dot[data-tone="warn"]{background:var(--dcp-warn)}
 .dcp-status-dot[data-tone="error"]{background:var(--dcp-danger);border-radius:2px}
-.dcp-mcp-view{display:flex;flex-direction:column;gap:12px}
-.dcp-mcp .dcp-mcp-body{border-top:1px solid var(--dcp-l1);padding-top:12px}
+.dcp-mcp-view{display:flex;flex-direction:column;gap:10px}
+.dcp-mcp .dcp-mcp-body{border-top:1px solid var(--dcp-l1);padding-top:10px}
 .dcp-mcp-tools{max-height:300px}
 .dcp-mcp-connect{padding:3px 10px;flex:none}
 .dcp-mcp-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -973,23 +1057,27 @@ window.__ModuleLoader__.load({
 .dcp-mcp[data-off="true"] .dcp-group-title .dcp-mono{opacity:.6}
 .dcp-mcp .dcp-group-title{flex-wrap:wrap;gap:8px}
 .dcp-mcp .dcp-group-title>span:first-child{flex:0 1 auto;min-width:3ch}
+.dcp-connectors-view{display:flex;flex-direction:column;gap:10px}
+.dcp-connector .dcp-group-row{min-height:52px;gap:8px;padding:4px 12px 4px 8px}
+.dcp-connector .dcp-group-title{flex-wrap:wrap;gap:6px}
+.dcp-connector-detail{display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--dcp-l1);padding:10px 12px 12px}
+.dcp-connector-notes{display:flex;flex-direction:column;gap:4px}
 /* Read-only count tiles: informational, never styled as clickable filters. */
 .dcp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.dcp-stat{min-width:0;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--dcp-l2);border-radius:var(--dcp-radius);background:var(--dcp-surface)}
+.dcp-stat{min-width:0;display:flex;flex-direction:column;gap:1px;padding:8px 10px;border:1px solid var(--dcp-l2);border-radius:var(--dcp-radius);background:var(--dcp-surface)}
 .dcp-stat-top{display:flex;align-items:center;gap:8px}
 .dcp-stat-top>.dcp-icon{color:var(--dcp-ink-3)}
 .dcp-stat[data-tone="accent"] .dcp-stat-top>.dcp-icon{color:var(--dcp-card-ink)}
 .dcp-stat-value{font-size:17px;line-height:24px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.dcp-stat-label,.dcp-stat-hint{font-size:12px;line-height:18px;color:var(--dcp-ink-2)}
+.dcp-stat-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:18px;color:var(--dcp-ink-2)}
+.dcp-stat-hint{color:var(--dcp-ink-3)}
 .dcp-group-tag{max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--dcp-l1);background:var(--dcp-surface);color:var(--dcp-ink-2);font-size:12px;line-height:20px;border-radius:6px}
 .dcp-group-glyph{flex:none;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:var(--dcp-surface);color:var(--dcp-ink-3)}
 .dcp-nav-item[aria-current="true"]{background:var(--dcp-sel-bg)}
 .dcp-nav-item[aria-current="true"] .dcp-nav-title{font-weight:600}
 .dcp-nav-item[aria-current="true"] .dcp-group-glyph{background:var(--dcp-base);color:var(--dcp-sel-ink)}
-.dcp-nav-item[aria-current="true"] .dcp-dot[data-preset]{box-shadow:inset 0 0 0 1.5px var(--dcp-sel-ink)}
-.dcp-nav-item[aria-current="true"] .dcp-dot[data-preset="all"]{background:var(--dcp-sel-ink);box-shadow:none}
 .dcp-card-title>.dcp-item-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dcp-mcp .dcp-group-row{min-height:64px;gap:8px;padding:6px 12px 6px 8px}
+.dcp-mcp .dcp-group-row{min-height:52px;gap:8px;padding:4px 12px 4px 8px}
 .dcp-mcp .dcp-group-title>.dcp-mono{font-size:14px}
 .dcp-mcp .dcp-group-sub{margin-top:3px}
 .dcp-mcp .dcp-status-dot{margin:0 3px}
@@ -1034,7 +1122,8 @@ window.__ModuleLoader__.load({
   .dcp-stat{padding:8px 10px}
   .dcp-mcp .dcp-group-row{flex-wrap:wrap}
   .dcp-mcp .dcp-group-toggle{flex-basis:100%}
-  .dcp-matches-head .dcp-search{width:100%}
+  .dcp-connector .dcp-group-row{flex-wrap:wrap}
+  .dcp-connector .dcp-group-toggle{flex-basis:100%}
 }
 /* ---- coloured cards ---- */
 /* A card keeps colour the way a Memory note does: a pale wash of the section's hue
@@ -1064,12 +1153,12 @@ window.__ModuleLoader__.load({
 @media (max-width:460px){.dcp-chip-text{display:none}}
 .dcp-pop{position:fixed;z-index:1200;width:304px;max-width:calc(100vw - 16px);display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;background:var(--dsw-specific-menu,var(--dsw-alias-bg-overlay,var(--dsw-alias-bg-layer-1,#fff)));border:1px solid var(--dcp-l2);box-shadow:var(--dsw-elevation-prominent,0 12px 32px rgba(0,0,0,.18));color:var(--dcp-ink);font-size:13px;line-height:1.45;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);animation:dcp-pop-in 120ms ease-out}
 @keyframes dcp-pop-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.dcp-pop *,.dcp-pop *::before,.dcp-pop *::after{box-sizing:border-box}
+.dcp-pop,.dcp-pop *,.dcp-pop *::before,.dcp-pop *::after{box-sizing:border-box}
 .dcp-pop :where(button){font:inherit;color:inherit}
 .dcp-pop-head{display:flex;align-items:baseline;gap:8px}
 .dcp-pop-title{flex:1;font-weight:600}
 .dcp-pop-stat{font-size:12px;color:var(--dcp-ink-2);font-variant-numeric:tabular-nums}
-.dcp-pop-list{display:flex;flex-direction:column;gap:2px;margin:0 -4px}
+.dcp-pop-list{display:flex;flex-direction:column;gap:2px;margin:0 -4px;min-height:0;overflow-y:auto}
 .dcp-pop-row{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:7px 8px;border-radius:8px;cursor:pointer}
 .dcp-pop-row:hover:not(:disabled){background:var(--dcp-hover)}
 .dcp-pop-row:disabled{cursor:default;opacity:.6}
@@ -1087,6 +1176,167 @@ window.__ModuleLoader__.load({
 .dcp-pop-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--dcp-l1);padding-top:8px;margin:0 -12px -4px;padding-left:12px;padding-right:12px}
 .dcp-pop .dcp-meter{height:4px}
 @media (prefers-reduced-motion:reduce){.dcp-root *,.dcp-pop,.dcp-pop *{transition:none!important;animation:none!important}}
+
+/* premium instrument treatment: neutral surfaces, one interaction accent, semantic-only status colours */
+:where(.dcp-root,.dcp-pop,.dcp-chip-btn){
+  --dcp-accent:var(--dsw-alias-brand-primary,#6872d8);
+  --dcp-accent-ink:color-mix(in srgb,var(--dcp-accent) 76%,var(--dcp-ink));
+  --dcp-card-hue:var(--dcp-accent);
+  --dcp-done:var(--dcp-accent);
+  --dcp-mcp:var(--dcp-accent);
+  --dcp-connectors:var(--dcp-accent);
+  --dcp-radius:9px;
+  --dcp-control-radius:6px;
+}
+.dcp-page{--dcp-card-ink:var(--dcp-accent-ink);--dcp-sel-bg:color-mix(in srgb,var(--dcp-accent) 8%,var(--dcp-base));--dcp-sel-ink:var(--dcp-accent-ink)}
+.dcp-page[data-section="skills"],.dcp-page[data-section="tools"],.dcp-page[data-section="mcp"],.dcp-page[data-section="connectors"]{--dcp-card-hue:var(--dcp-accent)}
+.dcp-page-head{gap:14px;padding-top:28px}
+.dcp-page-titlebar{gap:14px;padding-bottom:2px}
+.dcp-page-mark{width:34px;height:34px;border-radius:8px;border-color:var(--dcp-l2);background:var(--dcp-surface);color:var(--dcp-accent-ink)}
+.dcp-page-title{font-size:21px;letter-spacing:-.025em;font-weight:650}
+.dcp-sections{gap:26px}
+.dcp-section{padding-bottom:11px;letter-spacing:.005em}
+.dcp-section[aria-selected="true"]::after{height:2px;background:var(--dcp-accent-ink)}
+.dcp-stats{gap:0;border-top:1px solid var(--dcp-l1);border-bottom:1px solid var(--dcp-l1)}
+.dcp-stat{border:0;border-right:1px solid var(--dcp-l1);border-radius:0;background:transparent;padding:10px 16px 10px 0;margin-right:16px}
+.dcp-stat:last-child{border-right:0;margin-right:0}
+.dcp-stat-value{font-size:18px;font-weight:650}
+.dcp-subtabs{gap:18px;padding:0;border:0;border-bottom:1px solid var(--dcp-l1);border-radius:0;background:transparent}
+.dcp-subtab{height:32px;padding:0 0 9px;border-radius:0;position:relative;background:transparent;color:var(--dcp-ink-2)}
+.dcp-subtab[aria-selected="true"]{background:transparent;box-shadow:none;color:var(--dcp-ink);font-weight:600}
+.dcp-subtab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--dcp-accent-ink);border-radius:2px}
+.dcp-count{background:transparent;padding:0;color:var(--dcp-ink-3);font-size:11px}
+.dcp-cols{grid-template-columns:minmax(210px,250px) minmax(0,1fr);gap:28px}
+.dcp-nav{gap:1px;padding-right:14px;border-right:1px solid var(--dcp-l1)}
+.dcp-nav-label{padding:12px 10px 5px;font-size:10px;letter-spacing:.1em;color:var(--dcp-ink-3)}
+.dcp-nav-item{position:relative;padding:8px 10px;border-radius:6px}
+.dcp-nav-item[aria-current="true"]{background:var(--dcp-sel-bg)}
+.dcp-nav-item[aria-current="true"]::before{content:"";position:absolute;left:-15px;top:7px;bottom:7px;width:2px;border-radius:2px;background:var(--dcp-accent-ink)}
+.dcp-nav-item[aria-current="true"] .dcp-group-glyph{background:transparent;color:var(--dcp-accent-ink)}
+.dcp-nav-new{margin-top:4px;color:var(--dcp-ink-2)}
+.dcp-group-glyph{width:26px;height:26px;border-radius:6px;background:var(--dcp-surface)}
+.dcp-card{border-color:var(--dcp-l2);border-radius:11px;background:var(--dcp-layer);box-shadow:0 10px 30px color-mix(in srgb,var(--dcp-ink) 4%,transparent)}
+.dcp-card-head{min-height:64px;padding:16px 20px;border-bottom:1px solid var(--dcp-l1);background:transparent}
+.dcp-card-title{font-size:15px;letter-spacing:-.01em}
+.dcp-editor-meta{flex:none;color:var(--dcp-ink-3);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dcp-card-body{gap:22px;padding:20px}
+.dcp-field{gap:7px}
+.dcp-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--dcp-ink-3)}
+.dcp-input{border-color:var(--dcp-l1);background:color-mix(in srgb,var(--dcp-base) 72%,var(--dcp-ink) 3%);border-radius:6px}
+.dcp-input:hover{border-color:var(--dcp-l2)}
+.dcp-start-row{padding:13px 14px;border-color:var(--dcp-l1);border-radius:7px;background:var(--dcp-surface)}
+.dcp-tags{padding:8px;border-color:var(--dcp-l1);border-radius:7px;background:var(--dcp-surface)}
+.dcp-chip{height:23px;border-color:var(--dcp-l1);border-radius:5px;background:color-mix(in srgb,var(--dcp-accent) 7%,var(--dcp-base))}
+.dcp-preview{border-color:var(--dcp-l1);border-radius:7px;background:var(--dcp-surface);padding:8px 6px}
+.dcp-skill{padding:4px 8px}
+.dcp-page-foot{background:color-mix(in srgb,var(--dcp-base) 92%,var(--dcp-ink) 3%);backdrop-filter:blur(12px)}
+.dcp-page-foot-inner{padding-top:13px;padding-bottom:13px}
+.dcp-page-actions{gap:10px}
+.dcp-btn{border-radius:6px}
+.dcp-btn-primary{background:var(--dcp-accent);border-color:var(--dcp-accent);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--dcp-accent) 20%,transparent)}
+.dcp-btn-primary:hover:not(:disabled){background:color-mix(in srgb,var(--dcp-accent) 88%,#000);border-color:color-mix(in srgb,var(--dcp-accent) 88%,#000)}
+.dcp-card,.dcp-stat,.dcp-group{border-color:var(--dcp-l2);background:var(--dcp-layer)}
+.dcp-card-head{background:transparent}
+.dcp-group[data-active="true"]{border-color:var(--dcp-l2)}
+.dcp-group[data-off="true"]{border-color:var(--dcp-l1);background:var(--dcp-layer)}
+.dcp-lib{gap:24px}
+.dcp-lib-main{border:1px solid var(--dcp-l2);border-radius:11px;background:var(--dcp-layer);box-shadow:0 10px 30px color-mix(in srgb,var(--dcp-ink) 4%,transparent)}
+.dcp-lib-tools{padding:14px 14px 10px;border-bottom:1px solid var(--dcp-l1);background:transparent}
+.dcp-lib-scroll{padding:0 6px 10px}
+.dcp-lib-item+.dcp-lib-item{border-top-color:var(--dcp-l1)}
+.dcp-lib-row{padding:10px 12px;border-radius:5px}
+.dcp-lib-item[data-open="true"]>.dcp-lib-row{background:var(--dcp-sel-bg);box-shadow:inset 2px 0 var(--dcp-accent-ink)}
+.dcp-facet[aria-current="true"],.dcp-facet:hover{background:var(--dcp-hover)}
+.dcp-facet[aria-current="true"]{box-shadow:inset 2px 0 var(--dcp-accent-ink)}
+.dcp-pop{border-color:var(--dcp-l2);border-radius:10px;box-shadow:0 18px 50px color-mix(in srgb,var(--dcp-ink) 18%,transparent)}
+@container dcp (max-width:820px){.dcp-cols{gap:16px}.dcp-nav{padding-right:0;border-right:0}.dcp-nav-item{border:0;border-radius:6px;padding:7px 9px}.dcp-nav-item[aria-current="true"]::before{left:0;top:6px;bottom:6px}.dcp-nav-item[aria-current="true"]{padding-left:12px}}
+@container dcp (max-width:560px){.dcp-page-head{padding-top:18px}.dcp-page-title{font-size:19px}.dcp-card-head{padding:14px 16px}.dcp-card-body{padding:16px}.dcp-stat{padding-right:10px;margin-right:10px}.dcp-editor-meta{display:none}}
+/* ---- mineral signal system -------------------------------------------------
+   The panel is one material system again, but it is no longer colourless. Each
+   section owns one muted mineral signal. Signals are used as small orientation
+   marks (tabs, rails, glyphs, meters and selected rows), never as card washes.
+   The interaction accent remains host-derived for buttons and focus. */
+:where(.dcp-root,.dcp-pop,.dcp-chip-btn){
+  --dcp-signal-skills:var(--dsw-static-purple-500,#8b5cf6);
+  --dcp-signal-tools:var(--dsw-static-teal-500,#0f9f8c);
+  --dcp-signal-mcp:var(--dsw-static-blue-500,#4f86ff);
+  --dcp-signal-connectors:var(--dsw-static-orange-500,#d97757);
+  --dcp-section-signal:var(--dcp-signal-skills);
+}
+.dcp-page[data-section="skills"]{--dcp-section-signal:var(--dcp-signal-skills)}
+.dcp-page[data-section="tools"]{--dcp-section-signal:var(--dcp-signal-tools)}
+.dcp-page[data-section="mcp"]{--dcp-section-signal:var(--dcp-signal-mcp)}
+.dcp-page[data-section="connectors"]{--dcp-section-signal:var(--dcp-signal-connectors)}
+.dcp-page{
+  --dcp-card-ink:color-mix(in srgb,var(--dcp-section-signal) 78%,var(--dcp-ink));
+  --dcp-sel-bg:color-mix(in srgb,var(--dcp-section-signal) 10%,var(--dcp-base));
+  --dcp-sel-ink:var(--dcp-card-ink);
+  background:color-mix(in srgb,var(--dcp-section-signal) 1.5%,var(--dcp-base));
+}
+.dcp-page-head{max-width:1160px;padding-top:22px}
+.dcp-page-titlebar{position:relative;padding:12px 16px 12px 14px;border:1px solid color-mix(in srgb,var(--dcp-section-signal) 24%,var(--dcp-l2));border-radius:12px;background:color-mix(in srgb,var(--dcp-section-signal) 6%,var(--dcp-base));overflow:hidden}
+.dcp-page-titlebar::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 2px 2px 0;background:var(--dcp-section-signal)}
+.dcp-page-mark{border-color:color-mix(in srgb,var(--dcp-section-signal) 38%,var(--dcp-l2));background:color-mix(in srgb,var(--dcp-section-signal) 14%,var(--dcp-base));color:var(--dcp-section-signal)}
+.dcp-sections{border-bottom-color:color-mix(in srgb,var(--dcp-section-signal) 24%,var(--dcp-l1))}
+.dcp-section[aria-selected="true"]{color:var(--dcp-section-signal)}
+.dcp-section[aria-selected="true"]>.dcp-icon{color:var(--dcp-section-signal)}
+.dcp-section[aria-selected="true"]::after{background:var(--dcp-section-signal)}
+/* The metric strip stays neutral: a tinted strip showed through each block's gap
+   as a signal band leading every block but the first. Blocks and gaps share one
+   surface, and a stacked strip is separated by hairlines, not a side rail. */
+.dcp-stats{background:transparent;border-top-color:var(--dcp-l1);border-bottom-color:var(--dcp-l1)}
+.dcp-stat{background:transparent}
+@container dcp (max-width:300px){
+  .dcp-stat{border-right:0;margin-right:0}
+  .dcp-stat + .dcp-stat{border-top:1px solid var(--dcp-l1)}
+}
+.dcp-stat-value{color:color-mix(in srgb,var(--dcp-section-signal) 82%,var(--dcp-ink))}
+.dcp-subtabs{border-bottom-color:color-mix(in srgb,var(--dcp-section-signal) 22%,var(--dcp-l1))}
+.dcp-subtab[aria-selected="true"]{color:var(--dcp-section-signal)}
+.dcp-subtab[aria-selected="true"]::after{background:var(--dcp-section-signal)}
+.dcp-cols{grid-template-columns:minmax(220px,248px) minmax(0,1fr);gap:30px}
+.dcp-nav{padding:10px 14px 10px 0;border-right-color:color-mix(in srgb,var(--dcp-section-signal) 20%,var(--dcp-l1));background:color-mix(in srgb,var(--dcp-section-signal) 2.5%,var(--dcp-base));border-radius:0 12px 12px 0}
+.dcp-nav-item[aria-current="true"]{background:color-mix(in srgb,var(--dcp-section-signal) 11%,var(--dcp-base));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dcp-section-signal) 22%,transparent)}
+.dcp-nav-item[aria-current="true"]::before{background:var(--dcp-section-signal)}
+.dcp-nav-item[aria-current="true"] .dcp-group-glyph{background:color-mix(in srgb,var(--dcp-section-signal) 14%,var(--dcp-base));color:var(--dcp-section-signal)}
+.dcp-group-glyph{background:color-mix(in srgb,var(--dcp-section-signal) 9%,var(--dcp-surface));color:color-mix(in srgb,var(--dcp-section-signal) 70%,var(--dcp-ink-3))}
+.dcp-card{border-top:2px solid color-mix(in srgb,var(--dcp-section-signal) 46%,var(--dcp-l2));box-shadow:0 12px 34px color-mix(in srgb,var(--dcp-section-signal) 7%,transparent)}
+.dcp-card-head{background:color-mix(in srgb,var(--dcp-section-signal) 4%,var(--dcp-layer))}
+.dcp-group{border-left:2px solid color-mix(in srgb,var(--dcp-section-signal) 34%,var(--dcp-l2))}
+.dcp-group[data-active="true"]{border-left-color:var(--dcp-section-signal)}
+.dcp-group-tag{border-color:color-mix(in srgb,var(--dcp-section-signal) 22%,var(--dcp-l1));background:color-mix(in srgb,var(--dcp-section-signal) 7%,var(--dcp-surface))}
+.dcp-lib-main{border-top:2px solid color-mix(in srgb,var(--dcp-section-signal) 38%,var(--dcp-l2));box-shadow:0 12px 34px color-mix(in srgb,var(--dcp-section-signal) 6%,transparent)}
+.dcp-facet[aria-current="true"]{box-shadow:inset 3px 0 var(--dcp-section-signal);background:color-mix(in srgb,var(--dcp-section-signal) 10%,var(--dcp-base))}
+.dcp-lib-item[data-open="true"]>.dcp-lib-row{background:color-mix(in srgb,var(--dcp-section-signal) 10%,var(--dcp-base));box-shadow:inset 3px 0 var(--dcp-section-signal)}
+.dcp-meter>span{background:var(--dcp-section-signal)}
+.dcp-switch[aria-checked="true"]{background:var(--dcp-section-signal)}
+.dcp-chip{background:color-mix(in srgb,var(--dcp-section-signal) 8%,var(--dcp-base));border-color:color-mix(in srgb,var(--dcp-section-signal) 24%,var(--dcp-l1))}
+.dcp-page-foot{border-top-color:color-mix(in srgb,var(--dcp-section-signal) 20%,var(--dcp-l1));background:color-mix(in srgb,var(--dcp-section-signal) 3%,var(--dcp-base))}
+.dcp-page-body{padding-bottom:env(safe-area-inset-bottom,0px)}
+.dcp-editor-meta{color:var(--dcp-section-signal);font-weight:600}
+@container dcp (max-width:820px){
+  .dcp-cols{grid-template-columns:1fr;gap:16px}
+  .dcp-nav{padding:8px 0;border-right:0;border-radius:10px;background:color-mix(in srgb,var(--dcp-section-signal) 3%,var(--dcp-base))}
+  .dcp-nav-item{min-height:36px;border-radius:6px}
+  .dcp-nav-item[aria-current="true"]{box-shadow:inset 3px 0 var(--dcp-section-signal),inset 0 0 0 1px color-mix(in srgb,var(--dcp-section-signal) 18%,transparent)}
+  .dcp-page-foot-inner{padding-bottom:max(13px,env(safe-area-inset-bottom,13px))}
+}
+@container dcp (max-width:560px){
+  .dcp-page-titlebar{padding:10px 12px 10px 12px}
+  .dcp-page-head{padding-top:16px}
+  .dcp-card{box-shadow:0 8px 22px color-mix(in srgb,var(--dcp-section-signal) 6%,transparent)}
+  .dcp-editor-meta{display:block;order:3;flex-basis:100%;padding:5px 0 0;border-top:1px solid color-mix(in srgb,var(--dcp-section-signal) 20%,var(--dcp-l1))}
+  .dcp-card-head{flex-wrap:wrap}
+  .dcp-nav{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;padding:6px;scrollbar-width:none}
+  .dcp-nav::-webkit-scrollbar{display:none}
+  .dcp-nav-label{display:none}
+  .dcp-nav-item{flex:0 0 auto;min-height:40px;padding:7px 10px}
+  .dcp-nav-item[aria-current="true"]{padding-left:12px}
+  .dcp-page-foot-inner{gap:8px}
+  .dcp-page-budget{min-width:100%}
+  .dcp-page-actions{width:100%;justify-content:space-between}
+  .dcp-btn{min-height:36px}
+}
 `
 
     // ---- icons (16px line icons, currentColor) --------------------------------
@@ -1143,6 +1393,7 @@ window.__ModuleLoader__.load({
       skills: 'M12 3 3 7.5 12 12l9-4.5L12 3ZM3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5',
       tools: 'm14 6 4 4M3 21l6-6M14 3a6 6 0 0 0-7 7l-4 4 7 7 4-4a6 6 0 0 0 7-7l-4 4-7-7 4-4Z',
       mcp: 'M5 5h14v5H5zM5 14h14v5H5zM8 7.5h.01M8 16.5h.01M12 10v4',
+      connectors: 'M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M7 10h10v4a5 5 0 0 1-10 0v-4ZM12 19v2',
     }
 
     function StatTiles({ items }) {
@@ -1151,8 +1402,7 @@ window.__ModuleLoader__.load({
       }, h('div', { className: 'dcp-stat-top' },
         h(Icon, { size: 16, d: SECTION_PATHS[item.icon] ?? 'M9 3 7 21M17 3l-2 18M3 9h18M3 15h18' }),
         h('span', { className: 'dcp-stat-value' }, item.value)),
-      h('span', { className: 'dcp-stat-label' }, item.label),
-      item.hint ? h('span', { className: 'dcp-stat-hint' }, item.hint) : null)))
+      h('span', { className: 'dcp-stat-label' }, item.label, item.hint ? h('span', { className: 'dcp-stat-hint' }, ` · ${item.hint}`) : null))))
     }
 
     /** Arrow/Home/End keys move the current tab, and roving focus follows it. */
@@ -1169,7 +1419,7 @@ window.__ModuleLoader__.load({
       event.currentTarget.parentElement?.querySelectorAll('[role="tab"]:not(:disabled)')[next]?.focus()
     }
 
-    const SECTIONS = ['skills', 'tools', 'mcp']
+    const SECTIONS = ['skills', 'tools', 'mcp', 'connectors']
     function SectionTabs({ t, value = 'skills', onChange }) {
       return h('div', { className: 'dcp-sections', role: 'tablist', 'aria-label': t('title') },
         ...SECTIONS.map(key => h('button', {
@@ -1218,7 +1468,12 @@ window.__ModuleLoader__.load({
     // ---- main page ----------------------------------------------------------------
 
     function cloneSets(sets) {
-      return sets.map(set => ({ id: set.id, title: set.title ?? '', include: [...set.include] }))
+      return sets.filter(set => set.id !== UNGROUPED_ID).map(set => ({
+        id: set.id,
+        title: set.title ?? '',
+        include: [...set.include],
+        enabled: startsOn(set, sets),
+      }))
     }
 
     function sameSets(a, b) {
@@ -1526,8 +1781,8 @@ window.__ModuleLoader__.load({
           if (facet.startsWith('kind:')) { if ((skill.origin?.kind ?? 'other') !== facet.slice(5)) return false }
           else if (facet !== 'all' && skill.origin?.key !== facet) return false
           const ids = memberOf.get(skill.name) ?? []
-          if (group === 'none' && ids.length > 0) return false
-          if (group !== 'any' && group !== 'none' && !ids.includes(group)) return false
+          if (group === UNGROUPED_ID && ids.length > 0) return false
+          if (group !== 'any' && group !== UNGROUPED_ID && !ids.includes(group)) return false
           return needle === '' || skill.name.toLowerCase().includes(needle) || skill.description.toLowerCase().includes(needle)
         })
         if (sort === 'source') list.sort(bySource(t))
@@ -1567,8 +1822,9 @@ window.__ModuleLoader__.load({
         h(SearchBox, { value: query, onChange: value => { setQuery(value); setLimit(200) }, placeholder: t('lib.search') }),
         h('select', { className: 'dcp-select', 'aria-label': t('col.groups'), value: group, onChange: event => setGroup(event.target.value) },
           h('option', { value: 'any' }, t('lib.group.any')),
+          h('option', { value: UNGROUPED_ID }, t('group.ungrouped')),
           ...draft.map(set => h('option', { key: set.id, value: set.id }, groupTitle(set))),
-          h('option', { value: 'none' }, t('lib.group.none'))),
+        ),
         h('select', { className: 'dcp-select', 'aria-label': t('lib.sort'), value: sort, onChange: event => setSort(event.target.value) },
           ['name', 'source', 'tokens'].map(key => h('option', { key, value: key }, `${t('lib.sort')}: ${t(`lib.sort.${key}`)}`))),
         editable && draft.length > 0 && shown.length > 0 && shown.length < all.length ? h('select', {
@@ -1590,7 +1846,7 @@ window.__ModuleLoader__.load({
               h('span', { className: 'dcp-lib-desc' }, skill.description)),
             h('span', { className: 'dcp-lib-src', title: originText(skill.origin, t) }, h(KindIcon, { kind: skill.origin?.kind ?? 'other' }), h('span', null, originLabel(skill.origin, t))),
             h('span', { className: 'dcp-lib-groups' }, ids.length === 0
-              ? h('span', { className: 'dcp-tag', title: t('metric.ungrouped.hint') }, t('lib.group.none'))
+              ? h('span', { className: 'dcp-tag' }, t('group.ungrouped'))
               : ids.map(id => h('span', { key: id, className: 'dcp-tag dcp-group-tag' }, groupTitle(draft.find(set => set.id === id) ?? { id })))),
             h('span', { className: 'dcp-lib-size' }, skill.model ? `~${formatTokens(skill.tokens)}` : '—')),
           open ? h(SkillDetail, { skill, t, ids, draft, editable, onToggle: toggle, data }) : null)
@@ -1884,11 +2140,22 @@ window.__ModuleLoader__.load({
 
     const MCP_TRANSITIONAL = new Set(['connecting', 'reconnecting'])
 
-    function McpServerCard({ server, t, open, onToggle, busy, failure, notice, loginUrl, onAction }) {
+    /** A catalog belongs to the connection that listed it; a reconnect invalidates it. */
+    function catalogOf(catalogs, server) {
+      const entry = catalogs[server.name]
+      return entry !== undefined && entry.connectedAt === server.status?.connectedAt ? entry : undefined
+    }
+
+    function McpServerCard({ server, t, open, onToggle, busy, failure, notice, loginUrl, onAction, catalog, catalogBusy }) {
       // While a connect or turn-on is in flight, show it as connecting rather than the stale state.
       const status = busy === 'restart' || busy === 'enable' ? { state: 'connecting' } : server.status ?? { state: 'unknown' }
       const control = server.control ?? { enabled: true, toggle: false, connect: false }
-      const visible = server.tools.filter(tool => !tool.hidden)
+      const loadedRaw = new Set(server.tools.map(tool => tool.raw ?? tool.name))
+      const discovered = (catalog?.names ?? []).filter(name => !loadedRaw.has(name)).map(raw => ({ name: `mcp__${server.name}__${raw}`, raw, onDemand: true }))
+      const shownTools = [...server.tools, ...discovered]
+      const visible = shownTools.filter(tool => !tool.hidden)
+      const loadedCount = server.tools.length
+      const toolCount = Math.max(visible.length, Number(status.toolCount) || 0)
       const statusText = [t(`mcp.s.${status.state}`) || status.state]
       if (status.state === 'reconnecting' && typeof status.attempt === 'number') statusText.push(t('mcp.attempt', { attempt: status.attempt, max: status.maxAttempts ?? '?' }))
       const facts = []
@@ -1921,7 +2188,8 @@ window.__ModuleLoader__.load({
             h('span', { className: 'dcp-group-text' },
               h('span', { className: 'dcp-group-title' }, h('span', { className: 'dcp-mono' }, server.name), h('span', { className: 'dcp-tag', 'data-tone': statusTone(status.state) }, statusText.join(' · '))),
               h('span', { className: 'dcp-group-sub' }, busy !== undefined ? t(`mcp.busy.${busy}`)
-                : visible.length > 0 ? t('mcp.tools', { count: visible.length, tokens: formatTokens(server.tokens) }) : t('mcp.noTools')))),
+                : toolCount > loadedCount ? t('mcp.tools.onDemand', { count: toolCount, loaded: loadedCount, tokens: formatTokens(server.tokens) })
+                  : visible.length > 0 ? t('mcp.tools', { count: visible.length, tokens: formatTokens(server.tokens) }) : t('mcp.noTools')))),
           server.auth?.available ? h('button', {
             type: 'button', className: 'dcp-btn dcp-mcp-connect',
             disabled: busy !== undefined,
@@ -1954,11 +2222,14 @@ window.__ModuleLoader__.load({
           h('dl', { className: 'dcp-facts' }, ...facts),
           control.connect && status.state === 'connected' ? h('div', { className: 'dcp-mcp-actions' }, connectButton()) : null,
           control.note ? h('div', { className: 'dcp-faint' }, t(`mcp.note.${control.note}`)) : null,
-          server.tools.length > 0 ? h('div', { className: 'dcp-field' },
+          catalogBusy ? h('div', { className: 'dcp-faint' }, t('mcp.tools.loading')) : null,
+          catalog?.error ? h(Callout, { tone: 'error' }, catalog.error) : null,
+          shownTools.length > 0 ? h('div', { className: 'dcp-field' },
             h('div', { className: 'dcp-label' }, t('mcp.toolsHead')),
-            h('ul', { className: 'dcp-preview dcp-mcp-tools' }, server.tools.map(tool => h('li', {
+            h('ul', { className: 'dcp-preview dcp-mcp-tools' }, shownTools.map(tool => h('li', {
               key: tool.name, className: 'dcp-skill', 'data-hidden': tool.hidden ? 'true' : 'false', title: tool.description,
-            }, h('span', { className: 'dcp-skill-name dcp-mono' }, tool.raw ?? tool.name), h('span', { className: 'dcp-skill-tokens' }, `~${formatTokens(tool.tokens)}`))))) : null) : null)
+            }, h('span', { className: 'dcp-skill-name dcp-mono' }, tool.raw ?? tool.name), h('span', { className: 'dcp-skill-tokens' }, tool.onDemand ? t('mcp.onDemand') : `~${formatTokens(tool.tokens)}`)))),
+            catalog?.truncated ? h('div', { className: 'dcp-faint' }, t('mcp.tools.truncated', { count: shownTools.length })) : null) : null) : null)
     }
 
     function McpView({ t, sessionId }) {
@@ -1968,6 +2239,9 @@ window.__ModuleLoader__.load({
       const [failures, setFailures] = useState({})
       const [notices, setNotices] = useState({})
       const [loginLinks, setLoginLinks] = useState({})
+      const [catalogs, setCatalogs] = useState({})
+      const [catalogBusy, setCatalogBusy] = useState({})
+      const catalogRequests = useRef(new Set())
       const [pollUntil, setPollUntil] = useState(Date.now() + 45_000)
 
       // Reopened pages also follow an unfinished login; the Host owns its deadline.
@@ -1979,6 +2253,28 @@ window.__ModuleLoader__.load({
         return () => clearTimeout(timer)
       // eslint-disable-next-line react-hooks/exhaustive-deps
       }, [data, loading, pollUntil, busy])
+
+      useEffect(() => {
+        if (data === null || loading) return
+        for (const server of data.servers) {
+          const isOpen = open[server.name] ?? (data.servers.length <= 3)
+          const loaded = server.tools.length
+          const expected = Number(server.status?.toolCount) || 0
+          // Only mcp-manager owns probe(); Loader-level servers still show their status counts.
+          if (server.via !== 'manager' || busy[server.name] !== undefined || !isOpen || server.status?.state !== 'connected' || expected <= loaded || catalogOf(catalogs, server) !== undefined || catalogRequests.current.has(server.name)) continue
+          const connectedAt = server.status?.connectedAt
+          catalogRequests.current.add(server.name)
+          setCatalogBusy(state => ({ ...state, [server.name]: true }))
+          call('mcp/tools', { name: server.name }).then(value => {
+            setCatalogs(state => ({ ...state, [server.name]: { ...value, connectedAt } }))
+          }, err => {
+            setCatalogs(state => ({ ...state, [server.name]: { names: [], truncated: false, error: err.message, connectedAt } }))
+          }).finally(() => {
+            catalogRequests.current.delete(server.name)
+            setCatalogBusy(state => { const next = { ...state }; delete next[server.name]; return next })
+          })
+        }
+      }, [data, loading, open, busy, catalogs])
 
       const act = (name, action) => {
         if (action === 'login') setLoginLinks(state => { const next = { ...state }; delete next[name]; return next })
@@ -2012,9 +2308,8 @@ window.__ModuleLoader__.load({
           ? h(Callout, { tone: 'error' }, error, ' ', h('button', { type: 'button', className: 'dcp-link', onClick: reload }, t('retry')))
           : h('div', { className: 'dcp-faint' }, t('loading'))
       }
-      const tools = data.servers.reduce((sum, server) => sum + server.tools.filter(tool => !tool.hidden).length, 0)
+      const tools = data.servers.reduce((sum, server) => sum + Math.max(server.tools.filter(tool => !tool.hidden).length, Number(server.status?.toolCount) || 0, catalogOf(catalogs, server)?.names?.length ?? 0), 0)
       const tokens = data.servers.reduce((sum, server) => sum + server.tokens, 0)
-      const controllable = data.servers.some(server => server.control?.toggle || server.control?.connect)
       return h('div', { className: 'dcp-mcp-view' },
         h(StatTiles, { items: [
           { label: t('metric.servers'), value: data.servers.length, icon: 'mcp', tone: 'accent', hint: t('metric.connected', { count: data.servers.filter(server => server.status?.state === 'connected').length }) },
@@ -2023,17 +2318,138 @@ window.__ModuleLoader__.load({
         ] }),
         data.total.tokens > 0 ? h(Meter, { part: tokens, whole: data.total.tokens, label: t('section.mcp') }) : null,
         h('div', { className: 'dcp-lib-tools' },
-          h('button', { type: 'button', className: 'dcp-btn', disabled: loading, onClick: reload }, t('mcp.refresh'))),
+          h('button', { type: 'button', className: 'dcp-btn', disabled: loading || Object.keys(catalogBusy).length > 0, onClick: () => { setCatalogs({}); reload() } }, t('mcp.refresh'))),
         error !== null ? h('div', { className: 'dcp-error' }, error) : null,
         data.servers.length === 0
           ? h('div', { className: 'dcp-empty dcp-muted' }, t('mcp.empty'))
           : h('div', { className: 'dcp-groups' }, data.servers.map(server => h(McpServerCard, {
             key: server.name, server, t,
             busy: busy[server.name], failure: failures[server.name], notice: notices[server.name], loginUrl: loginLinks[server.name], onAction: act,
+            catalog: catalogOf(catalogs, server), catalogBusy: catalogBusy[server.name],
             open: open[server.name] ?? (data.servers.length <= 3),
             onToggle: () => setOpen(state => ({ ...state, [server.name]: !(state[server.name] ?? (data.servers.length <= 3)) })),
-          }))),
-        controllable ? h('div', { className: 'dcp-faint' }, t('mcp.scope')) : null)
+          }))))
+    }
+
+    function localizedText(value, t) {
+      if (typeof value === 'string') return value
+      if (value === null || typeof value !== 'object') return ''
+      return value[t('lang')] ?? value.en ?? Object.values(value).find(item => typeof item === 'string') ?? ''
+    }
+
+    function connectorKind(account) {
+      if (String(account.key ?? '').startsWith('mcp:')) return 'mcp'
+      if (account.packageName === '@deepseek-ai/dsh-feishu') return 'cli'
+      return 'other'
+    }
+
+    function connectorTone(phase) {
+      if (phase === 'connected') return 'ok'
+      if (phase === 'checking' || phase === 'connecting') return 'accent'
+      if (phase === 'unavailable') return 'error'
+      return 'off'
+    }
+
+    function ConnectorCard({ account, t, open = false, onToggle, busy, failure: actionFailure, onAction }) {
+      const display = account.display ?? {}
+      const copy = account.copy ?? {}
+      const phase = display.phase ?? 'unavailable'
+      const tone = connectorTone(phase)
+      const title = localizedText(copy.title, t) || account.packageName || account.key
+      const status = localizedText(display.status, t) || t(`connectors.phase.${phase}`)
+      const badge = localizedText(display.badge, t)
+      const detail = localizedText(display.detail, t)
+      const failure = localizedText(display.failure?.text, t)
+      const hint = localizedText(copy.hint, t)
+      const kind = connectorKind(account)
+      const control = account.control ?? { enabled: phase === 'connected', toggle: false }
+      const phaseText = t(`connectors.phase.${phase}`)
+      const duplicate = (left, right) => left.trim().toLocaleLowerCase(t('lang')) === right.trim().toLocaleLowerCase(t('lang'))
+      const shownBadge = badge && !duplicate(badge, status) && !duplicate(badge, phaseText) ? badge : ''
+      const shownPhase = !duplicate(phaseText, status) && (!shownBadge || !duplicate(phaseText, shownBadge))
+      const notes = Array.isArray(display.notes) ? display.notes.map(note => localizedText(note?.text, t)).filter(Boolean) : []
+      return h('article', { className: 'dcp-group dcp-connector', 'data-active': phase === 'connected' ? 'true' : 'false', 'data-off': control.enabled ? 'false' : 'true' },
+        h('div', { className: 'dcp-group-row' },
+          h('button', { type: 'button', className: 'dcp-group-toggle', 'aria-expanded': open ? 'true' : 'false', onClick: onToggle },
+            h(Chevron, { 'data-open': open ? 'true' : 'false', className: 'dcp-icon dcp-chev' }),
+            h('span', { className: 'dcp-status-dot', 'data-tone': tone, 'aria-hidden': true }),
+            h('span', { className: 'dcp-group-text' },
+              h('span', { className: 'dcp-group-title' }, h('span', null, title), h('span', { className: 'dcp-tag' }, t(`connectors.kind.${kind}`)), shownBadge ? h('span', { className: 'dcp-tag', 'data-tone': tone }, shownBadge) : null),
+              h('span', { className: 'dcp-group-sub' }, busy ? t('connectors.busy') : status))),
+          shownPhase ? h('span', { className: 'dcp-tag', 'data-tone': tone }, phaseText) : null,
+          control.toggle ? h(Switch, {
+            checked: control.enabled,
+            busy,
+            disabled: busy || phase === 'checking' || phase === 'connecting',
+            label: t(control.enabled ? 'connectors.turnOff' : 'connectors.turnOn', { name: title }),
+            onChange: enabled => {
+              const confirmation = control.confirmation
+              if (!enabled && confirmation !== undefined) {
+                const confirmTitle = localizedText(confirmation.title, t)
+                const confirmBody = localizedText(confirmation.body, t)
+                const message = [confirmTitle, confirmBody].filter(Boolean).join('\n\n')
+                if (message !== '' && !window.confirm(message)) return
+              }
+              onAction?.(account.key, enabled, !enabled && confirmation !== undefined)
+            },
+          }) : null),
+        actionFailure ? h('div', { className: 'dcp-mcp-msg' }, h(Callout, { tone: 'error' }, actionFailure)) : null,
+        open && (detail || failure || hint || notes.length > 0 || account.packageName)
+          ? h('div', { className: 'dcp-connector-detail' },
+            detail ? h('div', { className: 'dcp-muted' }, detail) : null,
+            failure ? h(Callout, { tone: 'error' }, failure) : null,
+            hint ? h('div', { className: 'dcp-faint' }, hint) : null,
+            notes.length > 0 ? h('div', { className: 'dcp-connector-notes' }, notes.map((note, index) => h('div', { key: index, className: 'dcp-faint' }, note))) : null,
+            account.packageName ? h('dl', { className: 'dcp-facts' }, h('dt', null, t('connectors.package')), h('dd', { className: 'dcp-mono' }, account.packageName), h('dt', null, t('connectors.account')), h('dd', { className: 'dcp-mono' }, account.key)) : null)
+          : null)
+    }
+
+    function ConnectorsView({ t }) {
+      const { data, error, loading, reload } = useRoute('connectors/state', {}, [])
+      const [open, setOpen] = useState({})
+      const [busy, setBusy] = useState({})
+      const [failures, setFailures] = useState({})
+      const transitional = data !== null && data.accounts?.some(account => ['checking', 'connecting'].includes(account.display?.phase))
+      useEffect(() => {
+        if (loading || (!transitional && Object.keys(busy).length === 0)) return undefined
+        const timer = setTimeout(reload, 1500)
+        return () => clearTimeout(timer)
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      }, [data, loading, busy])
+      const act = (key, enabled, confirmed = false) => {
+        setBusy(state => ({ ...state, [key]: true }))
+        setFailures(state => { const next = { ...state }; delete next[key]; return next })
+        call('connectors/set', { key, enabled, confirmed }).catch(err => {
+          setFailures(state => ({ ...state, [key]: err.message }))
+        }).finally(() => {
+          setBusy(state => { const next = { ...state }; delete next[key]; return next })
+          reload()
+        })
+      }
+      if (data === null) {
+        return error !== null
+          ? h(Callout, { tone: 'error' }, error, ' ', h('button', { type: 'button', className: 'dcp-link', onClick: reload }, t('retry')))
+          : h('div', { className: 'dcp-faint' }, t('connectors.loading'))
+      }
+      if (!data.available) return h(Callout, null, t('connectors.unavailable'))
+      const accounts = data.accounts ?? []
+      const connected = accounts.filter(account => account.display?.phase === 'connected').length
+      const attention = accounts.filter(account => ['disconnected', 'unavailable'].includes(account.display?.phase)).length
+      return h('div', { className: 'dcp-connectors-view' },
+        h(StatTiles, { items: [
+          { label: t('metric.connectors'), value: accounts.length, icon: 'connectors', tone: 'accent' },
+          { label: t('metric.connectedAccounts'), value: connected, icon: 'connectors', tone: 'off' },
+          { label: t('metric.needsAttention'), value: attention, tone: 'off' },
+        ] }),
+        h('div', { className: 'dcp-lib-tools' }, h('button', { type: 'button', className: 'dcp-btn', disabled: loading, onClick: reload }, t('connectors.refresh'))),
+        error !== null ? h('div', { className: 'dcp-error' }, error) : null,
+        accounts.length === 0
+          ? h('div', { className: 'dcp-empty dcp-muted' }, t('connectors.empty'))
+          : h('div', { className: 'dcp-groups' }, accounts.map(account => h(ConnectorCard, {
+            key: account.key, account, t, busy: busy[account.key], failure: failures[account.key], onAction: act,
+            open: open[account.key] ?? (accounts.length <= 3),
+            onToggle: () => setOpen(state => ({ ...state, [account.key]: !(state[account.key] ?? (accounts.length <= 3)) })),
+          }))))
     }
 
     function makePage(bound) {
@@ -2045,6 +2461,7 @@ window.__ModuleLoader__.load({
         const [selected, setSelected] = useState(null)
         const [pattern, setPattern] = useState('')
         const [filter, setFilter] = useState('')
+        const [previewOpen, setPreviewOpen] = useState(true)
         const [saving, setSaving] = useState(false)
         const [notice, setNotice] = useState(null)
         const [tick, setTick] = useState(0)
@@ -2106,7 +2523,7 @@ window.__ModuleLoader__.load({
               entry.count += 1
               entry.tokens += skill.tokens
             }
-            if (ids.length === 0 ? startOn.size > 0 : ids.some(id => startOn.has(id))) { listed += 1; listedTokens += skill.tokens }
+            if (ids.length === 0 || ids.some(id => startOn.has(id))) { listed += 1; listedTokens += skill.tokens }
           }
           return { counts, members, listed, listedTokens, all }
         }, [draft, skills])
@@ -2119,11 +2536,20 @@ window.__ModuleLoader__.load({
         const unmatched = current === null ? [] : current.include.filter(p => !skills.some(skill => matchesPattern(skill.name, p)))
         const shared = current === null ? 0 : matched.filter(skill => (stats.members.get(skill.name) ?? []).length > 1).length
         const allValid = draft.every(set => idValid(set.id, draft))
-        const loose = useMemo(() => skills.filter(skill => (stats.members.get(skill.name) ?? []).length === 0).map(skill => skill.name), [skills, stats])
-        const hasDefault = draft.some(set => set.id === DEFAULT_ID)
+        const looseSkills = useMemo(() => skills.filter(skill => (stats.members.get(skill.name) ?? []).length === 0), [skills, stats])
+        const loose = useMemo(() => looseSkills.map(skill => skill.name), [looseSkills])
+        const looseTokens = looseSkills.reduce((sum, skill) => sum + skill.tokens, 0)
 
-        const addPattern = () => {
-          const value = pattern.trim().toLowerCase()
+        const patternSuggestions = useMemo(() => {
+          if (current === null) return []
+          const needle = pattern.trim().toLowerCase()
+          return skills
+            .filter(skill => !current.include.includes(skill.name) && (needle === '' || skill.name.toLowerCase().includes(needle)))
+            .slice(0, 8)
+        }, [current, pattern, skills])
+
+        const addPattern = (input = pattern) => {
+          const value = String(input).trim().toLowerCase()
           if (value === '' || current === null) return
           const values = value.split(/[\s,]+/u).filter(item => /^[a-z0-9*?][a-z0-9*?_-]*$/u.test(item) && !current.include.includes(item))
           if (values.length > 0) update({ include: [...current.include, ...values] })
@@ -2134,7 +2560,7 @@ window.__ModuleLoader__.load({
           let n = draft.length + 1
           while (draft.some(set => set.id === `group-${n}`)) n += 1
           const id = `group-${n}`
-          setDraft(sets => [...sets, { id, title: '', include: [] }])
+          setDraft(sets => [...sets, { id, title: '', include: [], enabled: false }])
           setSelected(id)
           setNotice(null)
           setFilter('')
@@ -2169,20 +2595,21 @@ window.__ModuleLoader__.load({
         const head = h('header', { className: 'dcp-page-head' },
           h('div', { className: 'dcp-page-titlebar' }, h('span', { className: 'dcp-page-mark' }, h(PanelIcon, { size: 22 })), h('h1', { className: 'dcp-page-title' }, t('title'))),
           h(SectionTabs, { t, value: section, onChange: setSection }),
-          section === 'skills' && data !== null ? h(StatTiles, { items: [
-            { label: t('metric.skills'), value: data.skills?.length ?? 0, icon: 'skills', tone: 'accent' },
-            { label: t('metric.groups'), value: draft.length, icon: 'skills', tone: 'off' },
-            { label: t('metric.ungrouped'), value: (data.skills ?? []).filter(skill => skillsetsOf(skill.name, draft).length === 0).length, tone: 'off', hint: t('metric.ungrouped.hint') },
-          ] }) : null,
           section === 'skills' ? h('div', { className: 'dcp-subtabs', role: 'tablist', 'aria-label': t('section.skills') }, ['library', 'groups'].map(key => h('button', {
             key, type: 'button', role: 'tab', className: 'dcp-subtab', 'aria-selected': view === key ? 'true' : 'false', tabIndex: view === key ? 0 : -1,
             onKeyDown: event => navigateTabs(event, ['library', 'groups'], view, setView), onClick: () => setView(key),
-          }, t(`view.${key}`), h('span', { className: 'dcp-count' }, key === 'groups' ? draft.length : (data?.skills?.length ?? ''))))) : null)
+          }, t(`view.${key}`), h('span', { className: 'dcp-count' }, key === 'groups' ? draft.length : (data?.skills?.length ?? ''))))) : null,
+          section === 'skills' && data !== null ? h(StatTiles, { items: [
+            { label: t('metric.skills'), value: data.skills?.length ?? 0, icon: 'skills', tone: 'accent' },
+            { label: t('metric.groups'), value: draft.length, icon: 'skills', tone: 'off' },
+            { label: t('metric.ungrouped'), value: (data.skills ?? []).filter(skill => skillsetsOf(skill.name, draft).length === 0).length, tone: 'off' },
+          ] }) : null)
         const shell = (inner, foot, split) => h('div', { className: 'dcp-root dcp-page', 'data-section': section }, head,
           h('div', { className: 'dcp-page-body', 'data-split': split === true ? 'true' : undefined },
             h('div', { className: 'dcp-page-inner', key: `${section}:${view}` }, inner)), foot ?? null)
 
         if (section === 'mcp') return shell(h(McpView, { t, sessionId: undefined }))
+        if (section === 'connectors') return shell(h(ConnectorsView, { t }))
         if (section === 'tools') {
           const tools = toolsRoute.data
           if (tools === null) {
@@ -2213,20 +2640,34 @@ window.__ModuleLoader__.load({
           ...draft.map(set => {
             const info = stats.counts.get(set.id) ?? { count: 0, tokens: 0 }
             return navItem(`set:${set.id}`, set.id === selected, () => { setSelected(set.id); setFilter('') },
-              [h('span', { key: 't' }, groupTitle(set)), startsOn(set, draft) && hasDefault ? h('span', { key: 'r', className: 'dcp-tag' }, t('group.start')) : null],
+              [h('span', { key: 't' }, groupTitle(set)), startsOn(set, draft) && draft.some(item => !startsOn(item, draft)) ? h('span', { key: 'r', className: 'dcp-tag' }, t('group.start')) : null],
               t('group.meta', { count: info.count, tokens: formatTokens(info.tokens) }),
               h('span', { className: 'dcp-group-glyph', 'aria-hidden': true }, h(PanelIcon, { size: 16 })))
           }),
           h('button', { key: '__new', type: 'button', className: 'dcp-nav-item dcp-nav-new', onClick: createSet }, h(PlusIcon), t('page.new')),
-          !hasDefault && draft.length > 0 ? h('div', { key: '__nodefault', className: 'dcp-faint', style: { padding: '4px 10px' } }, t('page.startNone')) : null,
+          draft.length > 0 && !draft.some(set => startsOn(set, draft)) ? h('div', { key: '__nostart', className: 'dcp-faint', style: { padding: '4px 10px' } }, t('page.startNone')) : null,
           h('div', { className: 'dcp-nav-label' }, t('page.presets')),
+          // Ungrouped is built-in, so it sits with the presets rather than beside configured groups.
+          navItem('set:@ungrouped', selected === UNGROUPED_ID, () => { setSelected(UNGROUPED_ID); setFilter('') },
+            [h('span', { key: 't' }, t('group.ungrouped')), h('span', { key: 'b', className: 'dcp-tag' }, t('page.builtin'))],
+            t('group.meta', { count: looseSkills.length, tokens: formatTokens(looseTokens) }),
+            h('span', { className: 'dcp-group-glyph', 'aria-hidden': true }, h(PanelIcon, { size: 16 }))),
           ...['all', 'none'].map(preset => navItem(`preset:${preset}`, selected === `preset:${preset}`, () => setSelected(`preset:${preset}`),
             [h('span', { key: 't' }, t(`preset.${preset}`)), h('span', { key: 'b', className: 'dcp-tag' }, t('page.builtin'))],
-            t(`preset.${preset}.hint`),
-            h('span', { className: 'dcp-dot', 'data-preset': preset, 'aria-hidden': true }))))
+             t(`preset.${preset}.hint`),
+             h('span', { className: 'dcp-group-glyph', 'aria-hidden': true }, h(PanelIcon, { size: 16 })))))
 
         let editor
-        if (selected === 'preset:all' || selected === 'preset:none') {
+        if (selected === UNGROUPED_ID) {
+          editor = h('section', { className: 'dcp-card', 'aria-label': t('group.ungrouped') },
+            h('div', { className: 'dcp-card-head' },
+              h('div', { className: 'dcp-card-title' }, h('span', null, t('group.ungrouped')), h('span', { className: 'dcp-tag' }, t('page.builtin')))),
+            h('div', { className: 'dcp-preset-body' },
+              h('div', null, t('page.ungrouped.body')),
+              h(Meter, { part: looseTokens, whole: stats.all, label: t('group.ungrouped') }),
+              h('div', { className: 'dcp-faint' }, t('page.matches.stats', { count: looseSkills.length, tokens: formatTokens(looseTokens) })),
+              looseSkills.length > 0 ? h('ul', { className: 'dcp-preview' }, h(SkillRows, { skills: looseSkills, t })) : null))
+        } else if (selected === 'preset:all' || selected === 'preset:none') {
           const preset = selected.slice('preset:'.length)
           editor = h('section', { className: 'dcp-card' },
             h('div', { className: 'dcp-card-head' },
@@ -2245,6 +2686,7 @@ window.__ModuleLoader__.load({
           editor = h('section', { className: 'dcp-card', 'aria-label': groupTitle(current) },
             h('div', { className: 'dcp-card-head' },
               h('div', { className: 'dcp-card-title' }, h('span', { className: 'dcp-group-glyph' }, h(PanelIcon, { size: 16 })), h('span', { className: 'dcp-item-name' }, groupTitle(current)), h('span', { className: 'dcp-mono dcp-faint' }, current.id)),
+              h('div', { className: 'dcp-editor-meta' }, t('group.meta', { count: info.count, tokens: formatTokens(info.tokens) })),
               h('button', { type: 'button', className: 'dcp-btn dcp-btn-danger', onClick: removeSet }, h(TrashIcon), t('page.delete'))),
             h('div', { className: 'dcp-card-body' },
               h('div', { className: 'dcp-grid2' },
@@ -2255,38 +2697,64 @@ window.__ModuleLoader__.load({
                   h('label', { className: 'dcp-label', htmlFor: 'dcp-id' }, t('page.id')),
                   h('input', { id: 'dcp-id', className: 'dcp-input dcp-mono', value: current.id, 'aria-invalid': ok ? undefined : 'true', onChange: event => update({ id: event.target.value.trim().toLowerCase() }) }),
                   h('div', { className: ok ? 'dcp-faint' : 'dcp-error' }, ok ? t('page.id.hint') : t('page.invalidId')))),
-              current.id === DEFAULT_ID ? h(Callout, null, t('page.start')) : null,
-              h('div', { className: 'dcp-field' },
-                h('div', { className: 'dcp-label' }, t('page.patterns')),
-                h('div', { className: 'dcp-tags', onClick: () => patternRef.current?.focus() },
+              h('div', { className: 'dcp-start-row' },
+                h('div', { className: 'dcp-start-copy' },
+                  h('div', { className: 'dcp-label' }, t('page.startLabel')),
+                  h('div', { className: 'dcp-faint' }, t('page.startHint'))),
+                h(Switch, {
+                  checked: startsOn(current, draft),
+                  onChange: enabled => update({ enabled }),
+                  label: t('page.startLabel'),
+                })),
+              h('div', { className: 'dcp-rule-field' },
+                h('div', { className: 'dcp-rule-head' },
+                  h('div', { className: 'dcp-rule-title' }, t('page.patterns')),
+                  h('span', { className: 'dcp-rule-count' }, t('page.patterns.count', { count: current.include.length }))),
+                h('div', { className: 'dcp-rule-note' }, t('page.patterns.hint')),
+                h('div', { className: 'dcp-tags dcp-rule-picker', onClick: () => patternRef.current?.focus() },
                   ...current.include.map(item => h('span', { key: item, className: 'dcp-chip dcp-mono', 'data-unmatched': unmatched.includes(item) ? 'true' : 'false' }, item,
                     h('button', { type: 'button', 'aria-label': t('page.patterns.remove', { pattern: item }), onClick: () => update({ include: current.include.filter(value => value !== item) }) }, h(CloseIcon)))),
-                  h('input', {
-                    ref: patternRef,
-                    list: 'dcp-skill-names',
-                    'aria-label': t('page.patterns.add'),
-                    placeholder: t('page.patterns.add'),
-                    value: pattern,
-                    onChange: event => setPattern(event.target.value),
-                    onKeyDown: event => {
-                      if (event.key === 'Enter' || event.key === ',') { event.preventDefault(); addPattern() }
-                      if (event.key === 'Backspace' && pattern === '' && current.include.length > 0) update({ include: current.include.slice(0, -1) })
-                    },
-                    onBlur: addPattern,
-                  })),
-                h('datalist', { id: 'dcp-skill-names' }, skills.filter(skill => !current.include.includes(skill.name)).map(skill => h('option', { key: skill.name, value: skill.name }))),
-                h('div', { className: 'dcp-faint' }, t('page.patterns.hint')),
+                  h('div', { className: 'dcp-rule-entry' },
+                    h(SearchIcon, { size: 14 }),
+                    h('input', {
+                      ref: patternRef,
+                      'aria-label': t('page.patterns.add'),
+                      'aria-autocomplete': 'list',
+                      'aria-expanded': pattern !== '' ? 'true' : 'false',
+                      placeholder: t('page.patterns.add'),
+                      value: pattern,
+                      onChange: event => setPattern(event.target.value),
+                      onKeyDown: event => {
+                        if (event.key === 'Escape') { event.preventDefault(); setPattern(''); return }
+                        if (event.key === 'Enter' || event.key === ',') {
+                          event.preventDefault()
+                          const suggestion = patternSuggestions[0]
+                          const exact = pattern.includes('*') || pattern.includes('?') || suggestion === undefined
+                          addPattern(exact ? undefined : suggestion.name)
+                        }
+                        if (event.key === 'Backspace' && pattern === '' && current.include.length > 0) update({ include: current.include.slice(0, -1) })
+                      },
+                      onBlur: () => { window.setTimeout(() => addPattern(), 120) },
+                    })),
+                  patternSuggestions.length > 0 ? h('div', { className: 'dcp-rule-suggestions', role: 'listbox', 'aria-label': t('page.patterns.add') }, patternSuggestions.map((skill, i) => h('button', {
+                    key: skill.name, type: 'button', className: 'dcp-rule-suggestion', role: 'option', 'aria-selected': i === 0 ? 'true' : 'false', 'data-active': i === 0 ? 'true' : 'false',
+                    onMouseDown: event => event.preventDefault(), onClick: () => addPattern(skill.name),
+                  }, h('span', { className: 'dcp-rule-suggestion-name' }, skill.name), h('span', { className: 'dcp-rule-suggestion-meta' }, `~${formatTokens(skill.tokens)}`)))) : null),
                 loose.length > 0 ? h('div', null, h('button', {
                   type: 'button', className: 'dcp-btn',
                   onClick: () => update({ include: [...current.include, ...loose.filter(name => !current.include.includes(name))] }),
                 }, h(PlusIcon), t('page.addLoose', { count: loose.length }))) : null,
                 unmatched.length > 0 ? h('div', { className: 'dcp-error' }, t('page.unmatched', { patterns: unmatched.join(', ') })) : null),
-              h('div', { className: 'dcp-field' },
-                h('div', { className: 'dcp-matches-head' },
-                  h('div', { className: 'dcp-label' }, t('page.matches', { count: info.count, tokens: formatTokens(info.tokens) })),
+              h('section', { className: 'dcp-match-panel', 'aria-label': t('page.matches') },
+                h('div', { className: 'dcp-match-summary' },
+                  h('div', { className: 'dcp-match-summary-copy' },
+                    h('div', { className: 'dcp-label' }, t('page.matches')),
+                    h('span', { className: 'dcp-match-stat' }, t('page.matches.stats', { count: info.count, tokens: formatTokens(info.tokens) }))),
+                  h('button', { type: 'button', className: 'dcp-disclosure', 'aria-expanded': previewOpen ? 'true' : 'false', onClick: () => setPreviewOpen(value => !value) },
+                    h(Chevron, { className: 'dcp-icon dcp-chev', 'data-open': previewOpen ? 'true' : 'false' }), previewOpen ? t('page.previewHide') : t('page.previewShow')),
                   matched.length > 12 ? h(SearchBox, { value: filter, onChange: setFilter, placeholder: t('page.filter') }) : null),
                 shared > 0 ? h('div', { className: 'dcp-faint' }, t('page.shared', { count: shared })) : null,
-                visible.length > 0
+                previewOpen && visible.length > 0
                   ? h('ul', { className: 'dcp-preview' }, h(SkillRows, { skills: visible, t }))
                   : null)))
         }
@@ -2329,7 +2797,7 @@ window.__ModuleLoader__.load({
           key: `set:${set.id}`,
           kind: 'set',
           id: set.id,
-          title: groupTitle(set),
+          title: groupTitle(set, t),
           sub: t('group.meta', { count: set.count, tokens: formatTokens(set.tokens) }),
           tag: set.enabled && data.skillsets.some(item => !item.enabled) ? t('group.start') : undefined,
           checked: set.active,
@@ -2347,7 +2815,7 @@ window.__ModuleLoader__.load({
       if (data.preset === 'all') return t('chip.all')
       if (data.preset === 'none') return t('chip.none')
       if (active.length > 2) return t('chip.groups', { count: active.length })
-      return active.map(groupTitle).join(' + ')
+      return active.map(set => groupTitle(set, t)).join(' + ')
     }
 
     function makeComposerChip(ctx, bound) {
@@ -2381,7 +2849,11 @@ window.__ModuleLoader__.load({
           const rect = anchorRef.current?.getBoundingClientRect()
           if (rect === undefined) return
           const width = Math.min(304, window.innerWidth - 16)
-          setPos({ left: Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)), bottom: window.innerHeight - rect.top + 8 })
+          setPos({
+            left: Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)),
+            bottom: window.innerHeight - rect.top + 8,
+            maxHeight: Math.max(0, rect.top - 16),
+          })
         }, [])
 
         useEffect(() => {
@@ -2448,7 +2920,7 @@ window.__ModuleLoader__.load({
           className: 'dcp-pop',
           role: 'dialog',
           'aria-label': t('groups'),
-          style: { left: pos.left, bottom: pos.bottom },
+          style: pos,
         },
         h('div', { className: 'dcp-pop-head' },
           h('span', { className: 'dcp-pop-title' }, t('groups')),

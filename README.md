@@ -1,6 +1,6 @@
 # dsh-context-panel
 
-A [DeepSeek Harness](https://github.com/deepseek-ai) plugin that shows what is in an agent's context — every skill it can load, every tool it can call, every MCP server behind those tools — and lets you switch skill groups per session and MCP servers on or off.
+A [DeepSeek Harness](https://github.com/deepseek-ai) plugin that shows what is in an agent's context — every skill it can load, every tool it can call, every MCP server behind those tools, and the official connector accounts registered with DSH — and lets you switch skill groups per session and MCP servers on or off.
 
 ![The Library view filtered to the Default group: a sources column, then the group's skills with their source, groups and catalog size](docs/images/library.png)
 
@@ -14,8 +14,9 @@ A [DeepSeek Harness](https://github.com/deepseek-ai) plugin that shows what is i
 | **Skills → Groups** | The skill groups defined for the profile, with a live preview of what each one matches | Create, edit, delete and save groups |
 | **Tools** | Every tool the model can call, where it came from, who has it, its size per request | Read-only, with a full detail view per tool |
 | **MCP** | Every MCP server, its status, where it is set up, the tools it adds | Turn a server on or off, restart it, or log in where OAuth is supported |
+| **Connectors** | Every account registered by an official connector, including its current phase and implementation kind | Connect or disconnect where the connector offers that operation; other account actions remain on its Plugins page |
 
-The page is a left-sidebar entry plus a `main` page (`client.js#L2513`). Per session, the same groups are switched from a button next to the message box (`client.js#L2505`). The page shows only the implemented Skills, Tools and MCP sections.
+The page is a left-sidebar entry plus a `main` page. Per session, the same groups are switched from a button next to the message box. The page has Skills, Tools, MCP and Connectors sections.
 
 ## Install in a DSH profile
 
@@ -28,7 +29,7 @@ The plugin is a normal bundle. Point the profile at a checkout or a published pa
 }
 ```
 
-`plugin_manager install_bundle <spec>` (or **Plugins → Add plugin** in the app) installs a package as a bundle of the running profile; a directory path works for a checkout. Requirements: DSH `>=0.2.2-rc.5 <0.3.0-0 || 0.3.0-rc.3`, Node `>=22` (`package.json`).
+`plugin_manager install_bundle <spec>` (or **Plugins → Add plugin** in the app) installs a package as a bundle of the running profile; a directory path works for a checkout. Requirements: DSH `>=0.2.2-rc.5 <0.3.0-0 || >=0.3.0-rc.3 <0.4.0-0`, Node `>=22` (`package.json`).
 
 What to expect after a refresh: a **Context Panel** row in the left sidebar and a skills button in each open session's composer. The page opens on **Skills → Library**, and the skills and tools sections need an open session, because both are read through a session's agent preset and workspace; MCP servers are profile-wide.
 
@@ -47,59 +48,31 @@ The browser half imports nothing from `lib/`. The helpers it needs — glob matc
 
 The panel is written against DSH's own design tokens (`--dsw-alias-*`, `--ds-transition-duration*`) and container queries, so it follows the host theme and rescales to the width it is given (`client.js#L662`, `client.js#L1007-L1038`).
 
-## Visual refresh (1.3.0)
+## Visual style (1.4.0)
 
-The page and the composer picker borrow their look from the Memory, Artifacts and
-Sessions side cards: neutral chrome, one interaction accent, and small cards that
-each carry their section's hue.
+The page, composer picker and panels use one premium instrument language: neutral
+host surfaces, restrained typography, hairline dividers and a small mineral signal
+for orientation. Skills uses violet, Tools teal, MCP blue and Connectors terracotta;
+these signals mark the active rule, title mark, source and group rails, glyphs,
+meters and selected rows instead of washing every card in a category colour.
 
-- **Accent — the host's own accent:** focus rings, primary buttons and links.
-  Interaction is not given a colour of its own; it uses the one the rest of DSH
-  uses.
-- **Section hues** — the three tones Memory gives its three scopes, one per
-  section: **Skills violet**, **Tools green**, **MCP blue**. MCP's blue is DSH's
-  fixed palette blue (`--dsw-static-blue-500`), not the accent: app styles such as
-  dsh-ppt's *mint* recolour the accent green, which used to make MCP look like
-  Tools. A section's stat
-  tiles, its group card and its server cards take that hue as a 4% wash under a
-  30% edge; the current tab's underline and icon, the mark beside the title, the
-  budget meter and the cost chart take its readable variant. Selection does too:
-  the chosen source, the chosen group and an opened row get an 11% wash of the
-  section hue, never the blue accent. One section therefore
-  shows one green, not a bright one in the header and a muted one on the cards.
-  The chart's other two series are neutral shades, so its legend never asks the
-  reader to tell two greens apart.
-- **Green, amber and red** stay reserved for state: a connected server or a saved
-  change; waiting for credentials or unsaved edits; a failed
-  server, a rejected save or an invalid id. Failure also differs in shape —
-  circle-X icon, square status dot — and in words, so colour is never the only
-  signal. An on switch uses DSH's own switch fill (`--dsw-alias-brand-primary`,
-  as in Settings), so a list of servers is not a row of green toggles.
+- **Interaction** keeps the host-derived indigo accent for focus, links and primary
+  actions. Green, amber and red remain reserved for real operational states such as
+  connected, waiting or failed, with shape and copy carrying the same meaning.
+- **Surface hierarchy** stays quiet: neutral cards with soft elevation, compact
+  control geometry for inputs, chips, switches and primary actions, and selected
+  rows that receive only a tinted rail and wash of the section signal.
+- **Layout** is editorial rather than pill-shaped: the page header and top-level
+  section switcher sit above the Skills Library/Groups tabs and the metrics strip.
+  Skill Groups reads as a collection rail plus selected-group workspace, with impact
+  metadata in the editor header and a labelled disclosure for the matched-skill
+  preview. Narrow panels turn the rail into a compact scrollable row while keeping
+  budget, unsaved state, Revert and Save together in the footer.
+- **Accessibility and motion** follow the host theme, including the portalled
+  composer picker; tab navigation works with Arrow keys, Home and End, focus stays
+  visible, safe-area padding is respected, and reduced-motion disables transitions
+  and animations.
 
-Only the small cards are coloured. The skill/tool list, the sources column, the
-parameter tables and the table headers stay neutral, so a Library of hundreds of
-rows is never washed in one hue, and a switched-off server is a neutral card. The
-two side columns — Sources and Groups — are the same plain navigation rail: no box
-or grey fill, kind headings with the fold chevron in front, and counts as plain
-right-aligned numbers rather than pills. An opened row keeps a 2px rail in the
-section hue, a box's edge is one step deeper than
-its own fill, dividers inside a card stay at 4%, and a card header band sits one
-step below its card.
-
-Sections are plain labels over one shared rule, as the side cards' views are, and
-the second level (Library / Groups) is a single compact segment, matching how
-grouping is chosen in Artifacts, so two underline rows never stack. Both tab
-levels support Left/Right, Home and End keyboard navigation.
-
-Colours derive from host theme tokens, including the portalled composer picker; the
-independent scroll regions, narrow-layout fallbacks and reduced-motion support are
-preserved. This is a UI-only refresh: skill membership, MCP controls, credentials
-and the left-entry/main-page placement are unchanged. The left sidebar entry icon
-and the composer button's leading icon keep their inherited text colour. The
-unused Prompt tab, section introductions and the redundant MCP summary sentence
-stay removed, and every section keeps one order — section switcher, overview
-tiles, filters/actions, then results — with a shared 10px gap between the switcher
-and the overview in all three sections and in narrow layouts.
 The screenshots below predate this visual refresh.
 
 ## Library
@@ -107,11 +80,11 @@ The screenshots below predate this visual refresh.
 Every skill DSH can load, from every source the registry merges. Each row gives the skill's name, up to two lines of its description, its source, the groups whose patterns match it, and its estimated size in the catalog (`client.js#L1587`).
 
 - **The sources column** lists each kind with a count, and each source under it with its own count: a folder path for project, custom and user skills, a package name for plugins, the package title for built-in ones, plus a package version when there is one. Clicking a source filters the list; clicking a kind heading folds its entries away without changing the filter, and a kind holding the selected source stays open (`client.js#L1421`). The chevron in the column header folds the whole column, and **Sources** in the toolbar brings it back (`client.js#L1478`).
-- **The toolbar** filters by group (`Any group`, each group, `In no group`), sorts by name, source or catalog size, searches names and descriptions, and adds every shown skill to a group in one step (`client.js#L1564`).
+- **The toolbar** filters by group (`Any group`, each configured group, and the built-in `Ungrouped`), sorts by name, source or catalog size, searches names and descriptions, and adds every shown skill to a group in one step (`client.js#L1564`).
 - **A row opens** into a detail view: description, source with the folder or package and version, the file path with a copy button, the loader that provides it, whether it is available to every agent preset or only the session's, who can invoke it (the model from the catalog, you as `/name`, or both), a warning when it replaces a same-name skill from another source, one checkbox per group, and the skill's instructions fetched on demand from `skills/detail` (`client.js#L1297`).
 - **Saving.** Group checkboxes and the bulk add edit a draft. The footer shows unsaved changes and writes them with **Save**, which calls `skills/save` and updates the profile's plugin config; **Revert** drops the draft. Where the profile cannot write plugin config, the footer says so and Save stays disabled (`client.js#L2307`).
 
-The **Groups** tab next to it is where the definitions themselves are edited: title, id, name patterns with suggestions, a live preview of the matched skills and their cost, and the same Save button (`client.js#L2260`).
+The **Groups** tab next to it is where the definitions themselves are edited: title, id, a **Start on new session** switch, name patterns with a custom skill-suggestion list, a matched-skills summary with count, cost, filter and a collapsible preview, and the same Save button (`client.js#L2260`).
 
 ### Narrow layouts
 
@@ -149,6 +122,12 @@ Login uses one exact callback on the **existing** WebServer, not another GUI or 
 
 Login requires the installed MCP SDK's OAuth helpers, a writable credential store/config editor, and this GUI's HTTPS or loopback HTTP callback. Stdio servers, runtime-only or read-only entries, servers without advertised OAuth/DCR/S256, URLs containing credentials/query strings, pre-registered-only clients, and DPoP tokens are not supported by this login path; configure their credentials through their owning plugin or settings instead. Closing or reloading the panel plugin cancels unfinished logins. A server a plugin adds at runtime can be restarted but not switched off or logged in here; the card explains the limitation. MCP servers add tools, not skills.
 
+## Connectors
+
+The **Connectors** section reads the official `connectorAccounts` registry and shows each registered connector account with its localized title, package, connection phase and connector-provided status text. Where the connector exposes a connect or disconnect operation, its switch starts that operation with the connector's own localized confirmation; other account actions remain on the connector's page under **Plugins**.
+
+Notion appears in both places for different reasons: its connector is backed by a hosted MCP server, so **MCP** shows the server and tools while **Connectors** shows the account. Feishu is CLI + Skills backed, so it appears in **Connectors** (and provides the `feishu` skill) without being mislabelled as an MCP server.
+
 ## Skill groups
 
 A group (a "skillset") is a title, an id, and a list of skill names or globs. A skill can be in several groups, and nothing on disk is touched: grouping only changes what a session's catalog lists.
@@ -162,10 +141,12 @@ The definitions are the `skillsets` key of the plugin's row in the profile's `co
     skillsets:
       - id: bytedance
         title: Bytedance
+        enabled: false
         include: [bytedance-*, bytedcli, bits-code-guard, bytediff-denoising,
                   psm-onboarding, cpu-optimization-benefit, codexhost-delegation]
-      - id: default          # new sessions start with this group
+      - id: default          # starts on in new sessions
         title: Default
+        enabled: true
         include: [answer-me-with-html, code-quality-gate, dsh-browser, dsh-doc,
                   office, office-docx, office-pptx, office-xlsx,
                   paper-reading-workflow, session-handoff, ui-ux-pro-max]
@@ -173,21 +154,24 @@ The definitions are the `skillsets` key of the plugin's row in the profile's `co
 
 - **Ids** are lowercase letters, digits, `-` and `_`, at most 48 characters, unique, and not `all` or `none` (`lib/core/skillsets.js#L30`).
 - **`include`** holds exact names and globs, with `*` and `?` as the wildcards: `bytedance-*` and `office*` are both valid patterns (`lib/core/skillsets.js#L101`). A pattern that matches nothing is flagged in the editor, and the page offers to add the skills that are in no group.
-- **New sessions** start with the group whose id is `default`; without such a group they start with every group (`lib/core/skillsets.js#L79`).
-- **A session selects any number of groups.** Its catalog is the union, each skill once, plus the skills in no group while at least one group is selected. Selecting no group lists nothing. Everything else is **hidden**: not in the catalog, and the `skill` tool refuses it — but the `skillset` tool can still find and load it, and you can still run it as `/name` (`lib/core/skillsets.js#L136`, `lib/skills/mask.js#L1`).
+- **`enabled`** chooses whether new sessions start with the group on. The Groups editor has a **Start on new session** switch for each group; saving writes explicit flags. When a config omits the flag, the legacy rule applies: the `default` group starts on, or every group when no `default` group exists.
+- **Ungrouped** is a built-in group for skills that match no configured group. Select it from the composer alongside the other groups, or use `@ungrouped` with the `skillset` tool. Membership updates automatically when group definitions change.
+- **New sessions** start with Ungrouped and every configured group whose `enabled` is true.
+- **A session selects any number of groups.** Its catalog is the union of the selected groups, each skill once. With every group off, the catalog is empty. The `skillset` tool can still find and load hidden skills, and you can still run them as `/name` (`lib/skills/mask.js#L1`).
 - **All** and **None** are built-in presets stored as a single `*` override; an explicit group id still beats `*`, and **Reset** returns to the new-session selection (`lib/core/skillsets.js#L152`).
 - **Per session**, the selection is changed from the skills button in the composer or the agent's own `skillset` tool. The button's routes append one `command/run` + `command/done` pair to the session log (the same vocabulary a slash command would produce, and what older logs already contain); the tool records the same overrides in its result's `meta`. The session projection folds both, so a switch survives resume, replay and fork, and no files are written (`lib/skills/routes.js#L51`, `lib/core/state.js#L99`); the cached catalog is invalidated from `sessionProjections.onEventChanged`, which runs after the units are driven, so the next step sees the new selection (`lib/skills/index.js#L28`). A subagent follows its parent session until it changes its own groups. There is no `/skills` command to type: the button and the page are the only entry points.
 - **What a group costs** is the sum of its skills' catalog lines, each estimated as `` - `name`: description `` with the description cut to 500 characters, one token per CJK character and one per 4 characters otherwise (`lib/core/tokens.js#L36`). That is the same number the composer button's popover and the page footer show: the cost of listing a group, not of loading a skill's body.
 
 ## Where a skill comes from
 
-`lib/skills/sources.js` classifies every skill the registry returns, from its `source` label, its file or folder, its owning package and its provider name (`lib/skills/sources.js#L236`). The six kinds, in the order DSH prefers them when two sources provide the same name:
+`lib/skills/sources.js` classifies every skill the registry returns, from its `source` label, its file or folder, its owning package and its provider name (`lib/skills/sources.js#L236`). The source categories shown in the Library:
 
 | Kind | Where | Note |
 |---|---|---|
 | Project | `<project>/.dsh/skills`, `<project>/.agents/skills` | The project is the nearest ancestor of the session's folder with `.git`; only sessions in that workspace see them |
 | Custom | `customSkillDirs` of the skill loader | An agent preset that ships skills points this at its packaged `skills/` folder, which is how `dsh-doc` is listed |
 | User | `~/.dsh/skills`, `~/.agents/skills` | Read in every workspace; the detail view names other agents that share the folder, e.g. `~/.claude/skills` linking to `~/.agents/skills` |
+| Connector | skills owned by a verified connector package | Feishu's opaque guides are identified through its official `feishu` provider and the installed `@deepseek-ai/dsh-feishu` package; same-name local skills keep their folder source |
 | Plugin | a plugin package installed in the profile | Labelled by package name, with the plugin's own title as the tooltip, plus the version of a `link:` install |
 | Builtin | skill files packaged in the app, or a provider from an `@deepseek-ai/*` package the profile did not install | The Office skills, and provider-only skills such as the DSH badge when its bundle is mounted |
 | Other | anything else | A provider the panel cannot trace to a file or package |
@@ -195,7 +179,7 @@ The definitions are the `skillsets` key of the plugin's row in the profile's `co
 Three rules explain where a skill lands:
 
 1. A skill with a file is classified by the folder that holds it: inside an app path it is Builtin, inside an installed plugin package it is Plugin, inside one of the profile's own skill folders it is Project, Custom or User.
-2. A skill with no file is classified by its provider name or the package that registered it: a known built-in provider or an app path is Builtin, a package installed in the profile is Plugin, and the rest is Other (`lib/skills/sources.js#L305`).
+2. A skill with no file is classified by its provider name or the package that registered it: a known built-in provider or an app path is Builtin, a package installed in the profile is Plugin (or Connector when verified as such), and the rest is Other (`lib/skills/sources.js#L305`). A skill's name alone never establishes connector ownership.
 3. When two sources provide the same name, the nearer layer wins — Project, then Custom, then User, then Builtin and Plugin, because a preset's own folders are a nearer registry layer than host plugins. The Library marks the winner and names the source it hides (`client.js#L1355`).
 
 A folder DSH reads that holds no skills is not listed in the column, exactly as in the Tools column: the column shows sources that hold something, and the table above is the reference for where skills can go (`client.js#L1248`). Skill files are never moved or edited, so another tool that shares `~/.agents/skills` is unaffected.
@@ -242,12 +226,15 @@ test/mcp-oauth-sdk.mjs   real installed SDK against an ephemeral local OAuth ser
 | `mcp/state` | `{ sessionId? }` | Servers with status, where they are set up, transport, endpoint or command, tools, and what can be done to each |
 | `mcp/set` | `{ name, action: "enable"\|"disable"\|"restart" }` | The action's result; legacy `connect` is an alias for `restart` |
 | `mcp/login` | `{ name }` | User-only authorization initiation; returns an authorization URL, never credentials |
+| `mcp/tools` | `{ name }` | Complete remote tool-name catalog from a bounded, read-only `mcpManager` probe (deduplicated; errors surface in the card) |
+| `connectors/state` | `{}` | One credential-free snapshot of accounts registered with DSH's official connector account registry |
+| `connectors/set` | `{ key, enabled, confirmed? }` | Starts the account's own connect or confirmed disconnect operation; returns `{ ok: true, pending: true }` |
 
 **The tool the plugin registers** is `skillset`, with `action` one of `list`, `search`, `load`, `enable`, `disable`; `query` narrows a search, `name` loads a skill's body, `skillset` is a group id or `all` (`lib/skills/tool.js#L96`). Hidden skills are what it exists for: it searches and loads skills the catalog no longer lists.
 
 **No slash command** is registered. A switch is a log record, not a typed line: the routes in `lib/skills/routes.js` append the `command/run` + `command/done` pair themselves, so the composer's command list stays out of the way while replay and fork still rebuild the selection.
 
-**The config key** is `skillsets` on the `context-panel` row of the profile's `cordis.patch.yml`: `[{ id, title, include: [] }]`, volatile, saved through the host config editor (`index.js#L38`). Session state is not config: it is the projection `contextPanel`, folded from the recorded switch pair and successful `skillset` tool results whose `meta` carries the complete overrides (`lib/core/state.js#L23`).
+**The config key** is `skillsets` on the `context-panel` row of the profile's `cordis.patch.yml`: `[{ id, title, include: [], enabled? }]` (`enabled` omitted keeps the legacy `default`-group rule), volatile, saved through the host config editor (`index.js#L38`). Session state is not config: it is the projection `contextPanel`, folded from the recorded switch pair and successful `skillset` tool results whose `meta` carries the complete overrides (`lib/core/state.js#L23`).
 
 ## License
 

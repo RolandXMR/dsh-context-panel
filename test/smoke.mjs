@@ -1,12 +1,14 @@
 // Smoke tests for the pure parts and the skills runtime against fakes.
 // Run: node test/smoke.mjs
 import assert from 'node:assert/strict'
-import { hiddenPredicate, matchesPattern, parseSkillsets, presetOf, skillsetsOf } from '../lib/core/skillsets.js'
+import { UNGROUPED, hiddenPredicate, matchesPattern, parseSkillsets, presetOf, skillsetsOf } from '../lib/core/skillsets.js'
 import { EMPTY_VIEW, foldEvent, parseSkillsCommand, projectionDefinition, toolMeta } from '../lib/core/state.js'
 import { catalogEntryTokens, cjkCount, estimateTokens } from '../lib/core/tokens.js'
 import { SkillsRuntime } from '../lib/skills/runtime.js'
 import { installMask } from '../lib/skills/mask.js'
 import { installSkills } from '../lib/skills/index.js'
+import { installConnectors } from '../lib/connectors/index.js'
+import { installTools } from '../lib/tools/index.js'
 import { createTool, searchSkills } from '../lib/skills/tool.js'
 import { SKILL_NAME, skillRoutes } from '../lib/skills/routes.js'
 
@@ -22,26 +24,52 @@ const RAW = [
 ]
 
 await test('parse and match', () => {
-  const { skillsets, problems } = parseSkillsets([...RAW, { id: 'Bad Id' }, { id: 'default' }, { id: 'none' }])
-  assert.equal(skillsets.length, 3)
-  assert.equal(problems.length, 3, 'bad id, duplicate, reserved')
-  assert.deepEqual(skillsets.map(set => set.enabled), [false, false, true], 'only default starts on')
+  const { skillsets: configured, problems } = parseSkillsets([...RAW, { id: 'Bad Id' }, { id: 'default' }, { id: 'none' }, { id: UNGROUPED.id }])
+  assert.equal(configured.length, 3)
+  assert.equal(problems.length, 4, 'two invalid ids, duplicate, reserved preset')
+  const skillsets = [...configured, UNGROUPED]
+  assert.deepEqual(skillsets.map(set => set.enabled), [false, false, true, true], 'default and ungrouped start on')
   assert.equal(parseSkillsets([{ id: 'a' }, { id: 'b' }]).skillsets.every(set => set.enabled), true, 'no default group: all start on')
+  const explicit = parseSkillsets([
+    { id: 'default', include: ['dsh-doc'], enabled: false },
+    { id: 'authoring', include: ['skill-creator'], enabled: true },
+  ]).skillsets
+  assert.deepEqual(explicit.map(set => set.enabled), [false, true], 'explicit enabled flags choose new-session groups')
+  const mixedEnabled = parseSkillsets([
+    { id: 'default', include: [] },
+    { id: 'authoring', include: [], enabled: true },
+    { id: 'research', include: [] },
+  ]).skillsets
+  assert.deepEqual(mixedEnabled.map(set => set.enabled), [true, true, false], 'missing flags keep the legacy default-group fallback')
+  const badEnabled = parseSkillsets([{ id: 'a', enabled: 'yes' }])
+  assert.equal(badEnabled.problems.some(problem => problem.includes('enabled must be true or false')), true)
   assert.ok(matchesPattern('bytedance-tce', 'bytedance-*'))
   assert.ok(!matchesPattern('bytedcli-x', 'bytedcli'))
   assert.deepEqual(skillsetsOf('office-docx', skillsets), ['default'])
   assert.deepEqual(skillsetsOf('paper-reading-workflow', skillsets), ['research', 'default'], 'a skill may be in several groups')
-  assert.deepEqual(skillsetsOf('new-skill', skillsets), [], 'no catch-all')
+  assert.deepEqual(skillsetsOf('new-skill', skillsets), [UNGROUPED.id])
+  const { skillsets: existing } = parseSkillsets([{ id: 'ungrouped', include: ['other-skill'] }])
+  assert.deepEqual(skillsetsOf('other-skill', [...existing, UNGROUPED]), ['ungrouped'])
   const hidden = hiddenPredicate(skillsets, {})
   assert.equal(hidden('bytedance-tce'), true)
   assert.equal(hidden('dsh-doc'), false)
   assert.equal(hidden('paper-reading-workflow'), false, 'listed through any selected group')
-  assert.equal(hidden('new-skill'), false, 'a skill in no group is listed while a group is on')
+  assert.equal(hidden('new-skill'), false, 'ungrouped starts on')
   assert.equal(hiddenPredicate(skillsets, { '*': true }), null, 'All lists everything')
   const none = hiddenPredicate(skillsets, { '*': false })
   assert.equal(none('dsh-doc'), true)
   assert.equal(none('new-skill'), true, 'None lists nothing')
-  assert.equal(hiddenPredicate(skillsets, { default: false })('new-skill'), true, 'no group selected lists nothing')
+  const onlyUngrouped = hiddenPredicate(skillsets, { default: false })
+  assert.equal(onlyUngrouped('new-skill'), false)
+  assert.equal(onlyUngrouped('dsh-doc'), true)
+  const withoutUngrouped = hiddenPredicate(skillsets, { '*': true, [UNGROUPED.id]: false })
+  assert.equal(withoutUngrouped('new-skill'), true)
+  assert.equal(withoutUngrouped('dsh-doc'), false)
+  assert.equal(hiddenPredicate([UNGROUPED], {}), null, 'profiles without configured groups list everything by default')
+  assert.equal(hiddenPredicate([UNGROUPED], { [UNGROUPED.id]: false })('any-skill'), true)
+  const explicitWithUngrouped = [...explicit, UNGROUPED]
+  assert.equal(hiddenPredicate(explicitWithUngrouped, {})('dsh-doc'), true, 'a disabled default group hides its skills')
+  assert.equal(hiddenPredicate(explicitWithUngrouped, {})('skill-creator'), false, 'an enabled explicit group lists its skills')
   const mixed = hiddenPredicate(skillsets, { bytedance: true })
   assert.equal(mixed('bytedance-tce'), false)
   assert.equal(mixed('office'), false, 'selections combine')
@@ -49,9 +77,10 @@ await test('parse and match', () => {
   assert.equal(presetOf(skillsets, { '*': true }), 'all')
   assert.equal(presetOf(skillsets, { bytedance: true, research: true }), 'all')
   assert.equal(presetOf(skillsets, { '*': false }), 'none')
-  assert.equal(presetOf(skillsets, { default: false }), 'none')
+  assert.equal(presetOf(skillsets, { default: false }), 'custom')
   assert.equal(presetOf(skillsets, { bytedance: true }), 'custom')
-  assert.equal(presetOf(skillsets, { '*': false, default: true }), 'default')
+  assert.equal(presetOf(skillsets, { '*': false, default: true }), 'custom')
+  assert.equal(presetOf(skillsets, { '*': false, default: true, [UNGROUPED.id]: true }), 'default')
 })
 
 await test('command parsing', () => {
@@ -78,6 +107,49 @@ await test('route guards', () => {
   // A name the catalog can list must reach the detail route: patterns allow "_".
   for (const name of ['bytedance-tce', 'bytedance_tce', 'dsh-doc', 'a1']) assert.ok(SKILL_NAME.test(name), name)
   for (const name of ['', '-x', '.hidden', 'a b', 'a/b', '../etc/passwd', 'x'.repeat(129)]) assert.equal(SKILL_NAME.test(name), false, name)
+})
+
+await test('connector route takes one credential-free registry snapshot', async () => {
+  let aborted = false
+  const started = []
+  const account = { key: 'mcp:notion', packageName: '@deepseek-ai/dsh-notion', copy: { title: { en: 'Notion' } }, display: { phase: 'connected', status: { en: 'Connected' }, buttons: [
+    { label: { en: 'Authorize again' }, command: { kind: 'start', operation: 'connect' } },
+    { command: { kind: 'start', operation: 'sign-out' }, confirm: { title: 'Private confirmation' } },
+  ] }, operation: { authorizationUrl: 'https://example.invalid/private' } }
+  const view = { accounts: [account] }
+  const service = {
+    async *watch(signal) {
+      signal.addEventListener('abort', () => { aborted = true }, { once: true })
+      yield view
+    },
+    async start(key, operation) { started.push([key, operation]); return 'operation-1' },
+  }
+  const { routes } = installConnectors({ get: name => name === 'connectorAccounts' ? service : undefined })
+  assert.deepEqual(await routes['connectors/state']({}), { available: true, accounts: [{
+    key: 'mcp:notion', packageName: '@deepseek-ai/dsh-notion', copy: { title: { en: 'Notion' } },
+    display: { phase: 'connected', status: { en: 'Connected' }, notes: [] },
+    control: { enabled: true, toggle: true, confirmation: { title: 'Private confirmation' } },
+  }] })
+  assert.equal(JSON.stringify(await routes['connectors/state']({})).includes('authorizationUrl'), false, 'actions and authorization URLs never reach the panel')
+  assert.equal(aborted, true, 'the one-shot subscription is closed after the snapshot')
+  await assert.rejects(routes['connectors/set']({ key: 'mcp:notion', enabled: true }), /cannot be connected/u, 'a connected account is not re-authorized by the on switch')
+  await assert.rejects(routes['connectors/set']({ key: 'mcp:notion', enabled: false }), /requires confirmation/u)
+  assert.deepEqual(await routes['connectors/set']({ key: 'mcp:notion', enabled: false, confirmed: true }), { ok: true, pending: true })
+  assert.deepEqual(started, [['mcp:notion', 'sign-out']], 'the Host picks the disconnect button even when an MCP connector lists reauthorize first')
+  const absent = installConnectors({ get: () => undefined })
+  assert.deepEqual(await absent.routes['connectors/state']({}), { available: false, accounts: [] })
+})
+
+await test('connector state waits past the initial checking frame', async () => {
+  const service = {
+    async *watch() {
+      yield { accounts: [{ key: 'feishu', display: { phase: 'checking', buttons: [], notes: [] } }] }
+      yield { accounts: [{ key: 'feishu', display: { phase: 'connected', buttons: [], notes: [] } }] }
+    },
+  }
+  const { routes } = installConnectors({ get: () => service })
+  const state = await routes['connectors/state']({})
+  assert.equal(state.accounts[0].display.phase, 'connected')
 })
 
 await test('projection fold', () => {
@@ -215,6 +287,7 @@ await test('runtime, mask, tool', async () => {
   assert.equal(described.preset, 'custom')
   assert.equal(described.skillsets.find(set => set.id === 'bytedance').count, 3)
   assert.equal(described.ungrouped.count, 1)
+  assert.deepEqual(described.skills.find(skill => skill.name === 'loose-skill').sets, [UNGROUPED.id])
   assert.equal(described.masking, true)
 
   const tool = createTool(runtime)
@@ -224,6 +297,11 @@ await test('runtime, mask, tool', async () => {
   assert.deepEqual(tool.output.presentationMeta({}, off), toolMeta({ bytedance: false }))
   const listed = await tool.execute({ action: 'list' }, exec)
   assert.equal(tool.output.presentationMeta({}, listed), null)
+  assert.match(listed.text, /`@ungrouped`: on, 1 skills/u)
+  const ungroupedOff = await tool.execute({ action: 'disable', skillset: UNGROUPED.id }, exec)
+  const meta = tool.output.presentationMeta({}, ungroupedOff)
+  const restored = foldEvent(projectionDefinition().init(), { type: 'tool/result', data: { meta } })
+  assert.deepEqual(restored.v.overrides, { bytedance: true, [UNGROUPED.id]: false })
   const load = await tool.execute({ action: 'load', name: 'bytedance-argos' }, exec)
   assert.match(load.text, /<skill_content name="bytedance-argos">/u)
   await assert.rejects(tool.execute({ action: 'enable', skillset: 'nope' }, exec), /Unknown skillset/u)
@@ -297,10 +375,19 @@ await test('switch routes log one lifecycle pair, not a command', async () => {
     assert.equal(value.skillsets.find(set => set.id === 'bytedance').active, true, 'the reply describes the new state')
     assert.equal(value.skills.length, 0, 'brief replies carry no skill entries')
     assert.equal(value.masking, true)
+    assert.equal(value.skillsets.find(set => set.id === UNGROUPED.id).count, 1)
     await assert.rejects(routes['skills/switch']({ sessionId: 's1', skillset: 'nope', on: true }), /Unknown skillset/u)
     assert.equal(session.events.length, 2, 'a refused switch logs nothing')
     await assert.rejects(routes['skills/switch']({ sessionId: 'gone', skillset: 'bytedance', on: true }), /not open/u)
     assert.equal((await routes['skills/preset']({ sessionId: 's1', preset: 'none', brief: true })).preset, 'none')
+    assert.equal((await routes['skills/reset']({ sessionId: 's1', brief: true })).preset, 'default')
+
+    const off = await routes['skills/switch']({ sessionId: 's1', skillset: UNGROUPED.id, on: false })
+    const replayed = projectionDefinition().stateSchema.parse(JSON.parse(JSON.stringify(session.fold)))
+    assert.deepEqual(replayed.v.overrides, { [UNGROUPED.id]: false })
+    assert.equal(off.skillsets.find(set => set.id === UNGROUPED.id).active, false)
+    assert.equal(off.skills.find(skill => skill.name === 'loose-skill').hidden, true)
+    assert.equal(off.skills.find(skill => skill.name === 'dsh-doc').hidden, false)
     assert.equal((await routes['skills/reset']({ sessionId: 's1', brief: true })).preset, 'default')
 
     // A pair the log refuses fails loud and logs nothing: no run without its done.
@@ -323,18 +410,26 @@ await test('switch routes log one lifecycle pair, not a command', async () => {
     assert.equal(session.events.length, logged)
 
     // A session that cannot be opened shows the defaults, not the live session's selection.
-    await routes['skills/switch']({ sessionId: 's1', skillset: 'bytedance', on: true })
+    await routes['skills/switch']({ sessionId: 's1', skillset: UNGROUPED.id, on: false })
     assert.equal((await routes['skills/state']({ sessionId: 's1', brief: true })).preset, 'custom')
     assert.equal((await routes['skills/state']({ sessionId: 'closed', brief: true })).preset, 'default')
     assert.equal((await routes['skills/state']({ brief: true })).preset, 'default')
 
     // A save without a list must not wipe the definitions.
     let saved = 0
-    const saving = skillRoutes(ctx, runtime, { save: async () => { saved += 1 }, writable: () => true })
+    let savedSets
+    const saving = skillRoutes(ctx, runtime, { save: async sets => { saved += 1; savedSets = sets }, writable: () => true })
     await assert.rejects(saving['skills/save']({}), /must be a list/u)
     assert.equal(saved, 0)
+    const flagged = [
+      { id: 'default', title: 'Default', include: ['dsh-doc'], enabled: false },
+      { id: 'authoring', title: 'Skill Authoring', include: ['skill-creator'], enabled: true },
+    ]
+    await saving['skills/save']({ skillsets: flagged })
+    assert.equal(saved, 1, 'explicit new-session flags save')
+    assert.deepEqual(savedSets, flagged, 'enabled flags survive validation and reach config')
     await saving['skills/save']({ skillsets: [] })
-    assert.equal(saved, 1, 'an explicit empty list still saves')
+    assert.equal(saved, 2, 'an explicit empty list still saves')
   } finally {
     delete globalThis.__contextPanelTestScope
   }
@@ -439,14 +534,29 @@ await test('skill sources', async () => {
     write(path.join(plugin, 'locale/en.json'), JSON.stringify({ meta: { title: 'Plug' } }))
     write(path.join(plugin, 'skills/bar/SKILL.md'), '---\nname: bar\ndescription: x\n---\n')
     const profile = path.join(root, 'profile')
-    write(path.join(profile, 'package.json'), JSON.stringify({ dependencies: { plug: `link:${plugin}` }, dsh: { profile: { bundles: ['plug'] } } }))
+    write(path.join(profile, 'package.json'), JSON.stringify({ dependencies: { plug: `link:${plugin}`, '@deepseek-ai/dsh-feishu': '0.3.0' }, dsh: { profile: { bundles: ['plug', '@deepseek-ai/dsh-feishu'] } } }))
     fs.mkdirSync(path.join(profile, 'node_modules'), { recursive: true })
     fs.symlinkSync(plugin, path.join(profile, 'node_modules/plug'))
+    const feishuPackage = path.join(profile, 'node_modules/@deepseek-ai/dsh-feishu')
+    write(path.join(feishuPackage, 'package.json'), JSON.stringify({ name: '@deepseek-ai/dsh-feishu', version: '0.3.0' }))
+    write(path.join(feishuPackage, 'locale/en.json'), JSON.stringify({ meta: { title: 'Feishu' } }))
+    write(path.join(feishuPackage, 'skills/feishu/SKILL.md'), '---\nname: feishu\ndescription: x\n---\n')
     const project = path.join(root, 'repo')
     fs.mkdirSync(path.join(project, '.git'), { recursive: true })
     fs.mkdirSync(path.join(project, 'sub'), { recursive: true })
 
     const r = new SourceResolver({ profileDir: () => profile, home, env: {} })
+    const feishu = r.originOf({ name: 'feishu', source: 'bundled', provider: 'feishu', resourceBase: { kind: 'opaque', description: 'Embedded guides' } })
+    assert.equal(feishu.kind, 'connector')
+    assert.equal(feishu.key, 'connector:@deepseek-ai/dsh-feishu')
+    assert.equal(feishu.title.en, 'Feishu')
+    assert.equal(feishu.package.version, '0.3.0')
+    assert.equal(r.originOf({ name: 'feishu', source: 'bundled', provider: 'another-provider', path: path.join(feishuPackage, 'skills/feishu/SKILL.md') }).kind, 'connector', 'verified package paths also identify connector skills')
+    assert.equal(r.originOf({ name: 'feishu', source: 'user-agents', provider: 'feishu' }).kind, 'user', 'a same-name local skill keeps its filesystem source')
+    assert.equal(r.originOf({ name: 'feishu', source: 'bundled', provider: 'unknown' }).kind, 'other', 'a skill name alone does not establish ownership')
+    const noPackage = new SourceResolver({ home, env: {} })
+    assert.equal(noPackage.originOf({ name: 'feishu', source: 'bundled', provider: 'feishu' }).kind, 'other', 'provider aliases require the official package to be installed')
+    assert.equal(r.pluginOrigin(r.profilePackages().find(entry => entry.name === '@deepseek-ai/dsh-feishu'), feishuPackage).kind, 'plugin', 'shared Tools source helper remains unchanged')
     const cwd = path.join(project, 'sub')
     const user = r.originOf({ name: 'foo', source: 'user-agents', provider: 'filesystem', path: path.join(home, '.agents/skills/foo/SKILL.md'), resourceBase: { kind: 'directory', path: path.join(home, '.agents/skills/foo') } }, { cwd })
     assert.equal(user.kind, 'user')
@@ -465,7 +575,14 @@ await test('skill sources', async () => {
     assert.equal(r.originOf({ name: 'baz', source: 'bundled', provider: 'plug' }).key, 'plugin:plug', 'provider name falls back to the package')
     const office = r.originOf({ name: 'office', source: 'bundled', provider: 'dsh-office' })
     assert.equal(office.kind, 'builtin')
+    const cua = r.originOf({ name: 'computer-use', source: 'runtime', provider: 'dsh-cua' })
+    assert.equal(cua.key, 'builtin:@deepseek-ai/dsh-cua')
+    const resources = { kind: 'directory', path: path.join(root, 'downloaded') }
+    const acl = r.originOf({ name: 'diagnose-windows-sandbox-acl', source: 'bundled', provider: 'dsh-windows-acl', resourceBase: resources })
+    assert.equal(acl.key, 'builtin:@deepseek-ai/dsh-sandbox-windows-acl')
+    assert.equal(r.originOf({ name: 'upstream', source: 'bundled', provider: 'upstream', path: path.join(plugin, 'skills/bar/SKILL.md'), resourceBase: resources }).key, 'plugin:plug')
     assert.equal(r.originOf({ name: 'x', source: 'runtime', provider: 'mystery' }).kind, 'other')
+    assert.equal(r.originOf({ name: 'x', source: 'bundled', provider: 'unidentified' }).kind, 'other')
     const proj = r.originOf({ name: 'p', source: 'project-dsh', provider: 'filesystem', path: path.join(project, '.dsh/skills/p/SKILL.md') }, { cwd })
     assert.equal(proj.kind, 'project')
     assert.equal(proj.root, path.join(project, '.dsh/skills'), 'project root is the nearest .git ancestor')
@@ -514,6 +631,21 @@ await test('describe with sources: layers and shadowed skills', async () => {
 
 // ---- tools + MCP ------------------------------------------------------------------
 
+await test('MCP catalog route uses bounded discovery and reports failures', async () => {
+  const calls = []
+  let result = { ok: true, toolNames: ['search', 'fetch', 'search', 3], truncated: false, closeConfirmed: true, serverInfo: { name: 'private' } }
+  const manager = { async probe(name, options) { calls.push({ name, options }); return result } }
+  const { routes } = installTools({ get: name => name === 'mcpManager' ? manager : undefined, logger: { debug() {} } }, { sources: {} })
+  assert.deepEqual(await routes['mcp/tools']({ name: 'notion' }), { names: ['search', 'fetch'], truncated: false })
+  assert.deepEqual(calls[0], { name: 'notion', options: { timeoutMs: 15_000, maxPages: 20, maxToolNames: 200 } })
+  await assert.rejects(routes['mcp/tools']({ name: '../bad' }), /Invalid server name/u)
+  assert.equal(calls.length, 1)
+  result = { ok: false, message: 'Discovery failed' }
+  await assert.rejects(routes['mcp/tools']({ name: 'notion' }), /Discovery failed/u)
+  result = { ok: true, toolNames: [], closeConfirmed: false }
+  await assert.rejects(routes['mcp/tools']({ name: 'notion' }), /close its probe/u)
+})
+
 const { ToolOrigins, literalIndex, mcpParts } = await import('../lib/tools/origins.js')
 const { ToolsRuntime, jsonTokens, parameterRows, plainStatus } = await import('../lib/tools/runtime.js')
 const { McpControl } = await import('../lib/tools/mcp-control.js')
@@ -539,6 +671,9 @@ await test('tool origins', async () => {
     write(path.join(fsTools, 'package.json'), JSON.stringify({ name: '@deepseek-ai/dsh-tool-fs', version: '0.2.2' }))
     write(path.join(fsTools, 'locale/en.json'), JSON.stringify({ meta: { title: 'tool-fs' } }))
     write(path.join(fsTools, 'lib/index.js'), "defineTool({ name: 'read' })")
+    const cuaTools = path.join(root, 'app.asar', 'dsh-cua')
+    write(path.join(cuaTools, 'package.json'), JSON.stringify({ name: '@deepseek-ai/dsh-cua' }))
+    write(path.join(cuaTools, 'lib/index.js'), "installCuaTools({ name: 'cua' }); new PtcToolRegistry({ name: 'cua_run_code' })")
     const liveshare = path.join(root, 'app.asar', 'dsh-experimental-liveshare')
     write(path.join(liveshare, 'package.json'), JSON.stringify({ name: '@deepseek-ai/dsh-experimental-liveshare' }))
     write(path.join(liveshare, 'lib/index.js'), "const allowed = [{ name: 'read' }]")
@@ -558,6 +693,26 @@ await test('tool origins', async () => {
       { name: '@deepseek-ai/dsh-tool-subagent', dir: sub, layer: 'preset', toolName: 'subagent_fork' },
     ]
     const origins = new ToolOrigins({ get: () => undefined }, sources, { candidates: () => candidates })
+    const hostBase = 'file:///host/config.yml'
+    const presetBase = 'file:///profile/preset.yml'
+    const services = {
+      loader: { entries: () => [{ options: { name: '@deepseek-ai/dsh-cua' }, fiber: { state: 2 } }] },
+      agentPresets: { inspectCompositions: () => [{ modules: [{ moduleName: '@deepseek-ai/dsh-tool-fs', baseUrl: presetBase, useHostBase: true }] }] },
+      pluginPackages: { packageOf(name, base) {
+        if (base !== hostBase) return undefined
+        if (name === '@deepseek-ai/dsh-cua') return { dir: cuaTools }
+        if (name === '@deepseek-ai/dsh-tool-fs') return { dir: fsTools }
+      } },
+    }
+    const liveOrigins = new ToolOrigins({ baseUrl: hostBase, get: name => services[name] }, sources)
+    const live = liveOrigins.originsOf([
+      { name: 'cua', layer: 'profile' },
+      { name: 'cua_run_code', layer: 'agent' },
+      { name: 'read', layer: 'preset' },
+    ])
+    assert.equal(live.get('cua').key, 'builtin:@deepseek-ai/dsh-cua')
+    assert.equal(live.get('cua_run_code').key, 'builtin:@deepseek-ai/dsh-cua')
+    assert.equal(live.get('read').key, 'builtin:@deepseek-ai/dsh-tool-fs')
     const result = origins.originsOf([
       { name: 'plug_do', layer: 'profile' },
       { name: 'read', layer: 'preset' },
@@ -641,6 +796,7 @@ await test('tools runtime: layers, hidden, sent, MCP servers', async () => {
     const notion = mcp.servers[0]
     assert.equal(notion.name, 'notion')
     assert.equal(notion.status.state, 'connected')
+    assert.equal(notion.status.toolCount, 1)
     assert.equal(notion.url, 'https://mcp.example.com/mcp', 'credentials and query are dropped')
     assert.deepEqual(notion.headers, ['Authorization'], 'header values never leave the host')
     assert.equal(JSON.stringify(mcp).includes('secret'), false)

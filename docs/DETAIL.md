@@ -1,50 +1,45 @@
 # Context Panel
 
-Choose what goes into an agent's context. **Skills** can be grouped and switched per session. **Tools** has a read-only view, and **MCP** servers can be turned on or off, restarted, and logged in where OAuth is supported.
+Choose what goes into an agent's context. **Skills** can be grouped and switched per session. **Tools** has a read-only view, **MCP** servers can be controlled, and **Connectors** shows the official connector accounts registered with DSH.
 
-## Visual style (1.3.0)
+## Visual style (1.4.0)
 
-The page and composer picker follow the type scale, radii and quiet chrome of the
-Memory, Artifacts and Sessions side cards. Interaction takes the host accent —
-focus rings, primary buttons and links — so it always matches the rest of DSH.
+The panel uses one premium instrument language across Skills, Tools, MCP and
+Connectors: neutral host surfaces, restrained typography, hairline dividers and a
+small mineral signal for orientation. Skills uses violet, Tools teal, MCP blue and
+Connectors terracotta. These signals appear on the active rule, title mark, source
+or group rail, glyph, meter and selected row; they do not wash every card. Indigo
+remains the host-derived interaction accent, while green, amber and red stay reserved
+for real operational states.
 
-Colour on a card comes from the section, using the three tones Memory gives its
-three scopes: Skills violet, Tools green, MCP blue (a fixed palette blue, so an app
-style that turns the accent green cannot make MCP look like Tools; on switches use
-DSH's own switch fill). A section's stat tiles, group
-card and server cards wear that hue as a 4% wash under a 30% edge; the current
-tab's underline and icon, the mark beside the title, the budget meter, the cost
-chart and the current selection (source, group, opened row) use it as well, so one
-section never shows two shades of the same green or a stray blue. The Sources and
-Groups columns share one plain navigation-rail style: no box, plain counts. The chart's other two series are neutral shades. Wide panels stay
-neutral — the skill/tool list, sources column, parameter tables, opened rows and
-table headers — so a long list is never washed in one colour, and a switched-off
-server is a neutral card.
+The page header and section switcher are editorial rather than pill-shaped. Skills'
+Library/Groups view tabs now sit directly after the global section tabs, before the
+metrics strip, so the header reads as navigation first and overview second. Skill
+Groups uses a collection rail with a selected-group workspace. The selected group
+header exposes its current matched-skill and token impact, while the long
+matched-skill preview can be collapsed with a labelled disclosure control. This
+keeps the common edit path focused without hiding the underlying data.
 
-Green, amber and red remain state only: enabled, connected or saved; waiting for
-credentials or unsaved; failed, rejected or invalid. A failure also differs in
-shape — circle-X icon, square status dot — and in words. Selection keeps a 2px
-rail, a box edge sits one step deeper than its fill, dividers inside a card stay
-at 4%. Sections are plain labels over one shared rule with the second level as one
-compact segment, so two underline rows never stack. Both tab levels support
-Left/Right, Home and End.
+Cards remain neutral with soft elevation; colour is carried by hierarchy edges and
+selection rails instead of broad category washes. Inputs, pattern chips, switches
+and primary actions share compact control geometry. On narrow panels, the Groups
+rail becomes a scrollable, non-pill row, impact metadata remains visible in the
+editor header, and the footer respects the device safe area while keeping budget,
+unsaved state, Revert and Save together.
 
-Colours follow the host light/dark theme, including the portalled composer picker;
-narrow layouts and reduced motion remain supported. The panel still opens from the
-left sidebar into the main page, and the sidebar entry icon and composer button's
-leading icon keep their inherited text colour. The unused Prompt tab, section
-introductions and the redundant MCP summary sentence are removed. Every section
-follows the same visual order: section switcher, overview, filters/actions, then
-content. The switcher-to-overview gap is consistently 10px across sections and
-narrow layouts.
+Colours still follow the host light/dark theme, including the portalled composer
+picker. Narrow layouts collapse the group rail into a compact, scrollable row while
+keeping the selected group's impact metadata visible in the editor header. Keyboard
+navigation, visible focus, safe-area padding and prefers-reduced-motion behavior
+remain supported.
 
 ## Skill groups
 
-Group skills by name or glob (for example `bytedance-*`). A group is only a list: its title, id and patterns. A skill can be in several groups.
+Group skills by exact name or glob (for example `bytedance-*`). The editor presents this as a rule composer: existing rules remain visible as removable chips, focused typing opens a compact list of skill suggestions, and Enter still accepts a custom glob. A group has a title, id, patterns, and a **Start on new session** switch. A skill can be in several groups.
 
 - **Selecting groups:** a session selects any number of groups. Its catalog is the union of the selected groups, and each skill is listed once even when several selected groups contain it.
-- **New sessions** start with the group whose id is `default` (title *Default*). Without a `default` group, they start with every group.
-- **Skills in no group** are listed whenever at least one group is selected. The page offers an "Add skills in no group" button to move them into a group.
+- **New sessions** start with Ungrouped and every group whose **Start on new session** switch is on. When a config omits the `enabled` flag, the legacy rule applies: the group whose id is `default` starts on, or every group when no `default` group exists.
+- **Ungrouped** is a built-in group for skills that match no configured group. It starts on in new sessions, can be switched per session like any configured group, and is not stored in config. The editor offers an "Add skills in no group" button to include them in a configured group.
 - **Hidden skills** cost no catalog tokens, and the `skill` tool refuses them. They stay available in two ways:
   - the agent can still use them through the `skillset` tool (`search`, `load`);
   - you can still invoke them as `/name`.
@@ -66,7 +61,7 @@ Every change is recorded in the session log, so it survives restarts and is copi
 
 ## Profile
 
-The **Context Panel** entry in the left sidebar opens a page with three sections — **Skills**, **Tools** and **MCP** — starting on **Skills → Library**.
+The **Context Panel** entry in the left sidebar opens a page with four sections — **Skills**, **Tools**, **MCP** and **Connectors** — starting on **Skills → Library**.
 
 - **Library:** every skill DSH can load, with where it comes from. The groups are named like the Tools sources — one short word each, with the explanation as the heading's tooltip:
   - **Project:** `.dsh/skills` and `.agents/skills` in the session's workspace;
@@ -78,7 +73,7 @@ The **Context Panel** entry in the left sidebar opens a page with three sections
 
   Filter by source, group or text. Open a skill to see its package, folder and file, whether it is available to every agent preset, whether it replaces a same-name skill from another source, who can invoke it, and its full instructions. Group membership can be changed per skill, or for every shown skill at once, and is saved with the same Save button.
 - **Both list views** (Library and Tools) own the page height: the source column and the list each scroll on their own axis, and the column folds to give the list the full width (the chevron in its header folds it, the **Sources** button in the filter toolbar restores it). Each source group in the column has a neutral heading and icon, count badge and fold arrow; its entries are inset under the group icon behind a neutral 1px rail, so a group and its sources read as one block. A selected source uses the same purple edge and subtle fill as other selections. Clicking the heading folds its entries away and clicking again brings them back; a group holding the selected source is kept open. The column keeps its width in a registered custom property (`--dcp-src-w`), so folding it animates instead of jumping, and a folded group animates its own height with `grid-template-rows: 1fr` to `0fr`; both use `--ds-transition-duration*` and `--ds-ease-in-out`, and the sheet turns every transition and animation off under `prefers-reduced-motion`. Folders DSH reads but that hold no skills are not listed, so both columns show only the sources they actually have items from.
-- **Groups:** define groups: title, id and name patterns (with skill-name suggestions), plus a live preview of the matched skills and their token cost. Saving writes the `context-panel` row of the profile's `cordis.patch.yml`; open sessions pick up the new definitions at their next step.
+- **Groups:** define groups: title, id and name patterns, with a compact focused suggestion list rather than the browser's native datalist. The matched-skills area is a summary row (count, token cost, filter and show/hide action) followed by the optional preview list, so it reads as a selection result rather than another card. Saving writes the `context-panel` row of the profile's `cordis.patch.yml`; open sessions pick up the new definitions at their next step.
 
 ## Tools
 
@@ -113,3 +108,9 @@ Each card has an **on/off switch**, saved in your profile for every session, and
 Login uses the current WebServer's HTTPS or loopback HTTP callback, random ten-minute one-use state, PKCE and issuer checks. The panel follows completion automatically. Stdio, runtime-only/read-only entries, pre-registered-only OAuth, DPoP tokens and credential-bearing/query URLs are not supported; the card gives guidance instead of a non-working Login button. Refresh is supported when the grant supplies a refresh token and known expiry; background work never opens a browser. A plugin-added server is still turned off through its owning plugin.
 
 MCP servers add tools, not skills.
+
+## Connectors
+
+The **Connectors** section follows DSH's official connector account registry. Each card shows the connector's own localized title and status, its connected/checking/disconnected/unavailable phase, package name, account key, and whether it is MCP-backed or CLI + Skills backed. Where the connector offers a connect or disconnect operation, the switch starts that operation with the connector's own localized confirmation; other account actions remain on the connector's Plugins page.
+
+An MCP-backed connector such as Notion also remains in **MCP**, where its server and tools belong. A CLI-backed connector such as Feishu appears here without being presented as an MCP server.

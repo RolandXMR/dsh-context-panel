@@ -27,8 +27,8 @@ const context = {
     throw new Error(`Unexpected client dependency: ${name}`)
   }) } },
 }
-vm.runInNewContext(source.replace(seam, '    globalThis.ui = { CSS, DICT, Callout, WarningIcon, ErrorIcon, InfoIcon, McpServerCard, SectionTabs, navigateTabs, StatTiles, SourcesColumn, facetGroup, statusTone, ToolRow, ToolsSummary, SkillLibrary, ToolLibrary, makePage, McpView, Meter }\n' + seam), context)
-const { CSS, DICT, Callout, WarningIcon, ErrorIcon, InfoIcon, McpServerCard, SectionTabs, navigateTabs, StatTiles, SourcesColumn, facetGroup, statusTone, ToolRow, ToolsSummary, SkillLibrary, ToolLibrary, makePage, McpView, Meter } = context.ui
+vm.runInNewContext(source.replace(seam, '    globalThis.ui = { CSS, DICT, Callout, WarningIcon, ErrorIcon, InfoIcon, McpServerCard, SectionTabs, navigateTabs, StatTiles, SourcesColumn, facetGroup, statusTone, ToolRow, ToolsSummary, SkillLibrary, ToolLibrary, makePage, McpView, ConnectorsView, ConnectorCard, connectorTone, Meter, selectionRows, chipLabel, cloneSets }\n' + seam), context)
+const { CSS, DICT, Callout, WarningIcon, ErrorIcon, InfoIcon, McpServerCard, SectionTabs, navigateTabs, StatTiles, SourcesColumn, facetGroup, statusTone, ToolRow, ToolsSummary, SkillLibrary, ToolLibrary, makePage, McpView, ConnectorsView, ConnectorCard, connectorTone, Meter, selectionRows, chipLabel, cloneSets } = context.ui
 const t = (key, params = {}) => (DICT.en[key] ?? key).replace(/\{([^}]+)\}/gu, (_, name) => String(params[name] ?? `{${name}}`))
 const nodes = node => node && typeof node === 'object' ? [node, ...(node.children ?? []).flatMap(nodes)] : []
 const text = node => typeof node === 'string' || typeof node === 'number' ? String(node) : (node?.children ?? []).map(text).join('')
@@ -36,7 +36,7 @@ const byClass = (tree, name) => nodes(tree).filter(node => (node.props.className
 let passed = 0
 const test = (name, fn) => { fn(); passed++; console.log(`ok - ${name}`) }
 
-test('one interaction accent, three section hues, and honest state tones', () => {
+test('one interaction accent, distinct section hues, and honest state tones', () => {
   assert.equal(source.includes('groupStyle'), false)
   assert.equal(CSS.includes('--dcp-group-colour'), false)
   for (const token of [
@@ -46,18 +46,17 @@ test('one interaction accent, three section hues, and honest state tones', () =>
     '--dcp-danger:var(--dsw-alias-state-error-primary',
     '--dcp-done:var(--dsw-alias-state-done-primary',
   ]) assert.ok(CSS.includes(token), token)
-  assert.equal([...CSS.matchAll(/--dcp-(?:accent|ok|warn|danger|done|mcp)\s*:/gu)].length, 6, 'no seventh chromatic token may be invented')
-  // MCP must not follow the accent: app styles recolour it (green in dsh-ppt's mint), which made MCP look like Tools.
+  assert.equal([...CSS.matchAll(/--dcp-(?:accent|ok|warn|danger|done|mcp|connectors)\s*:/gu)].length, 11, 'compatibility tokens plus the premium neutral override are declared explicitly')
+  // MCP and Connectors must not follow the accent: app styles may recolour it.
   assert.ok(CSS.includes('--dcp-mcp:var(--dsw-static-blue-500,'), 'MCP takes a fixed palette hue')
+  assert.ok(CSS.includes('--dcp-connectors:var(--dsw-static-orange-500,'), 'Connectors takes a separate fixed palette hue')
   assert.equal(/--dcp-(blue|teal|violet|green|amber|red)\b/u.test(CSS), false, 'hue names must not come back as roles')
   for (const [tone, colour] of [['accent', 'accent'], ['info', 'ink-3'], ['ok', 'ok'], ['warn', 'warn'], ['error', 'danger'], ['off', 'ink-3']]) {
     assert.ok(CSS.includes(`[data-tone="${tone}"]{--dcp-tone:var(--dcp-${colour})}`), tone)
   }
   // `--dcp-done` is a section hue only: no state mark is ever minted with it.
   assert.equal(CSS.includes('[data-tone="done"]'), false, 'a tone nothing writes is dead CSS')
-  // Each section takes one of the three tones Memory gives its scopes; the cards and the
-  // current tab both read it from there.
-  const hues = { skills: 'done', tools: 'ok', mcp: 'mcp' }
+  const hues = { skills: 'done', tools: 'ok', mcp: 'mcp', connectors: 'connectors' }
   for (const [section, hue] of Object.entries(hues)) {
     assert.ok(CSS.includes(`.dcp-page[data-section="${section}"]{--dcp-card-hue:var(--dcp-${hue})}`), `${section} cards`)
   }
@@ -72,6 +71,11 @@ test('one interaction accent, three section hues, and honest state tones', () =>
   assert.equal(statusTone('connecting'), 'accent')
   assert.equal(statusTone('reconnecting'), 'accent')
   assert.equal(statusTone('disabled'), 'off')
+  for (const token of ['--dcp-signal-skills:', '--dcp-signal-tools:', '--dcp-signal-mcp:', '--dcp-signal-connectors:']) {
+    assert.ok(CSS.includes(token), `${token} keeps section orientation expressive`)
+  }
+  assert.ok(CSS.includes('.dcp-page[data-section="skills"]{--dcp-section-signal:var(--dcp-signal-skills)}'))
+  assert.ok(CSS.includes('.dcp-page[data-section="tools"]{--dcp-section-signal:var(--dcp-signal-tools)}'))
 })
 
 test('colour marks the current section, real state, and only the small cards', () => {
@@ -92,10 +96,10 @@ test('colour marks the current section, real state, and only the small cards', (
   assert.equal(rule('.dcp-section[aria-selected="true"]').includes('background:'), false, 'the current section is marked by its rule, not a tinted fill')
   assert.ok(rule('.dcp-section[aria-selected="true"]::after').includes('background:var(--dcp-card-ink)'), 'the underline takes the same variant as the cards')
   assert.ok(rule('.dcp-section[aria-selected="true"]>.dcp-icon').includes('color:var(--dcp-card-ink)'))
-  // Only small cards are coloured: each keeps a 4% wash under a soft 30% edge of its section hue.
+  // The premium skin keeps cards neutral; accent is reserved for selection and action.
   const cards = final('.dcp-card,.dcp-stat,.dcp-group')
-  assert.ok(cards.includes('border-color:color-mix(in srgb,var(--dcp-card-ink) 30%,var(--dcp-base))'), 'the card edge is the deeper hue')
-  assert.ok(cards.includes('background:color-mix(in srgb,var(--dcp-card-hue) 4%,var(--dcp-base))'), 'the card fill is the pale hue')
+  assert.ok(cards.includes('border-color:var(--dcp-l2)'), 'cards use a quiet neutral edge')
+  assert.ok(cards.includes('background:var(--dcp-layer)'), 'cards use a neutral surface')
   // Wide panels stay neutral, so a long list is never washed in one colour.
   for (const selector of ['.dcp-lib-list', '.dcp-facets', '.dcp-detail', '.dcp-params', '.dcp-preview', '.dcp-lib-cols']) {
     assert.equal(final(selector).includes('color-mix'), false, `${selector} must stay neutral`)
@@ -106,7 +110,8 @@ test('colour marks the current section, real state, and only the small cards', (
   for (const selector of ['.dcp-group-tag', '.dcp-group-glyph']) {
     assert.equal(rule(selector).includes('color-mix'), false, `${selector} stays neutral`)
   }
-  assert.ok(CSS.includes('.dcp-switch[aria-checked="true"]{background:var(--dsw-alias-brand-primary,var(--dcp-ink))}'), 'an on switch matches DSH\'s own switches, not green')
+  assert.ok(rule('.dcp-switch').includes('background:var(--dsw-alias-state-idle-primary,var(--dcp-l2))'), 'an off switch is neutral gray')
+  assert.ok(CSS.includes('.dcp-switch[aria-checked="true"]{background:var(--dcp-ok)}'), 'an on switch is success green')
   assert.ok(rule('.dcp-check[data-checked="true"]').includes('border-color:var(--dcp-accent-ink)'), 'picker selection is the accent, unlike an enabled switch')
   const failed = rule('.dcp-status-dot[data-tone="error"]')
   assert.ok(failed.includes('background:var(--dcp-danger)'), 'a failure is red, a wait is amber')
@@ -141,7 +146,7 @@ test('section tabs preserve clicks and expose a roving focus target', () => {
   assert.equal(tree.props['aria-label'], 'Context Panel')
   const tabs = nodes(tree).filter(node => node.props.role === 'tab')
   assert.deepEqual(tabs.filter(node => node.props.tabIndex === 0).map(node => node.props['data-section']), ['tools'])
-  assert.deepEqual(tabs.map(tab => tab.props['data-section']), ['skills', 'tools', 'mcp'], 'only implemented sections are shown')
+  assert.deepEqual(tabs.map(tab => tab.props['data-section']), ['skills', 'tools', 'mcp', 'connectors'], 'only implemented sections are shown')
   assert.equal(tabs.some(tab => text(tab).includes('Prompt') || tab.props.disabled), false)
   tabs.find(node => node.props['data-section'] === 'mcp').props.onClick()
   assert.deepEqual(selected, ['mcp'])
@@ -149,7 +154,7 @@ test('section tabs preserve clicks and expose a roving focus target', () => {
 
 test('keyboard navigation wraps, skips future tabs and leaves other keys alone', () => {
   const selected = [], focused = [], prevented = []
-  const keys = ['skills', 'tools', 'mcp']
+  const keys = ['skills', 'tools', 'mcp', 'connectors']
   const event = key => ({ key, preventDefault: () => prevented.push(key), currentTarget: { parentElement: {
     querySelectorAll: selector => {
       assert.equal(selector, '[role="tab"]:not(:disabled)')
@@ -159,7 +164,7 @@ test('keyboard navigation wraps, skips future tabs and leaves other keys alone',
   for (const [key, current] of [['ArrowLeft', 'skills'], ['ArrowRight', 'mcp'], ['Home', 'tools'], ['End', 'skills'], ['Enter', 'skills']]) {
     navigateTabs(event(key), keys, current, next => selected.push(next))
   }
-  assert.deepEqual(selected, ['mcp', 'skills', 'skills', 'mcp'])
+  assert.deepEqual(selected, ['connectors', 'connectors', 'skills', 'connectors'])
   assert.deepEqual(focused, selected)
   assert.equal(prevented.length, 4)
   navigateTabs(event('ArrowRight'), ['library', 'groups'], 'library', next => selected.push(next))
@@ -168,12 +173,13 @@ test('keyboard navigation wraps, skips future tabs and leaves other keys alone',
 
 test('read-only tiles keep zero, unit labels and hints without fake actions', () => {
   const tree = StatTiles({ items: [
-    { label: 'Available tools', value: 0, tone: 'accent' },
-    { label: 'Tokens / request', value: '~1.2k', tone: 'done', hint: 'Estimated definition cost' },
+    { label: t('metric.tools'), value: 0, tone: 'accent' },
+    { label: t('metric.tokens'), value: '~1.2k', tone: 'done', hint: 'Estimated definition cost' },
   ] })
   assert.equal(byClass(tree, 'dcp-stat').length, 2)
   assert.equal(byClass(tree, 'dcp-stat-value')[0].children[0], 0)
-  assert.ok(text(tree).includes('Tokens / request'))
+  assert.ok(text(tree).includes('Available Tools'))
+  assert.ok(text(tree).includes('Tokens / Request'))
   assert.ok(text(tree).includes('Estimated definition cost'))
   assert.equal(nodes(tree).some(node => node.type === 'button' || node.props.onClick), false)
 })
@@ -205,7 +211,7 @@ test('skill and tool rows expose expansion and explicit ungrouped text', () => {
   const row = byClass(library, 'dcp-lib-row')[0]
   assert.equal(row.props['aria-expanded'], 'false')
   assert.ok(byClass(row, 'dcp-lib-title')[0].children.some(node => node?.props['data-open'] === 'false'))
-  assert.ok(text(row).includes('In no group'))
+  assert.ok(text(row).includes('Ungrouped'))
   let clicked = 0
   const tool = ToolRow({ tool: { ...skill, layer: 'profile' }, t, data: {}, open: true, onOpen: () => clicked++ })
   const toolButton = byClass(tool, 'dcp-lib-row')[0]
@@ -213,6 +219,40 @@ test('skill and tool rows expose expansion and explicit ungrouped text', () => {
   assert.equal(clicked, 1)
   assert.equal(toolButton.props['aria-expanded'], 'true')
   assert.ok(byClass(toolButton, 'dcp-lib-title')[0].children.some(node => node?.props['data-open'] === 'true'))
+})
+
+test('connector skills get a named Source facet and package label', () => {
+  const origin = { kind: 'connector', key: 'connector:@deepseek-ai/dsh-feishu', title: { en: 'Feishu', zh: '飞书' }, package: { name: '@deepseek-ai/dsh-feishu', version: '0.3.0' } }
+  const skill = { name: 'feishu', description: 'Feishu connector guides', tokens: 92, model: true, user: true, origin }
+  const tree = withState([], () => SkillLibrary({ t, data: { skills: [skill], roots: [] }, draft: [], editable: false }))
+  const sources = nodes(tree).find(node => node.type === SourcesColumn)
+  assert.equal(sources.props.facets.length, 1)
+  assert.equal(sources.props.facets[0].kind, 'connector')
+  assert.equal(sources.props.facets[0].label, 'Connector')
+  assert.equal(sources.props.facets[0].entries[0].label, '@deepseek-ai/dsh-feishu')
+  assert.equal(sources.props.facets[0].entries[0].note, 'v0.3.0')
+  const row = byClass(tree, 'dcp-lib-row')[0]
+  assert.ok(text(row).includes('@deepseek-ai/dsh-feishu'))
+  assert.ok(byClass(row, 'dcp-lib-src')[0].props.title.includes('Connector'))
+  assert.equal(DICT.zh['kind.connector'], '连接器')
+})
+
+test('Ungrouped shares the composer group controls and stays out of config drafts', () => {
+  const skillsets = [
+    { id: 'default', title: 'Default', include: ['sample'], enabled: true, active: false, count: 1, tokens: 10 },
+    { id: '@ungrouped', title: 'Ungrouped', include: [], enabled: true, active: true, count: 3, tokens: 35 },
+  ]
+  const data = { skillsets, preset: 'custom' }
+  const rows = selectionRows(data, t)
+  const defaultRow = rows.find(row => row.id === 'default')
+  const ungroupedRow = rows.find(row => row.id === '@ungrouped')
+  assert.equal(ungroupedRow.kind, defaultRow.kind)
+  assert.equal(defaultRow.checked, false)
+  assert.equal(ungroupedRow.checked, true)
+  assert.equal(ungroupedRow.title, 'Ungrouped')
+  assert.equal(chipLabel(data, key => DICT.zh[key] ?? key), '未分组')
+  const existing = { id: 'ungrouped', title: 'Custom group', include: ['example'] }
+  assert.deepEqual(Array.from(cloneSets([...skillsets, existing]), set => set.id), ['default', 'ungrouped'])
 })
 
 test('tool statistics distinguish available definitions from last request', () => {
@@ -245,10 +285,10 @@ test('the tools section names the session it reads, and asks for one when there 
   const library = withState([], () => ToolLibrary({ t, data: tools, sessionId: tools.sessionId }))
   assert.ok(text(library).includes('As seen by session'), 'the library names the session the tools come from')
   const Page = makePage(t)
-  const withSession = withState([[0, data], [2, [set]], [3, 'default'], [9, 'library'], [10, 'tools'], [11, tools]], () => Page({}))
+  const withSession = withState([[0, data], [2, [set]], [3, 'default'], [10, 'library'], [11, 'tools'], [12, tools]], () => Page({}))
   assert.equal(byClass(withSession, 'dcp-tools-page').length, 1)
   // No live session at all: a callout instead of an empty list.
-  const noSession = withState([[0, data], [2, [set]], [3, 'default'], [9, 'library'], [10, 'tools'], [11, { ...tools, sessionId: null }]], () => Page({}))
+  const noSession = withState([[0, data], [2, [set]], [3, 'default'], [10, 'library'], [11, 'tools'], [12, { ...tools, sessionId: null }]], () => Page({}))
   assert.equal(byClass(noSession, 'dcp-tools-page').length, 0)
   assert.ok(nodes(noSession).some(node => node.type === Callout), 'the page asks for a session')
 })
@@ -258,34 +298,135 @@ test('all section headers put navigation before overview and omit introductions'
   const set = { id: 'default', title: 'Default', include: ['sample'] }
   const data = { skills: [{ name: 'sample', description: 'Sample skill', tokens: 100, model: true, user: true }], skillsets: [set], configWritable: false }
   const tools = { sessionId: 'example', total: { count: 1, tokens: 100 }, tools: [] }
-  for (const section of ['skills', 'tools', 'mcp']) {
+  for (const section of ['skills', 'tools', 'mcp', 'connectors']) {
     // Page's public hooks: data, draft, selection, view, section and tools route data.
-    const tree = withState([[0, data], [2, [set]], [3, 'default'], [9, 'library'], [10, section], [11, tools]], () => Page({}))
+    const tree = withState([[0, data], [2, [set]], [3, 'default'], [10, 'library'], [11, section], [12, tools]], () => Page({}))
     const header = byClass(tree, 'dcp-page-head')[0]
     assert.equal(header.children[1].type, SectionTabs)
     assert.equal(byClass(tree, 'dcp-page-sub').length, 0)
     assert.equal(byClass(tree, 'dcp-subtabs-empty').length, 0, 'empty placeholder must not add header flex gap')
-    if (section !== 'skills') assert.equal(header.children.at(-1).type, SectionTabs, 'Tools/MCP header ends directly at section tabs')
+    if (section !== 'skills') assert.equal(header.children.at(-1).type, SectionTabs, 'non-Skills headers end directly at section tabs')
     if (section === 'skills') {
-      assert.equal(header.children[2].type, StatTiles)
-      assert.deepEqual(Array.from(header.children[2].props.items, item => item.tone), ['accent', 'off', 'off'])
-      assert.ok((header.children[3].props.className ?? '').includes('dcp-subtabs'), 'skill view filters follow overview')
+      assert.ok((header.children[2].props.className ?? '').includes('dcp-subtabs'), 'skill view navigation follows section tabs')
+      assert.equal(header.children[3].type, StatTiles)
+      assert.deepEqual(Array.from(header.children[3].props.items, item => item.tone), ['accent', 'off', 'off'])
     } else if (section === 'tools') {
       const body = byClass(tree, 'dcp-tools-page')[0]
       assert.equal(body.children[0].type, ToolsSummary)
       assert.equal(body.children[1].type, ToolLibrary, 'tool filters/list follow overview')
-    } else {
+    } else if (section === 'mcp') {
       assert.ok(nodes(tree).some(node => node.type === McpView))
+    } else {
+      assert.ok(nodes(tree).some(node => node.type === ConnectorsView))
     }
   }
   assert.equal(source.includes('.subtitle'), false, 'removed introduction strings must not linger')
+})
+
+test('Ungrouped is listed under Built-in presets, not beside configured groups', () => {
+  const Page = makePage(t)
+  const set = { id: 'default', title: 'Default', include: ['sample'] }
+  const data = { skills: [{ name: 'loose', description: 'Loose skill', tokens: 100, model: true, user: true }], skillsets: [set], configWritable: false }
+  const tree = withState([[0, data], [2, [set]], [3, 'default'], [10, 'groups'], [11, 'skills']], () => Page({}))
+  const nav = byClass(tree, 'dcp-nav')[0]
+  assert.deepEqual(nav.children.map(child => child.key ?? text(child)), ['Groups', 'set:default', '__new', 'Built-in presets', 'set:@ungrouped', 'preset:all', 'preset:none'])
+  const builtins = nav.children.filter(child => ['set:@ungrouped', 'preset:all', 'preset:none'].includes(child.key))
+  assert.equal(builtins.length, 3)
+  for (const row of builtins) {
+    assert.equal(row.props.className, 'dcp-nav-item')
+    assert.equal(byClass(row, 'dcp-group-glyph').length, 1, 'each built-in has the same 28px icon container')
+    assert.equal(row.children[0].children[0].props.size, 16)
+    assert.equal(row.children[0].children[0].type, builtins[0].children[0].children[0].type, 'all three use the same icon')
+    assert.equal(byClass(row, 'dcp-nav-main').length, 1)
+    assert.equal(byClass(row, 'dcp-nav-title').length, 1)
+    assert.equal(byClass(row, 'dcp-nav-sub').length, 1)
+    assert.equal(byClass(row, 'dcp-tag').length, 1)
+    assert.equal(byClass(row, 'dcp-dot').length, 0)
+  }
+  assert.equal(source.includes('dcp-dot'), false, 'obsolete dot styles are removed')
+})
+
+test('skill group counts exclude the built-in Ungrouped group', () => {
+  const Page = makePage(t)
+  const sets = [
+    { id: 'bytedance', title: 'Bytedance', include: [] },
+    { id: 'default', title: 'Default', include: ['sample'] },
+  ]
+  const data = { skills: [{ name: 'sample', description: 'Sample skill', tokens: 100, model: true, user: true }], skillsets: sets, configWritable: false }
+  const tree = withState([[0, data], [2, sets], [3, 'default'], [10, 'groups'], [11, 'skills']], () => Page({}))
+  const header = byClass(tree, 'dcp-page-head')[0]
+  const tiles = header.children[3]
+  assert.equal(tiles.type, StatTiles)
+  assert.equal(tiles.props.items.find(item => item.label === t('metric.groups')).value, 2, 'the metric counts configured groups only')
+  const subtabs = byClass(tree, 'dcp-subtabs')[0]
+  const groupsTab = nodes(subtabs).find(node => node.props.role === 'tab' && text(node).includes('Groups'))
+  assert.equal(byClass(groupsTab, 'dcp-count')[0].children[0], 2, 'the Groups tab excludes Ungrouped')
+})
+
+test('Ungrouped detail uses the same built-in preset card style', () => {
+  const Page = makePage(t)
+  const set = { id: 'default', title: 'Default', include: ['sample'] }
+  const data = { skills: [{ name: 'loose', description: 'Loose skill', tokens: 100, model: true, user: true }], skillsets: [set], configWritable: false }
+  const tree = withState([[0, data], [2, [set]], [3, '@ungrouped'], [10, 'groups'], [11, 'skills']], () => Page({}))
+  const presetTree = withState([[0, data], [2, [set]], [3, 'preset:all'], [10, 'groups'], [11, 'skills']], () => Page({}))
+  const card = byClass(tree, 'dcp-card')[0]
+  const presetCard = byClass(presetTree, 'dcp-card')[0]
+  assert.equal(byClass(card, 'dcp-card-head').length, 1)
+  assert.equal(byClass(card, 'dcp-group-glyph').length, 0, 'the detail title omits the nav glyph like the other built-in presets')
+  assert.equal(byClass(card, 'dcp-preset-body').length, 1, 'the detail body uses the shared preset layout')
+  assert.equal(byClass(card, 'dcp-card-body').length, 0)
+  assert.ok(nodes(card).some(node => node.type === Meter), 'the Ungrouped card includes the same meter as the other built-in presets')
+  assert.equal(byClass(card, 'dcp-preview').length, 1, 'the matched skills remain visible')
+  assert.ok(text(card).includes('1 skills · ~100 tokens'), 'the Ungrouped summary keeps its matched count and cost')
+  assert.equal(byClass(presetCard, 'dcp-group-glyph').length, 0)
+  assert.equal(byClass(presetCard, 'dcp-preset-body').length, 1)
+  assert.ok(nodes(presetCard).some(node => node.type === Meter))
+})
+
+test('group editor exposes the start-on-new-session switch', () => {
+  const Page = makePage(t)
+  const sets = [
+    { id: 'default', title: 'Default', include: ['sample'], enabled: true },
+    { id: 'skill-authoring', title: 'Skill Authoring', include: ['author'], enabled: false },
+  ]
+  const data = { skills: [
+    { name: 'sample', description: 'Sample skill', tokens: 100, model: true, user: true },
+    { name: 'author', description: 'Authoring skill', tokens: 50, model: true, user: true },
+  ], skillsets: sets, configWritable: true }
+  const tree = withState([[0, data], [2, sets], [3, 'skill-authoring'], [10, 'groups'], [11, 'skills']], () => Page({}))
+  const card = byClass(tree, 'dcp-card')[0]
+  const toggle = nodes(card).find(node => typeof node.type === 'function' && node.type.name === 'Switch')
+  assert.ok(toggle, 'the group editor has a start-on-new-session switch')
+  assert.equal(byClass(card, 'dcp-editor-meta').length, 1, 'the selected group exposes its current impact')
+  assert.equal(byClass(card, 'dcp-disclosure').length, 1, 'the matched-skill preview is progressively disclosed')
+  assert.equal(byClass(card, 'dcp-disclosure')[0].props['aria-expanded'], 'true')
+  assert.equal(byClass(card, 'dcp-rule-field').length, 1, 'patterns use the rule composer surface')
+  assert.equal(byClass(card, 'dcp-rule-picker').length, 1, 'patterns expose a focused picker')
+  assert.equal(byClass(card, 'dcp-match-panel').length, 1, 'matches use a dedicated result summary')
+  assert.equal(source.includes('datalist'), false, 'the browser-native datalist is replaced by the custom picker')
+  assert.equal(toggle.props.checked, false)
+  assert.equal(toggle.props.label, 'Start on new session')
+  assert.equal(typeof toggle.props.onChange, 'function')
+  const defaultTree = withState([[0, data], [2, sets], [3, 'default'], [10, 'groups'], [11, 'skills']], () => Page({}))
+  const defaultToggle = nodes(byClass(defaultTree, 'dcp-card')[0]).find(node => typeof node.type === 'function' && node.type.name === 'Switch')
+  assert.equal(defaultToggle.props.checked, true)
+  const nav = byClass(tree, 'dcp-nav')[0]
+  const groupRows = nav.children.filter(child => typeof child.key === 'string' && child.key.startsWith('set:') && child.key !== 'set:@ungrouped')
+  const defaultRow = groupRows.find(row => row.key === 'set:default')
+  const authoringRow = groupRows.find(row => row.key === 'set:skill-authoring')
+  assert.ok(byClass(defaultRow, 'dcp-tag').some(tag => text(tag) === 'new sessions'))
+  assert.equal(byClass(authoringRow, 'dcp-tag').length, 0)
+  const cloned = cloneSets([...sets, { id: '@ungrouped', title: 'Ungrouped', include: [], enabled: true }])
+  assert.deepEqual(Array.from(cloned, set => [set.id, set.enabled]), [['default', true], ['skill-authoring', false]])
+  const legacy = cloneSets([{ id: 'default', title: 'Default', include: [] }, { id: 'other', title: 'Other', include: [] }])
+  assert.deepEqual(Array.from(legacy, set => [set.id, set.enabled]), [['default', true], ['other', false]])
 })
 
 test('save failures have an explicit icon distinct from unsaved warnings', () => {
   const Page = makePage(t)
   const set = { id: 'default', title: 'Default', include: [] }
   const data = { skills: [], skillsets: [set], configWritable: true }
-  const page = notice => withState([[0, data], [2, [set]], [3, 'default'], [7, notice]], () => Page({}))
+  const page = notice => withState([[0, data], [2, [set]], [3, 'default'], [8, notice]], () => Page({}))
   const failed = byClass(page({ tone: 'error', text: 'Backend rejected this update' }), 'dcp-notice')[0]
   assert.equal(failed.props['data-tone'], 'error')
   assert.ok(failed.children.some(node => node?.type === ErrorIcon))
@@ -320,7 +461,37 @@ test('MCP overview precedes meter, refresh controls and server cards', () => {
   assert.equal(byClass(tree, 'dcp-budget-head').length, 0, 'redundant summary sentence is removed')
 })
 
-test('navigation and surfaces follow the side cards: rule tabs, a segment, coloured cards', () => {
+test('Connectors uses official account phases and the shared card hierarchy', () => {
+  const notion = { key: 'mcp:notion', packageName: '@deepseek-ai/dsh-notion', copy: { title: { en: 'Notion' }, hint: { en: 'Shared Notion account' } }, display: { phase: 'connected', status: { en: 'Connected' }, badge: { en: 'Connected' }, buttons: [], notes: [] } }
+  const feishu = { key: 'feishu', packageName: '@deepseek-ai/dsh-feishu', copy: { title: { en: 'Feishu' } }, display: { phase: 'disconnected', status: { en: 'Not connected' }, buttons: [], notes: [] } }
+  const tree = withState([[0, { available: true, accounts: [notion, feishu] }]], () => ConnectorsView({ t }))
+  assert.equal(tree.children[0].type, StatTiles)
+  assert.deepEqual(Array.from(tree.children[0].props.items, item => item.value), [2, 1, 1])
+  const cards = nodes(tree).filter(node => node.type === ConnectorCard)
+  assert.equal(cards.length, 2)
+  assert.ok(text(ConnectorCard(cards[0].props)).includes('MCP'))
+  assert.ok(text(ConnectorCard(cards[1].props)).includes('CLI + Skills'))
+  assert.equal(connectorTone('connected'), 'ok')
+  assert.equal(connectorTone('connecting'), 'accent')
+  assert.equal(connectorTone('unavailable'), 'error')
+  assert.equal(ConnectorCard({ account: notion, t }).props['data-active'], 'true')
+  const connected = ConnectorCard({ account: notion, t, open: true })
+  assert.equal(text(connected).split('Connected').length - 1, 1, 'duplicate badge and phase labels are suppressed')
+  assert.ok(CSS.includes('.dcp-connector .dcp-group-toggle{flex-basis:100%}'), 'connector controls wrap below the title on narrow panels')
+})
+
+test('MCP and Connector cards share the same switch component', () => {
+  const server = { name: 'example', tools: [], tokens: 0, status: { state: 'connected' }, control: { enabled: true, toggle: true } }
+  const account = { key: 'feishu', copy: { title: 'Feishu' }, display: { phase: 'connected', status: 'Connected', notes: [] }, control: { enabled: true, toggle: true } }
+  const mcpSwitch = nodes(McpServerCard({ server, t, open: false, onAction() {} })).find(node => typeof node.type === 'function' && node.type.name === 'Switch')
+  const connectorSwitch = nodes(ConnectorCard({ account, t, onAction() {} })).find(node => typeof node.type === 'function' && node.type.name === 'Switch')
+  assert.ok(mcpSwitch && connectorSwitch)
+  assert.equal(mcpSwitch.type, connectorSwitch.type)
+  assert.equal(mcpSwitch.props.checked, true)
+  assert.equal(connectorSwitch.props.checked, true)
+})
+
+test('navigation and surfaces follow the side cards: rule tabs, expressive mineral signals', () => {
   const rule = selector => {
     const index = CSS.indexOf(`${selector}{`)
     assert.ok(index >= 0, `missing CSS rule: ${selector}`)
@@ -351,7 +522,7 @@ test('navigation and surfaces follow the side cards: rule tabs, a segment, colou
   assert.ok(rule('.dcp-pop-foot').includes('var(--dcp-l1)'), 'a divider inside the popover stays faint')
   assert.ok(rule('.dcp-group-title').includes('font-size:14px'), 'group titles read at the kit body size')
   assert.ok(rule('.dcp-stat-value').includes('font-size:17px'))
-  assert.equal(CSS.includes('inset 3px'), false, 'selection rails stay 2px')
+  assert.ok(CSS.includes('inset 3px'), 'mineral selection rails use a clear 3px signal')
 })
 
 test('new styling remains component-scoped, portal-safe and motion-aware', () => {
@@ -375,6 +546,26 @@ test('new styling remains component-scoped, portal-safe and motion-aware', () =>
   assert.ok(CSS.includes('.dcp-group-toggle{flex-basis:100%}'))
   const metricKeys = Object.keys(DICT.en).filter(key => key.startsWith('metric.'))
   assert.ok(metricKeys.every(key => typeof DICT.zh[key] === 'string'))
+})
+
+test('the metric strip is neutral and the composer label is title case', () => {
+  // A tinted strip showed through each block's gap as a signal band leading every block but the first.
+  const strip = CSS.slice(CSS.lastIndexOf('.dcp-stats{')).split('}')[0]
+  assert.ok(strip.includes('background:transparent'), 'the strip carries no section tint')
+  assert.equal(strip.includes('--dcp-section-signal'), false, 'no signal colour leaks into the gaps')
+  assert.ok(strip.includes('border-top-color:var(--dcp-l1)') && strip.includes('border-bottom-color:var(--dcp-l1)'), 'the strip rules are neutral hairlines')
+  const statBackgrounds = [...CSS.matchAll(/(?:^|\s)\.dcp-stat\{([^}]*)\}/gu)].map(match => match[1]).filter(body => body.includes('background:'))
+  assert.equal(statBackgrounds.at(-1), 'background:transparent', 'blocks and gaps share one surface')
+  const stacked = CSS.slice(CSS.lastIndexOf('@container dcp (max-width:300px)'))
+  assert.ok(stacked.includes('.dcp-stat{border-right:0;margin-right:0}'), 'a stacked strip drops the stray side rail')
+  assert.ok(stacked.includes('.dcp-stat + .dcp-stat{border-top:1px solid var(--dcp-l1)}'), 'stacked blocks are separated by a hairline')
+  // The `skillset` tool is registered by lib/skills/index.js and is live, so the hint keeps naming it.
+  assert.ok(DICT.en['page.id.hint'].includes("agent's skillset tool"))
+  assert.ok(DICT.zh['page.id.hint'].includes('skillset'))
+  assert.equal(t('chip.groups', { count: 3 }), '3 Groups')
+  assert.equal(t('chip.none'), 'No Skills')
+  const data = { preset: 'custom', skillsets: ['a', 'b', 'c'].map(id => ({ id, title: id, active: true })) }
+  assert.equal(chipLabel(data, t), '3 Groups', 'the compact selector label is title case')
 })
 
 console.log(`ok - ${passed} panel UI regressions passed (no browser rendering claimed)`)
