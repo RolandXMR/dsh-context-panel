@@ -245,10 +245,14 @@ window.__ModuleLoader__.load({
         'td.truncated': 'Truncated.',
         'mcp.empty': 'No MCP servers are set up. Add one with a configuration bundle (the dsh-doc skill explains how) or in Settings.',
         'mcp.tools': '{count} tools · ~{tokens} tokens',
-        'mcp.tools.onDemand': '{count} tools · {loaded} loaded · ~{tokens} tokens',
-        'mcp.noTools': 'No tools right now.',
-        'mcp.onDemand': 'on demand',
+        'mcp.tools.onDemand': 'On demand · {count} tools · {loaded} loaded · ~{tokens} tokens',
+        'mcp.toolsList': 'Tools',
+        'mcp.tag.inContext': 'In Context',
+        'mcp.tag.onDemand': 'On Demand',
+        'mcp.tag.restricted': 'Restricted',
+        'mcp.noTools': 'No tools',
         'mcp.tools.loading': 'Reading server tools…',
+        'mcp.catalogUnavailable': 'Tool names are unavailable outside the MCP manager.',
         'mcp.tools.truncated': 'Showing the first {count} tools.',
         'mcp.refresh': 'Refresh',
         'mcp.statusUnknown': 'Live status is not available here; the status shown is inferred from the registered tools.',
@@ -266,23 +270,7 @@ window.__ModuleLoader__.load({
         'mcp.reason.load': 'The MCP client plugin failed to start.',
         'mcp.reason.cleanup': 'Cleanup after the server stopped did not finish.',
         'mcp.attempt': 'attempt {attempt} of {max}',
-        'mcp.definedIn': 'Set up in',
-        'mcp.in.profile': 'Your profile settings ({file})',
-        'mcp.in.bundle': 'The {title} bundle',
-        'mcp.in.settings': 'MCP server settings',
-        'mcp.in.plugin': 'A plugin, while it runs',
-        'mcp.in.removed': 'Removed; cleanup pending',
-        'mcp.in.unknown': 'Unknown',
-        'mcp.transport': 'Transport',
-        'mcp.endpoint': 'Endpoint',
-        'mcp.command': 'Command',
-        'mcp.headers': 'Headers',
-        'mcp.env': 'Environment',
-        'mcp.hiddenValues': 'values hidden',
-        'mcp.connected': 'Connected',
-        'mcp.nextRetry': 'Next attempt',
         'mcp.error': 'Last error',
-        'mcp.toolsHead': 'Tools',
         'mcp.turnOn': 'Turn {name} on',
         'mcp.turnOff': 'Turn {name} off',
         'mcp.restart': 'Restart',
@@ -295,20 +283,16 @@ window.__ModuleLoader__.load({
         'mcp.login.failed': 'Login did not finish. Try Login again.',
         'mcp.login.authError': 'Authentication was rejected. Restart reuses the same credential; use Login or update the server’s credential.',
         'mcp.login.no-oauth': 'This server does not advertise a supported OAuth login. Configure its token or API key instead.',
-        'mcp.login.no-editor': 'Login cannot update this server’s configuration in this profile.',
         'mcp.login.no-callback': 'Login needs this GUI’s HTTPS or loopback HTTP callback.',
         'mcp.login.no-credentials': 'Login needs a writable DSH credential store.',
         'mcp.login.no-sdk': 'The installed MCP SDK does not provide OAuth login.',
         'mcp.login.network': 'OAuth discovery failed. Check the endpoint, then refresh this view.',
         'mcp.login.checking': 'Checking OAuth login support…',
-        'mcp.login.scope': 'Login authorizes this profile, stores tokens on the Host, and updates only this server’s Authorization header.',
         'mcp.busy.enable': 'Turning on…',
         'mcp.busy.disable': 'Turning off…',
         'mcp.saved.restart': 'Saved. It takes effect the next time DSH starts.',
         'mcp.login.off': 'Turn this server on before logging in.',
-        'mcp.offHint': 'Off: this server is not running and adds no tools.',
         'mcp.credHint': 'The server is waiting for credentials it references. Add them, then restart, or use Login where supported.',
-        'mcp.note.plugin': 'A plugin adds this server while it runs. To turn the server off, turn off that plugin in Plugins.',
         'mcp.note.preset': 'This server comes from an agent preset or is defined more than once, so it cannot be switched here.',
         'mcp.note.protected': 'This server cannot be switched off here.',
         'mcp.note.no-manager': 'Plugin management is not available in this profile, so this server cannot be switched here.',
@@ -534,10 +518,14 @@ window.__ModuleLoader__.load({
         'td.truncated': '已截断。',
         'mcp.empty': '还没有设置 MCP 服务器。可以用配置包添加（dsh-doc 技能有说明），或在设置中添加。',
         'mcp.tools': '{count} 个工具 · 约 {tokens} tokens',
-        'mcp.tools.onDemand': '{count} 个工具 · 已加载 {loaded} 个 · 约 {tokens} tokens',
-        'mcp.noTools': '目前没有工具。',
-        'mcp.onDemand': '按需加载',
+        'mcp.tools.onDemand': '按需加载 · {count} 个工具 · 已加载 {loaded} 个 · 约 {tokens} tokens',
+        'mcp.toolsList': '工具',
+        'mcp.tag.inContext': '上下文内',
+        'mcp.tag.onDemand': '按需加载',
+        'mcp.tag.restricted': '受限',
+        'mcp.noTools': '暂无工具',
         'mcp.tools.loading': '正在读取服务器工具…',
+        'mcp.catalogUnavailable': '非 MCP manager 管理的服务器无法读取工具名称。',
         'mcp.tools.truncated': '仅显示前 {count} 个工具。',
         'mcp.refresh': '刷新',
         'mcp.statusUnknown': '此处无法读取实时状态；显示的状态是根据已注册的工具推断的。',
@@ -555,23 +543,7 @@ window.__ModuleLoader__.load({
         'mcp.reason.load': 'MCP 客户端插件启动失败。',
         'mcp.reason.cleanup': '服务器停止后的清理没有完成。',
         'mcp.attempt': '第 {attempt}/{max} 次尝试',
-        'mcp.definedIn': '设置位置',
-        'mcp.in.profile': '你的配置档设置（{file}）',
-        'mcp.in.bundle': '{title} 配置包',
-        'mcp.in.settings': 'MCP 服务器设置',
-        'mcp.in.plugin': '某个插件在运行时添加',
-        'mcp.in.removed': '已移除，等待清理',
-        'mcp.in.unknown': '未知',
-        'mcp.transport': '传输方式',
-        'mcp.endpoint': '地址',
-        'mcp.command': '命令',
-        'mcp.headers': '请求头',
-        'mcp.env': '环境变量',
-        'mcp.hiddenValues': '值已隐藏',
-        'mcp.connected': '连接时间',
-        'mcp.nextRetry': '下次尝试',
         'mcp.error': '最近错误',
-        'mcp.toolsHead': '工具',
         'mcp.turnOn': '开启 {name}',
         'mcp.turnOff': '关闭 {name}',
         'mcp.restart': '重启',
@@ -584,20 +556,16 @@ window.__ModuleLoader__.load({
         'mcp.login.failed': '登录未完成，请重新登录。',
         'mcp.login.authError': '身份验证被拒绝。重启会沿用原凭据；请登录或更新这个服务器的凭据。',
         'mcp.login.no-oauth': '这个服务器未提供受支持的 OAuth 登录，请设置它的 token 或 API key。',
-        'mcp.login.no-editor': '此配置档无法更新这个服务器的配置，因此无法登录。',
         'mcp.login.no-callback': '登录需要当前 GUI 的 HTTPS 或本机 HTTP 回调地址。',
         'mcp.login.no-credentials': '登录需要可写的 DSH 凭据存储。',
         'mcp.login.no-sdk': '当前 MCP SDK 未提供 OAuth 登录。',
         'mcp.login.network': 'OAuth 发现失败，请检查服务器地址后刷新此视图。',
         'mcp.login.checking': '正在检查 OAuth 登录支持…',
-        'mcp.login.scope': '登录授权对整个配置档生效；token 只存于 Host，只更新这个服务器的 Authorization 请求头。',
         'mcp.busy.enable': '开启中…',
         'mcp.busy.disable': '关闭中…',
         'mcp.saved.restart': '已保存，下次启动 DSH 时生效。',
         'mcp.login.off': '请先开启这个服务器，再登录。',
-        'mcp.offHint': '已关闭：这个服务器没有运行，不提供任何工具。',
         'mcp.credHint': '服务器在等待它引用的凭据。添加凭据后重启，或在支持时使用登录。',
-        'mcp.note.plugin': '这个服务器由某个插件在运行时添加。要关闭它，请在插件页关闭那个插件。',
         'mcp.note.preset': '这个服务器来自智能体预设，或被定义了不止一次，因此无法在这里开关。',
         'mcp.note.protected': '这个服务器无法在这里关闭。',
         'mcp.note.no-manager': '此配置档不支持插件管理，因此无法在这里开关这个服务器。',
@@ -1023,11 +991,13 @@ window.__ModuleLoader__.load({
 .dcp-stackwrap{display:flex;flex-direction:column;gap:6px}
 .dcp-stack{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--dcp-l1);gap:2px}
 .dcp-stack>span{display:block;height:100%;min-width:3px;transition:width .25s ease}
-/* The cost chart uses one hue plus neutral shades: two greens in one legend are a trap. */
+/* Source buckets pair the tools teal with the MCP blue and softened neutrals,
+   so the strip stays distinct without two heavy charcoal segments. */
 .dcp-stack>span,.dcp-legend-item>i{background:var(--dcp-series,var(--dcp-ink-3))}
-:where(.dcp-stack>span,.dcp-legend-item>i)[data-kind="plugin"]{--dcp-series:var(--dcp-card-ink)}
-:where(.dcp-stack>span,.dcp-legend-item>i)[data-kind="mcp"]{--dcp-series:color-mix(in srgb,var(--dcp-ink-3) 70%,var(--dcp-ink))}
-:where(.dcp-stack>span,.dcp-legend-item>i)[data-kind="other"]{--dcp-series:color-mix(in srgb,var(--dcp-ink-3) 40%,var(--dcp-base))}
+:where(.dcp-stack>span,.dcp-legend-item>i)[data-kind="builtin"]{--dcp-series:color-mix(in srgb,var(--dcp-ink-3) 78%,var(--dcp-base))}
+:where(.dcp-stack>span,.dcp-legend-item>i)[data-kind="plugin"]{--dcp-series:var(--dcp-section-signal)}
+:where(.dcp-stack>span,.dcp-legend-item>i)[data-kind="mcp"]{--dcp-series:var(--dcp-signal-mcp)}
+:where(.dcp-stack>span,.dcp-legend-item>i)[data-kind="other"]{--dcp-series:color-mix(in srgb,var(--dcp-ink-3) 42%,var(--dcp-base))}
 .dcp-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px}
 .dcp-legend-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .dcp-legend-item i{display:inline-block;width:8px;height:8px;border-radius:2px}
@@ -1049,14 +1019,29 @@ window.__ModuleLoader__.load({
 .dcp-status-dot[data-tone="warn"]{background:var(--dcp-warn)}
 .dcp-status-dot[data-tone="error"]{background:var(--dcp-danger);border-radius:2px}
 .dcp-mcp-view{display:flex;flex-direction:column;gap:10px}
-.dcp-mcp .dcp-mcp-body{border-top:1px solid var(--dcp-l1);padding-top:10px}
-.dcp-mcp-tools{max-height:300px}
-.dcp-mcp-connect{padding:3px 10px;flex:none}
-.dcp-mcp-actions{display:flex;gap:8px;flex-wrap:wrap}
-.dcp-mcp-msg{padding:0 12px 10px}
-.dcp-mcp[data-off="true"] .dcp-group-title .dcp-mono{opacity:.6}
+/* MCP card: header controls, then the two tool groups. */
+.dcp-mcp .dcp-mcp-body{border-top:1px solid var(--dcp-l1);padding:14px 16px 16px;gap:14px}
+.dcp-mcp .dcp-group-row{min-height:54px;gap:8px;padding:4px 12px 4px 8px;justify-content:flex-end}
 .dcp-mcp .dcp-group-title{flex-wrap:wrap;gap:8px}
-.dcp-mcp .dcp-group-title>span:first-child{flex:0 1 auto;min-width:3ch}
+.dcp-mcp .dcp-group-title>span:first-child{flex:0 1 auto;min-width:3ch;font-size:14px}
+.dcp-mcp .dcp-group-sub{margin-top:3px}
+.dcp-mcp .dcp-status-dot{margin:0 3px}
+.dcp-mcp[data-off="true"] .dcp-group-title .dcp-mono{opacity:.6}
+.dcp-mcp-connect{padding:3px 10px;flex:none}
+.dcp-mcp-msg{padding:0 12px 10px}
+.dcp-mcp-notes{display:flex;flex-direction:column;gap:5px;font-size:12px;line-height:18px}
+.dcp-mcp-notes:empty{display:none}
+.dcp-mcp-section{display:flex;flex-direction:column;gap:8px;min-width:0}
+.dcp-mcp-section+.dcp-mcp-section{margin-top:2px}
+.dcp-mcp-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.dcp-mcp-note{font-size:12px;line-height:18px;color:var(--dcp-ink-3);text-wrap:pretty}
+.dcp-mcp-tool-list{list-style:none;margin:0;padding:0;border:1px solid var(--dcp-l1);border-radius:8px;background:color-mix(in srgb,var(--dcp-surface) 55%,transparent);overflow:hidden;max-height:340px;overflow-y:auto}
+.dcp-mcp-tool{display:flex;flex-direction:column;gap:3px;padding:8px 12px;min-width:0}
+.dcp-mcp-tool+.dcp-mcp-tool{border-top:1px solid var(--dcp-l1)}
+.dcp-mcp-tool-head{display:flex;align-items:center;gap:8px;min-width:0}
+.dcp-mcp-tool-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:18px;font-weight:600;color:var(--dcp-ink)}
+.dcp-mcp-tool-tokens{flex:none;font-size:11px;line-height:16px;color:var(--dcp-ink-3);font-variant-numeric:tabular-nums}
+.dcp-mcp-tool-desc{margin:0;font-size:12px;line-height:18px;color:var(--dcp-ink-2);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-wrap:pretty}
 .dcp-connectors-view{display:flex;flex-direction:column;gap:10px}
 .dcp-connector .dcp-group-row{min-height:52px;gap:8px;padding:4px 12px 4px 8px}
 .dcp-connector .dcp-group-title{flex-wrap:wrap;gap:6px}
@@ -1077,10 +1062,6 @@ window.__ModuleLoader__.load({
 .dcp-nav-item[aria-current="true"] .dcp-nav-title{font-weight:600}
 .dcp-nav-item[aria-current="true"] .dcp-group-glyph{background:var(--dcp-base);color:var(--dcp-sel-ink)}
 .dcp-card-title>.dcp-item-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dcp-mcp .dcp-group-row{min-height:52px;gap:8px;padding:4px 12px 4px 8px}
-.dcp-mcp .dcp-group-title>.dcp-mono{font-size:14px}
-.dcp-mcp .dcp-group-sub{margin-top:3px}
-.dcp-mcp .dcp-status-dot{margin:0 3px}
 .dcp-notice{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:18px;padding:2px 7px;border-radius:5px;background:color-mix(in srgb,var(--dcp-tone) 10%,var(--dcp-layer));color:var(--dcp-ink-2)}
 .dcp-notice>.dcp-icon{color:color-mix(in srgb,var(--dcp-tone) 75%,var(--dcp-ink))}
 .dcp-sidebar-icon{display:inline-flex;color:inherit}
@@ -1365,13 +1346,14 @@ window.__ModuleLoader__.load({
 
     // ---- small components ------------------------------------------------------
 
-    function Switch({ checked, onChange, disabled, label, busy }) {
+    function Switch({ checked, onChange, disabled, label, busy, title }) {
       return h('button', {
         type: 'button',
         role: 'switch',
         className: 'dcp-switch',
         'aria-checked': checked ? 'true' : 'false',
         'aria-label': label,
+        title,
         'aria-busy': busy ? 'true' : undefined,
         disabled,
         onClick: () => onChange(!checked),
@@ -1886,20 +1868,6 @@ window.__ModuleLoader__.load({
     function shortId(id) {
       return typeof id === 'string' && id.length > 14 ? `${id.replace(/^session-/u, '').slice(0, 8)}…` : String(id ?? '')
     }
-    function whenText(ms, t) {
-      if (typeof ms !== 'number') return ''
-      try {
-        const diff = Math.round((ms - Date.now()) / 1000)
-        const rtf = new Intl.RelativeTimeFormat(t('lang'), { numeric: 'auto' })
-        const abs = Math.abs(diff)
-        if (abs < 60) return rtf.format(diff, 'second')
-        if (abs < 3600) return rtf.format(Math.round(diff / 60), 'minute')
-        if (abs < 86400) return rtf.format(Math.round(diff / 3600), 'hour')
-        return rtf.format(Math.round(diff / 86400), 'day')
-      } catch {
-        return new Date(ms).toLocaleString()
-      }
-    }
 
     /** POST a route once per change of `deps`; returns { data, error, reload, loading }. */
     function useRoute(route, body, deps, enabled = true) {
@@ -2146,39 +2114,73 @@ window.__ModuleLoader__.load({
       return entry !== undefined && entry.connectedAt === server.status?.connectedAt ? entry : undefined
     }
 
+    function mcpRawName(tool) {
+      return tool.raw ?? tool.name
+    }
+
+    /** DSH injects a loader for an on-demand server; an eager server's own load_tools is just a tool. */
+    function mcpModeOf(server) {
+      if (server.toolLoading === 'on-demand' || server.toolLoading === 'eager') return server.toolLoading
+      if (server.tools.some(tool => mcpRawName(tool) === 'load_tools' && tool.name === `mcp__${server.name}__load_tools`)) return 'on-demand'
+      return Number(server.status?.toolCount) > server.tools.length ? 'on-demand' : 'eager'
+    }
+
+    /** One server's tools as the card groups them: the on-demand loader is injected, not one of the server's own loaded tools. */
+    function mcpToolsOf(server) {
+      const mode = mcpModeOf(server)
+      const injected = server.tools.filter(tool => !tool.hidden)
+      const hidden = server.tools.filter(tool => tool.hidden)
+      const loader = mode === 'on-demand' ? injected.find(tool => mcpRawName(tool) === 'load_tools' && tool.name === `mcp__${server.name}__load_tools`) : undefined
+      return { mode, injected, hidden, loader, loaded: injected.filter(tool => tool !== loader) }
+    }
+
     function McpServerCard({ server, t, open, onToggle, busy, failure, notice, loginUrl, onAction, catalog, catalogBusy }) {
       // While a connect or turn-on is in flight, show it as connecting rather than the stale state.
       const status = busy === 'restart' || busy === 'enable' ? { state: 'connecting' } : server.status ?? { state: 'unknown' }
       const control = server.control ?? { enabled: true, toggle: false, connect: false }
-      const loadedRaw = new Set(server.tools.map(tool => tool.raw ?? tool.name))
-      const discovered = (catalog?.names ?? []).filter(name => !loadedRaw.has(name)).map(raw => ({ name: `mcp__${server.name}__${raw}`, raw, onDemand: true }))
-      const shownTools = [...server.tools, ...discovered]
-      const visible = shownTools.filter(tool => !tool.hidden)
-      const loadedCount = server.tools.length
-      const toolCount = Math.max(visible.length, Number(status.toolCount) || 0)
+      const { mode, injected, hidden, loader, loaded } = mcpToolsOf(server)
+      const loadedRaw = new Set(loaded.map(mcpRawName))
+      const hiddenRaw = new Set(hidden.map(mcpRawName))
+      const catalogNames = catalog?.names ?? []
+      const serverCatalogNames = mode === 'on-demand' ? catalogNames.filter(raw => raw !== 'load_tools') : []
+      const containedRaw = new Set([...loadedRaw, ...hiddenRaw, ...serverCatalogNames])
+      const containedCount = Math.max(containedRaw.size, Number(status.toolCount) || 0)
+      const toLoad = [...containedRaw].filter(raw => !loadedRaw.has(raw) && !hiddenRaw.has(raw))
+      const toLoadCount = mode === 'on-demand' ? Math.max(toLoad.length, containedCount - loaded.length - hidden.length) : 0
       const statusText = [t(`mcp.s.${status.state}`) || status.state]
       if (status.state === 'reconnecting' && typeof status.attempt === 'number') statusText.push(t('mcp.attempt', { attempt: status.attempt, max: status.maxAttempts ?? '?' }))
-      const facts = []
-      const fact = (key, label, ...value) => facts.push(h('dt', { key: `${key}:t` }, label), h('dd', { key: `${key}:d` }, ...value))
-      const where = server.definedIn ?? { kind: 'unknown' }
-      fact('in', t('mcp.definedIn'), where.kind === 'profile' ? t('mcp.in.profile', { file: where.file ?? 'cordis.patch.yml' })
-        : where.kind === 'bundle' ? t('mcp.in.bundle', { title: pickTitle(where.origin?.title, t) || where.origin?.package?.name || '?' })
-          : t(`mcp.in.${where.kind}`))
-      if (server.transport) fact('transport', t('mcp.transport'), h('span', { className: 'dcp-mono' }, server.transport))
-      if (server.url) fact('url', t('mcp.endpoint'), h('span', { className: 'dcp-mono' }, server.url))
-      if (server.command) fact('cmd', t('mcp.command'), h('span', { className: 'dcp-mono' }, [server.command, ...(server.args ?? [])].join(' ')))
-      if (server.headers?.length > 0) fact('headers', t('mcp.headers'), h('span', { className: 'dcp-mono' }, server.headers.join(', ')), h('span', { className: 'dcp-faint' }, ` (${t('mcp.hiddenValues')})`))
-      if (server.env?.length > 0) fact('env', t('mcp.env'), h('span', { className: 'dcp-mono' }, server.env.join(', ')), h('span', { className: 'dcp-faint' }, ` (${t('mcp.hiddenValues')})`))
-      if (status.connectedAt) fact('at', t('mcp.connected'), whenText(status.connectedAt, t))
-      if (status.nextRetryAtMs) fact('retry', t('mcp.nextRetry'), whenText(status.nextRetryAtMs, t))
       const reason = status.reason ? t(`mcp.reason.${status.reason}`) : ''
 
-      // Restart is offered in the row whenever the server should be running but is not connected.
+      // Restart stays beside Login and the switch, not buried in the expanded body.
       const canConnect = control.connect && busy === undefined
-      const rowConnect = canConnect && status.state !== 'connected' && status.state !== 'connecting'
       const connectButton = (extra) => h('button', {
         type: 'button', className: `dcp-btn${extra ?? ''}`, disabled: !canConnect || server.auth?.phase === 'pending', onClick: () => onAction(server.name, 'restart'),
       }, t('mcp.restart'))
+      const toolItem = item => h('li', { key: item.key, className: 'dcp-mcp-tool' },
+        h('div', { className: 'dcp-mcp-tool-head' },
+          h('span', { className: 'dcp-mcp-tool-name dcp-mono', title: item.raw }, item.raw),
+          h('span', { className: 'dcp-tag' }, item.tag),
+          item.tokens === undefined ? null : h('span', { className: 'dcp-mcp-tool-tokens' }, `~${formatTokens(item.tokens)}`)),
+        item.description ? h('p', { className: 'dcp-mcp-tool-desc' }, item.description) : null)
+      const rows = [
+        ...injected.map(tool => ({
+          key: tool.name,
+          raw: mcpRawName(tool),
+          tag: mode === 'on-demand' && tool !== loader ? t('mcp.tag.onDemand') : t('mcp.tag.inContext'),
+          description: tool === loader ? undefined : tool.description,
+          tokens: tool.tokens,
+        })),
+        ...toLoad.map(raw => ({ key: `load:${raw}`, raw, tag: t('mcp.tag.onDemand') })),
+        ...hidden.map(tool => ({ key: tool.name, raw: mcpRawName(tool), tag: t('mcp.tag.restricted'), description: tool.description, tokens: tool.tokens })),
+      ]
+      const showTools = rows.length > 0 || toLoadCount > 0 || catalogBusy || Boolean(catalog?.error)
+      const authNote = server.auth?.note && server.auth.note !== 'no-editor' ? server.auth.note : undefined
+      const controlNote = control.note && control.note !== 'plugin' ? control.note : undefined
+      const switchTitle = !control.toggle && controlNote ? t(`mcp.note.${controlNote}`) : undefined
+      const showBody = showTools
+        || (control.enabled && Boolean(reason || status.lastError))
+        || /401|invalid_token|unauthori[sz]ed|authorization/iu.test(status.lastError ?? '')
+        || Boolean(authNote) || status.state === 'waiting-credentials' || Boolean(status.derived) || Boolean(controlNote)
 
       return h('div', { className: 'dcp-group dcp-mcp', 'data-tone': statusTone(status.state), 'data-active': status.state === 'connected' ? 'true' : 'false', 'data-off': control.enabled ? 'false' : 'true' },
         h('div', { className: 'dcp-group-row' },
@@ -2188,48 +2190,45 @@ window.__ModuleLoader__.load({
             h('span', { className: 'dcp-group-text' },
               h('span', { className: 'dcp-group-title' }, h('span', { className: 'dcp-mono' }, server.name), h('span', { className: 'dcp-tag', 'data-tone': statusTone(status.state) }, statusText.join(' · '))),
               h('span', { className: 'dcp-group-sub' }, busy !== undefined ? t(`mcp.busy.${busy}`)
-                : toolCount > loadedCount ? t('mcp.tools.onDemand', { count: toolCount, loaded: loadedCount, tokens: formatTokens(server.tokens) })
-                  : visible.length > 0 ? t('mcp.tools', { count: visible.length, tokens: formatTokens(server.tokens) }) : t('mcp.noTools')))),
+                : mode === 'on-demand' && containedCount > 0 ? t('mcp.tools.onDemand', { count: containedCount, loaded: loaded.length, tokens: formatTokens(server.tokens) })
+                  : injected.length > 0 ? t('mcp.tools', { count: Math.max(containedCount, injected.length), tokens: formatTokens(server.tokens) }) : t('mcp.noTools')))),
           server.auth?.available ? h('button', {
             type: 'button', className: 'dcp-btn dcp-mcp-connect',
             disabled: busy !== undefined,
             onClick: () => onAction(server.name, 'login'),
           }, t('mcp.login')) : null,
-          rowConnect ? connectButton(' dcp-mcp-connect') : null,
-          control.toggle ? h(Switch, {
+          control.connect ? connectButton(' dcp-mcp-connect') : null,
+          h(Switch, {
             checked: control.enabled,
             busy: busy === 'enable' || busy === 'disable',
-            disabled: busy !== undefined,
+            disabled: busy !== undefined || !control.toggle,
             label: t(control.enabled ? 'mcp.turnOff' : 'mcp.turnOn', { name: server.name }),
+            title: switchTitle,
             onChange: on => onAction(server.name, on ? 'enable' : 'disable'),
-          }) : null),
+          })),
         failure ? h('div', { className: 'dcp-mcp-msg' }, h(Callout, { tone: 'error' }, failure)) : null,
         notice ? h('div', { className: 'dcp-mcp-msg' }, h(Callout, { tone: 'info' }, notice)) : null,
         loginUrl && !['success', 'failed'].includes(server.auth?.phase) ? h('div', { className: 'dcp-mcp-msg' },
           h('a', { className: 'dcp-btn', href: loginUrl, target: '_blank', rel: 'noopener noreferrer' }, t('mcp.login.open'))) : null,
         server.auth?.phase && server.auth.phase !== 'idle' ? h('div', { className: 'dcp-mcp-msg' },
           h(Callout, { tone: server.auth.phase === 'failed' ? 'error' : server.auth.phase === 'success' ? 'ok' : 'info' }, t(`mcp.login.${server.auth.phase}`))) : null,
-        open ? h('div', { className: 'dcp-detail dcp-mcp-body' },
-          !control.enabled ? h('div', { className: 'dcp-muted' }, t('mcp.offHint')) : null,
+        open && showBody ? h('div', { className: 'dcp-detail dcp-mcp-body' },
           control.enabled && (reason || status.lastError) ? h(Callout, { tone: statusTone(status.state) === 'error' ? 'error' : 'warn' },
             reason ? h('div', null, reason) : null,
             status.lastError ? h('div', null, h('strong', null, `${t('mcp.error')}: `), h('span', { className: 'dcp-mono' }, status.lastError)) : null) : null,
           /401|invalid_token|unauthori[sz]ed|authorization/iu.test(status.lastError ?? '') ? h(Callout, { tone: 'warn' }, t('mcp.login.authError')) : null,
-          server.auth?.note ? h('div', { className: 'dcp-muted' }, t(`mcp.login.${server.auth.note}`)) : null,
-          server.auth?.available ? h('div', { className: 'dcp-faint' }, t('mcp.login.scope')) : null,
-          status.state === 'waiting-credentials' ? h('div', { className: 'dcp-muted' }, t('mcp.credHint')) : null,
-          status.derived ? h('div', { className: 'dcp-faint' }, t('mcp.statusUnknown')) : null,
-          h('dl', { className: 'dcp-facts' }, ...facts),
-          control.connect && status.state === 'connected' ? h('div', { className: 'dcp-mcp-actions' }, connectButton()) : null,
-          control.note ? h('div', { className: 'dcp-faint' }, t(`mcp.note.${control.note}`)) : null,
-          catalogBusy ? h('div', { className: 'dcp-faint' }, t('mcp.tools.loading')) : null,
-          catalog?.error ? h(Callout, { tone: 'error' }, catalog.error) : null,
-          shownTools.length > 0 ? h('div', { className: 'dcp-field' },
-            h('div', { className: 'dcp-label' }, t('mcp.toolsHead')),
-            h('ul', { className: 'dcp-preview dcp-mcp-tools' }, shownTools.map(tool => h('li', {
-              key: tool.name, className: 'dcp-skill', 'data-hidden': tool.hidden ? 'true' : 'false', title: tool.description,
-            }, h('span', { className: 'dcp-skill-name dcp-mono' }, tool.raw ?? tool.name), h('span', { className: 'dcp-skill-tokens' }, tool.onDemand ? t('mcp.onDemand') : `~${formatTokens(tool.tokens)}`)))),
-            catalog?.truncated ? h('div', { className: 'dcp-faint' }, t('mcp.tools.truncated', { count: shownTools.length })) : null) : null) : null)
+          h('div', { className: 'dcp-mcp-notes' },
+            authNote ? h('div', { className: 'dcp-muted' }, t(`mcp.login.${authNote}`)) : null,
+            status.state === 'waiting-credentials' ? h('div', { className: 'dcp-muted' }, t('mcp.credHint')) : null,
+            status.derived ? h('div', { className: 'dcp-faint' }, t('mcp.statusUnknown')) : null,
+            controlNote ? h('div', { className: 'dcp-faint' }, t(`mcp.note.${controlNote}`)) : null),
+          showTools ? h('section', { className: 'dcp-mcp-section' },
+            h('div', { className: 'dcp-mcp-section-head' }, h('span', { className: 'dcp-label' }, t('mcp.toolsList'))),
+            catalogBusy ? h('div', { className: 'dcp-mcp-note' }, t('mcp.tools.loading')) : null,
+            catalog?.error ? h(Callout, { tone: 'error' }, catalog.error) : null,
+            !catalogBusy && !catalog?.error && toLoad.length === 0 && toLoadCount > 0 && server.via !== 'manager' ? h('div', { className: 'dcp-mcp-note' }, t('mcp.catalogUnavailable')) : null,
+            rows.length > 0 ? h('ul', { className: 'dcp-mcp-tool-list' }, ...rows.map(toolItem)) : null,
+            catalog?.truncated ? h('div', { className: 'dcp-mcp-note' }, t('mcp.tools.truncated', { count: containedCount })) : null) : null) : null)
     }
 
     function McpView({ t, sessionId }) {
@@ -2258,10 +2257,12 @@ window.__ModuleLoader__.load({
         if (data === null || loading) return
         for (const server of data.servers) {
           const isOpen = open[server.name] ?? (data.servers.length <= 3)
-          const loaded = server.tools.length
+          const { mode, loaded, hidden } = mcpToolsOf(server)
           const expected = Number(server.status?.toolCount) || 0
-          // Only mcp-manager owns probe(); Loader-level servers still show their status counts.
-          if (server.via !== 'manager' || busy[server.name] !== undefined || !isOpen || server.status?.state !== 'connected' || expected <= loaded || catalogOf(catalogs, server) !== undefined || catalogRequests.current.has(server.name)) continue
+          // Only an on-demand server's tools can be contained without being known by name,
+          // and only mcp-manager owns probe(); Loader-level servers still show their status counts.
+          const known = loaded.length + hidden.length
+          if (server.via !== 'manager' || mode !== 'on-demand' || busy[server.name] !== undefined || !isOpen || server.status?.state !== 'connected' || expected <= known || catalogOf(catalogs, server) !== undefined || catalogRequests.current.has(server.name)) continue
           const connectedAt = server.status?.connectedAt
           catalogRequests.current.add(server.name)
           setCatalogBusy(state => ({ ...state, [server.name]: true }))

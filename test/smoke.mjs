@@ -797,6 +797,7 @@ await test('tools runtime: layers, hidden, sent, MCP servers', async () => {
     assert.equal(notion.name, 'notion')
     assert.equal(notion.status.state, 'connected')
     assert.equal(notion.status.toolCount, 1)
+    assert.equal(notion.toolLoading, 'eager')
     assert.equal(notion.url, 'https://mcp.example.com/mcp', 'credentials and query are dropped')
     assert.deepEqual(notion.headers, ['Authorization'], 'header values never leave the host')
     assert.equal(JSON.stringify(mcp).includes('secret'), false)
@@ -813,7 +814,7 @@ await test('MCP controls: on/off and connect through the owning service', async 
   const calls = []
   const restartFiber = { state: 2, restart: async () => { calls.push(['restart-entry']) }, config: { serverName: 'notion', transport: 'streamable-http', url: 'https://mcp.example.com/mcp', headers: { Authorization: 'bearer secret-value' } } }
   const entry = { id: 'include/panel-mcp-notion', options: { name: '@deepseek-ai/dsh-mcp-client', id: 'panel-mcp-notion', disabled: false }, get disabled() { return this.options.disabled }, fiber: restartFiber }
-  const managerConfig = { servers: { linear: { transport: 'streamable-http', url: 'https://l.example/mcp', headers: {}, enabled: false } } }
+  const managerConfig = { servers: { linear: { transport: 'streamable-http', url: 'https://l.example/mcp', headers: {}, enabled: false, toolLoading: 'on-demand' } } }
   const managerRow = { options: { name: '@deepseek-ai/dsh-mcp-manager', config: managerConfig }, fiber: {} }
   const services = {
     loader: { entries: () => [entry] },
@@ -845,6 +846,8 @@ await test('MCP controls: on/off and connect through the owning service', async 
   assert.deepEqual(by.get('notion'), { enabled: true, toggle: true, connect: true })
   assert.deepEqual(by.get('linear'), { enabled: false, toggle: true, connect: false })
   assert.deepEqual(by.get('figma'), { enabled: true, toggle: false, connect: true, note: 'plugin' })
+  assert.equal(state.servers.find(server => server.name === 'linear').toolLoading, 'on-demand', 'on-demand mode reaches the client')
+  assert.equal(state.servers.find(server => server.name === 'notion').toolLoading, 'eager')
   assert.equal(JSON.stringify(state).includes('secret'), false)
 
   assert.deepEqual(await control.run('notion', 'connect'), { ok: true, pending: false })

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Context Panel",
-    "description": "Choose what goes into an agent's context. Group skills per session, inspect every tool and MCP server, and see the official connector accounts registered with DSH. Hidden skills stay available through the skillset tool. Tools show their source, scope and request cost. MCP servers show status, setup, tools and supported controls. Connectors shows account state for integrations such as Notion and Feishu and offers connect or disconnect where the connector supports it; other account actions remain on their Plugins pages.",
+    "description": "Choose what goes into an agent's context. Group skills per session, inspect every tool and MCP server, and see the official connector accounts registered with DSH. Hidden skills stay available through the skillset tool. Tools show their source, scope and request cost. MCP servers show their loading mode, status, tools and supported controls. Connectors shows account state for integrations such as Notion and Feishu and offers connect or disconnect where the connector supports it; other account actions remain on their Plugins pages.",
     "detail": "docs/DETAIL.md"
   }
 }

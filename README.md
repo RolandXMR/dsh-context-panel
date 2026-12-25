@@ -13,7 +13,7 @@ A [DeepSeek Harness](https://github.com/deepseek-ai) plugin that shows what is i
 | **Skills → Library** | Every skill DSH can load, its source, its groups, its catalog size | Filter by source, group or text; open a skill for its package, folder, file, loader and instructions; tick the groups it belongs to |
 | **Skills → Groups** | The skill groups defined for the profile, with a live preview of what each one matches | Create, edit, delete and save groups |
 | **Tools** | Every tool the model can call, where it came from, who has it, its size per request | Read-only, with a full detail view per tool |
-| **MCP** | Every MCP server, its status, where it is set up, the tools it adds | Turn a server on or off, restart it, or log in where OAuth is supported |
+| **MCP** | Every MCP server, its loading mode and status, and the tools it injects or contains | Turn a server on or off, restart it, or log in where OAuth is supported |
 | **Connectors** | Every account registered by an official connector, including its current phase and implementation kind | Connect or disconnect where the connector offers that operation; other account actions remain on its Plugins page |
 
 The page is a left-sidebar entry plus a `main` page. Per session, the same groups are switched from a button next to the message box. The page has Skills, Tools, MCP and Connectors sections.
@@ -104,11 +104,17 @@ A row opens into its full description, a parameter table, the raw JSON schema, t
 
 ## MCP
 
-![The MCP view: three server cards with status, where they are set up, and their tools](docs/images/mcp.png)
+![The MCP view: server cards with one merged tools list](docs/images/mcp.png)
 
-Every MCP server in the profile, whether it is connected, where it is set up (this profile's `cordis.patch.yml`, a bundle, the MCP server settings, or a plugin at runtime), its transport and endpoint or command, and the tools it adds (`client.js#L1887`). Header and environment values are listed by name only; their values never leave the Host (`lib/tools/runtime.js`).
+Every MCP server in the profile appears as one card. Its header keeps the **on/off switch**, status, token summary, and available **Login** / **Restart** actions visible even when the card is collapsed. The open card contains one **Tools** list:
 
-In **1.2.0**, connection retries are labelled **Restart**, separately from **Login**. **1.2.1** fixes Desktop login opening: it opens the real authorization URL instead of an unsupported blank popup, and always offers an **Open login page** link. The screenshots above predate these controls.
+- eager tools are tagged **In Context**;
+- on an on-demand server, `load_tools` is **In Context** and the tools it can load are **On Demand**;
+- loaded tools show their description and estimated cost, while restricted tools are marked **Restricted**. Contained tool names come from the MCP manager's probe.
+
+On-demand loading follows the server's `toolLoading` setting. The loader counts as an injected tool, while the `N of M loaded` count includes only the server's real tools. When a direct Loader-entry server is outside the MCP manager, its contained count still comes from the live status but the probe cannot supply the names.
+
+In **1.2.0**, connection retries are labelled **Restart**, separately from **Login**. **1.2.1** fixes Desktop login opening: it opens the real authorization URL instead of an unsupported blank popup, and always offers an **Open login page** link. The MCP screenshot above shows the current card layout.
 
 Each card offers the controls its server supports:
 
@@ -120,7 +126,7 @@ After a restart the view follows connection status for up to 45 seconds. Login i
 
 Login uses one exact callback on the **existing** WebServer, not another GUI or listener. Callback state is random, expiring and one-use, bound to the entry, endpoint and callback authority; code exchange uses PKCE and issuer checks. Saved refresh tokens are rotated through the credential store when a known access-token expiry approaches, only while that server is still bound to the panel's dedicated reference. Background refresh never opens a browser. The original credential reference is not deleted.
 
-Login requires the installed MCP SDK's OAuth helpers, a writable credential store/config editor, and this GUI's HTTPS or loopback HTTP callback. Stdio servers, runtime-only or read-only entries, servers without advertised OAuth/DCR/S256, URLs containing credentials/query strings, pre-registered-only clients, and DPoP tokens are not supported by this login path; configure their credentials through their owning plugin or settings instead. Closing or reloading the panel plugin cancels unfinished logins. A server a plugin adds at runtime can be restarted but not switched off or logged in here; the card explains the limitation. MCP servers add tools, not skills.
+Login requires the installed MCP SDK's OAuth helpers, a writable credential store/config editor, and this GUI's HTTPS or loopback HTTP callback. Stdio servers, runtime-only or read-only entries, servers without advertised OAuth/DCR/S256, URLs containing credentials/query strings, pre-registered-only clients, and DPoP tokens are not supported by this login path; configure their credentials through their owning plugin or settings instead. Closing or reloading the panel plugin cancels unfinished logins. A server a plugin adds at runtime can be restarted but not switched off or logged in here. MCP servers add tools, not skills.
 
 ## Connectors
 
@@ -194,7 +200,7 @@ lib/skills/              runtime, sources, mask, tool (skillset), routes
 lib/tools/               runtime, origins, mcp-control, mcp-login (OAuth), routes
 docs/images/             the screenshots in this README
 docs/DETAIL.md           the same features in a shorter walkthrough
-test/smoke.mjs           15 tests over pure matching, fake registries and fake session logs
+test/smoke.mjs           18 tests over pure matching, fake registries and fake session logs
 test/mcp-login.mjs       OAuth callback, storage, capability and lifetime regressions
 test/mcp-ui.mjs          real client components and popup/API handlers against stubs
 test/panel-ui.mjs        visual semantics, source grouping and keyboard navigation

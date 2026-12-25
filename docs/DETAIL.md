@@ -94,14 +94,15 @@ Tools the session is restricted from, for example in plan mode, are listed separ
 
 ## MCP
 
-The **MCP** section lists each MCP server with:
+The **MCP** section shows each server as a card whose header keeps the **on/off switch**, status, token summary, and available Login / Restart actions visible even when collapsed. The open card contains one **Tools** list:
 
-- its status, for example connected, reconnecting, failed with the reason and last error, or needs credentials;
-- where it is set up: your profile, a bundle, the MCP settings, or a plugin;
-- its transport and endpoint or command. Header and environment values are hidden;
-- the tools it adds and their size.
+- eager tools are tagged **In Context**;
+- on an on-demand server, `load_tools` is **In Context** and the tools it can load are **On Demand**;
+- loaded tools show their description and estimated token cost; restricted tools are marked **Restricted**.
 
-Each card has an **on/off switch**, saved in your profile for every session, and a **Restart** action. Restart opens a fresh connection with the existing credential and resets retries; it does not log in.
+On-demand loading follows `toolLoading`. The loader counts as injected, but `N of M loaded` counts only the server's tools. Contained names come from the MCP manager's probe; a direct Loader entry outside the manager can show the live count without names.
+
+The **on/off switch** is saved in your profile for every session, and **Restart** opens a fresh connection with the existing credential and resets retries; it does not log in.
 
 **Login** is offered where possible: an enabled, editable Streamable HTTP server must advertise authorization-code OAuth, S256 PKCE and dynamic client registration. It opens the real authorization URL in the browser (the system browser in Desktop), with an **Open login page** link if automatic opening does nothing. It does not require a popup window handle. After the user authorizes, it stores tokens in DSH's credential store and replaces only that server's Authorization header with a dedicated credential reference. The Host owns code exchange and refresh; tokens never reach the panel or profile YAML. Authentication failures explain when to log in or replace a token instead of restarting.
 

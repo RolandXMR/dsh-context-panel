@@ -528,9 +528,10 @@ test('navigation and surfaces follow the side cards: rule tabs, expressive miner
 test('new styling remains component-scoped, portal-safe and motion-aware', () => {
   assert.ok(CSS.includes(':where(.dcp-root,.dcp-pop,.dcp-chip-btn){'))
   assert.ok(CSS.includes('.dcp-stack>span,.dcp-legend-item>i{background:'))
-  assert.ok(CSS.includes('[data-kind="plugin"]{--dcp-series:var(--dcp-card-ink)}'), 'the chart hue is the section colour')
-  assert.equal(CSS.includes('[data-kind="mcp"]{--dcp-series:color-mix(in srgb,var(--dcp-card-hue)'), false, 'a second, similar green in the legend is a trap')
-  assert.ok(CSS.includes('[data-kind="mcp"]{--dcp-series:color-mix(in srgb,var(--dcp-ink-3) 70%,var(--dcp-ink))}'), 'the other series are neutral shades')
+  assert.ok(CSS.includes('[data-kind="plugin"]{--dcp-series:var(--dcp-section-signal)}'), 'plugin tools carry the tools section hue')
+  assert.ok(CSS.includes('[data-kind="mcp"]{--dcp-series:var(--dcp-signal-mcp)}'), 'MCP tools keep the MCP section hue')
+  assert.ok(CSS.includes('[data-kind="builtin"]{--dcp-series:color-mix(in srgb,var(--dcp-ink-3) 78%,var(--dcp-base))}'), 'builtin tools use a softened neutral instead of charcoal')
+  assert.equal(CSS.includes('[data-kind="mcp"]{--dcp-series:color-mix(in srgb,var(--dcp-ink-3)'), false, 'MCP no longer falls back to a second dark neutral')
   assert.ok(CSS.includes('.dcp-page-mark{display:flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;border:1px solid color-mix(in srgb,var(--dcp-card-ink) 32%'), 'the mark follows the section it shows')
   assert.ok(CSS.includes('.dcp-page{--dcp-card-ink:color-mix(in srgb,var(--dcp-card-hue) 80%,var(--dcp-ink));'), 'every card edge is mixed from a readable variant of its hue')
   assert.ok(CSS.includes('[data-tone="info"]{--dcp-tone:var(--dcp-ink-3)}'), 'login information is a neutral note, not a state')
