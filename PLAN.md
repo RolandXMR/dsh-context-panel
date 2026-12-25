@@ -1,6 +1,6 @@
 # dsh-context-panel — plan
 
-Repo: https://github.com/RolandXMR/dsh-context-panel (empty; local checkout at `~/Desktop/dsh-context-panel`).
+Repo: https://github.com/RolandXMR/dsh-context-panel (empty; local checkout at `~/Desktop/Workspace/DSH/plugins/dsh-context-panel`).
 Status: step 1 (skills) implemented in 0.1.0. See README.md for the shipped design. Deviations from this plan:
 - Definitions use `enabled` instead of `default`.
 - The UI is plain `client.js` with no esbuild step.
