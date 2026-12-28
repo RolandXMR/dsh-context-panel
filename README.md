@@ -15,8 +15,9 @@ A [DeepSeek Harness](https://github.com/deepseek-ai) plugin that shows what is i
 | **Tools** | Every tool the model can call, where it came from, who has it, its size per request | Read-only, with a full detail view per tool |
 | **MCP** | Every MCP server, its loading mode and status, and the tools it injects or contains | Turn a server on or off, restart it, or log in where OAuth is supported |
 | **Connectors** | Every account registered by an official connector, including its current phase and implementation kind | Connect or disconnect where the connector offers that operation; other account actions remain on its Plugins page |
+| **Context side card** | A **Context** tab beside Files, Tasks and Side chat: the tools and skills this session has used, counted from its log, with how they relate to the session's current tools and skill catalog | Read-only; click a row or **Context Panel** to open that section of the panel |
 
-The page is a left-sidebar entry plus a `main` page. Per session, the same groups are switched from a button next to the message box. The page has Skills, Tools, MCP and Connectors sections.
+The page is a left-sidebar entry plus a `main` page. Per session, the same groups are switched from a button next to the message box. The page has Skills, Tools, MCP and Connectors sections. The Context side card lives in Better Sidebar's side card (and falls back to DSH's own right sidebar).
 
 ## Install in a DSH profile
 
@@ -29,7 +30,7 @@ The plugin is a normal bundle. Point the profile at a checkout or a published pa
 }
 ```
 
-`plugin_manager install_bundle <spec>` (or **Plugins → Add plugin** in the app) installs a package as a bundle of the running profile; a directory path works for a checkout. Requirements: DSH `>=0.2.2-rc.5 <0.3.0-0 || >=0.3.0-rc.3 <0.4.0-0`, Node `>=22` (`package.json`).
+`plugin_manager install_bundle <spec>` (or **Plugins → Add plugin** in the app) installs a package as a bundle of the running profile; a directory path works for a checkout. Requirements: DSH `>=0.3.0-rc.5 <0.5.0`, Node `>=22` (`package.json`).
 
 What to expect after a refresh: a **Context Panel** row in the left sidebar and a skills button in each open session's composer. The page opens on **Skills → Library**, and the skills and tools sections need an open session, because both are read through a session's agent preset and workspace; MCP servers are profile-wide.
 
@@ -47,6 +48,15 @@ What to expect after a refresh: a **Context Panel** row in the left sidebar and 
 The browser half imports nothing from `lib/`. The helpers it needs — glob matching, group membership, the `default` rule, small display formatters — are copied into `client.js#L548-L643`, with `lib/core/skillsets.js` as the reference for the matching rules. That is deliberate: `client.js` is served as one file to the browser, and an import from `lib/` would have to be bundled first. The cost is that the pattern syntax and the reserved ids exist twice; a change belongs in both copies and in `test/smoke.mjs`.
 
 The panel is written against DSH's own design tokens (`--dsw-alias-*`, `--ds-transition-duration*`) and container queries, so it follows the host theme and rescales to the width it is given (`client.js#L662`, `client.js#L1007-L1038`).
+
+## Context side card
+
+The **Context** side card is built from the same side-card kit as the Memory, Sessions and Artifacts cards (one type scale, tinted stat tiles, quiet cards, the same selected/focus/reduced-motion states). It registers as a Better Sidebar tab (`betterSidebar.registerTab`, order 37) and falls back to a tab of DSH's own right sidebar (`sidebarRightTabs` + `sidebar.right.pane.tab`) without Better Sidebar.
+
+- **Header:** a Tools / Skills switch with the number of distinct tools or skills used, a summary line that ties the counts to the Context Panel — *2 of 47 available* for tools, *2 of 22 listed* for skills — and a refresh button. It polls `/api/context-panel/usage/state` every 2.5 seconds while the tab is visible and the document is not hidden, and reloads when the window regains focus.
+- **Tiles:** clickable origin-filter tiles count the used tools or skills per source kind (Builtin / Plugin / MCP, plus Other when present; skills only when two or more kinds are used). Clicking a tile hides or shows that kind and the footer reports how many rows are hidden.
+- **Lists:** one row per used tool or skill, ranked by use count. A tool row shows its origin kind (Builtin / Plugin / MCP / Other), its source, and a *Not available now* or *Not in context* chip when the Context Panel no longer lists it; a skill row shows *Hidden now* or *Not in catalog* in the same situations. The skills footer names the active skill groups (or that every/none are on) and, when a tile hides rows, how many are hidden. Clicking a row expands its details in place (description, source, usage share, context cost, layer/groups and status); its **Open {section} in Context Panel** button, or the footer's **Context Panel** link, opens the Context Panel page at the Tools or Skills section (`pageOpener`).
+- **Counting:** the host-only `contextPanelUsage` session projection folds `tool/call` and `tool/ptc-dispatch` events as one tool call each, successful `skill` tool calls, successful `skillset` calls with `action: 'load'`, and user `/name` invocations (`user/message` with `source.kind = 'skill-invocation'`); a failed skill load never counts, and pending loads are dropped at `turn/end`. The route joins those counts with the same `tools/state` and `skills/state` handlers the page uses (briefly cached, 4 seconds) so the row chips and summary match the Context Panel.
 
 ## Visual style (1.4.0)
 
@@ -198,16 +208,19 @@ client.js                Browser half: page and composer button
 lib/core/                skillsets (matching), state (projection), agents, scope, tokens, api
 lib/skills/              runtime, sources, mask, tool (skillset), routes
 lib/tools/               runtime, origins, mcp-control, mcp-login (OAuth), routes
+lib/usage/               state (usage projection), routes behind the Context side card
 docs/images/             the screenshots in this README
 docs/DETAIL.md           the same features in a shorter walkthrough
-test/smoke.mjs           18 tests over pure matching, fake registries and fake session logs
+test/smoke.mjs           19 tests over pure matching, fake registries and fake session logs
 test/mcp-login.mjs       OAuth callback, storage, capability and lifetime regressions
 test/mcp-ui.mjs          real client components and popup/API handlers against stubs
 test/panel-ui.mjs        visual semantics, source grouping and keyboard navigation
+test/usage.mjs           usage projection fold, state schema, ranking and usage route
+test/card-ui.mjs         real Context side-card component and registration against stubs
 test/mcp-oauth-sdk.mjs   real installed SDK against an ephemeral local OAuth server
 ```
 
-`npm run check` runs `node --check` over every source file, the smoke/OAuth regressions and real-client component/handler and panel UI tests. The separate SDK integration check uses the running installation: `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" test/mcp-oauth-sdk.mjs` (requires `DSH_INSTALL_DIR`). It exercises discovery, registration, PKCE, callback exchange, credential publication and resource-preserving refresh without a real account.
+`npm run check` runs `node --check` over every source file, the smoke/OAuth regressions and real-client component/handler, panel UI, usage projection/route and Context side-card tests. The separate SDK integration check uses the running installation: `ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" test/mcp-oauth-sdk.mjs` (requires `DSH_INSTALL_DIR`). It exercises discovery, registration, PKCE, callback exchange, credential publication and resource-preserving refresh without a real account.
 
 ## Troubleshooting
 

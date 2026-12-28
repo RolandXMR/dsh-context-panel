@@ -59,6 +59,12 @@ There is no `/skills` command. A switch is written to the session log by the pan
 
 Every change is recorded in the session log, so it survives restarts and is copied into forks. A subagent follows its parent session until it changes its own groups. Turning a group on adds one updated skill list to the conversation from the next step.
 
+## Context side card
+
+A **Context** side card tab (Better Sidebar's side card, or DSH's own right sidebar) shows what the current session has used: a Tools / Skills switch with per-view counts, origin-filter tiles that hide or show one source kind at a time, and one expandable row per used tool or skill ranked by its use count (description, source, usage share, context cost, layer/groups and current availability or hidden status). The header summary ties each view to the Context Panel (`2 of 47 available`, `2 of 22 listed`), and the skills footer names the active skill groups. A row expands in place; its button or the footer's **Context Panel** link opens the Context Panel page at that section.
+
+Usage is folded from the session log into the host-only `contextPanelUsage` projection: each `tool/call` and each `tool/ptc-dispatch` is one tool call, and a successful `skill` call, a `skillset` `load` call, or a user `/name` invocation is one skill use. Failed skill loads do not count. The usage route joins the counts with the same `tools/state` and `skills/state` handlers the page uses, so the origin and availability chips on each row match the Context Panel.
+
 ## Profile
 
 The **Context Panel** entry in the left sidebar opens a page with four sections — **Skills**, **Tools**, **MCP** and **Connectors** — starting on **Skills → Library**.

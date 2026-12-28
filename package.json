@@ -46,16 +46,17 @@
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-ui-layout",
         "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
         "@deepseek-ai/dsh-client-ui-conversation"
       ]
     }
   },
   "engines": {
     "node": ">=22",
-    "dsh": ">=0.2.2-rc.5 <0.3.0-0 || >=0.3.0-rc.3 <0.4.0-0"
+    "dsh": ">=0.3.0-rc.5 <0.5.0"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-scope": ">=0.2.2-rc.5 <0.3.0-0 || >=0.3.0-rc.3 <0.4.0-0",
+    "@deepseek-ai/dsh-scope": ">=0.3.0-rc.5 <0.5.0",
     "@deepseek-ai/schemastery": "^3.18.0",
     "@modelcontextprotocol/client": ">=2.2.0 <3"
   },
@@ -71,6 +72,6 @@
     }
   },
   "scripts": {
-    "check": "node --check index.js && node --check client.js && for f in lib/*/*.js; do node --check $f || exit 1; done && node test/smoke.mjs && node test/mcp-login.mjs && node test/mcp-ui.mjs && node test/panel-ui.mjs"
+    "check": "node --check index.js && node --check client.js && for f in lib/*/*.js; do node --check $f || exit 1; done && node test/smoke.mjs && node test/mcp-login.mjs && node test/mcp-ui.mjs && node test/panel-ui.mjs && node test/usage.mjs && node test/card-ui.mjs"
   }
 }

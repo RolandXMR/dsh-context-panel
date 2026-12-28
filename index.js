@@ -8,8 +8,9 @@
  * from and its size, and the MCP servers behind them. The system prompt is
  * planned as a further section.
  *
- * Host half: Config, the per-session projection, and the skills module.
- * Browser half: `client.js` (the Context Panel page and the composer button).
+ * Host half: Config, the per-session projections, and the skills module.
+ * Browser half: `client.js` (the Context Panel page, the composer button and
+ * the Context side card).
  *
  * @module dsh-context-panel
  */
@@ -21,6 +22,8 @@ import { projectionDefinition } from './lib/core/state.js'
 import { installSkills } from './lib/skills/index.js'
 import { SourceResolver } from './lib/skills/sources.js'
 import { installTools } from './lib/tools/index.js'
+import { installUsage } from './lib/usage/index.js'
+import { usageProjectionDefinition } from './lib/usage/state.js'
 
 export const name = 'dsh-context-panel'
 export const inject = ['skills', 'sessionProjections', 'tools']
@@ -52,6 +55,7 @@ function readField(value) {
 
 export async function apply(ctx, config = {}) {
   const handle = await ctx.sessionProjections.register(projectionDefinition())
+  const usageHandle = await ctx.sessionProjections.register(usageProjectionDefinition())
   const maskingAvailable = await loadScope(ctx.logger)
 
   const listeners = new Set()
@@ -88,6 +92,11 @@ export async function apply(ctx, config = {}) {
 
   const tools = installTools(ctx, { sources })
   const connectors = installConnectors(ctx)
+  const usage = installUsage(ctx, {
+    handle: usageHandle,
+    toolsState: tools.routes['tools/state'],
+    skillsState: routes['skills/state'],
+  })
 
-  registerRoutes(ctx, { ...routes, ...tools.routes, ...connectors.routes })
+  registerRoutes(ctx, { ...routes, ...tools.routes, ...connectors.routes, ...usage.routes })
 }

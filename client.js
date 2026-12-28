@@ -117,6 +117,7 @@ window.__ModuleLoader__.load({
         'kind.connector': 'Connector',
         'kind.builtin': 'Builtin',
         'kind.other': 'Other',
+        'kind.mcp': 'MCP',
         'kind.project.hint': 'Skill folders inside the workspace {cwd}. Only sessions in this workspace see them.',
         'kind.custom.hint': 'Extra folders configured on the skill loader.',
         'kind.user.hint': 'Folders in your home directory, read in every workspace.',
@@ -299,6 +300,77 @@ window.__ModuleLoader__.load({
         'mcp.note.no-editor': 'MCP settings cannot be edited in this profile, so this server cannot be switched here.',
         'mcp.note.removed': 'This server was removed; DSH is still cleaning up after it.',
         'mcp.note.unknown': 'The panel cannot tell what runs this server, so it cannot control it.',
+        'card.title': 'Context',
+        'card.description': 'Tools and skills this session has used',
+        'card.view.label': 'View',
+        'card.view.tools': 'Tools',
+        'card.view.skills': 'Skills',
+        'card.refresh': 'Refresh',
+        'card.loading': 'Loading session usage…',
+        'card.noSession': 'Open a session to see its context.',
+        'card.filter.label': 'Filter by source',
+        'card.filter.hint': '{count} tools · {calls} calls',
+        'card.filter.skillsHint': '{count} skills · {calls} loads',
+        'card.filter.show': 'click to show',
+        'card.filter.hide': 'click to hide',
+        'card.filter.allHidden': 'Every source is hidden. Click a count above to show it again.',
+        'card.filter.hiddenCount': '{count} hidden',
+        'card.search.tools': 'Filter used tools',
+        'card.search.skills': 'Filter used skills',
+        'card.search.none': 'No item matches “{query}”.',
+        'card.tools.title': 'Tools used',
+        'card.skills.title': 'Skills used',
+        'card.tools.summary': '{used} of {total} available',
+        'card.tools.summaryTitle': '{used} tools called in this session, out of {total} tools available to it.',
+        'card.tools.summaryAlone.one': '{used} tool used',
+        'card.tools.summaryAlone.other': '{used} tools used',
+        'card.skills.summary': '{used} of {total} listed',
+        'card.skills.summaryTitle': '{used} skills loaded in this session, out of {total} skills its catalog lists.',
+        'card.skills.summaryAlone.one': '{used} skill used',
+        'card.skills.summaryAlone.other': '{used} skills used',
+        'card.tools.emptyTitle': 'No tools called yet',
+        'card.tools.emptyHint': 'Tool calls in this session are counted here as they happen.',
+        'card.skills.emptyTitle': 'No skills loaded yet',
+        'card.skills.emptyHint': 'Skills loaded by this session are counted here.',
+        'card.error.title': 'Could not read this session\'s context',
+        'card.error.load': 'Could not read this session\'s context: {message}',
+        'card.restricted': 'Not available now',
+        'card.outOfContext': 'Not in context',
+        'card.hiddenNow': 'Hidden now',
+        'card.notInCatalog': 'Not in catalog',
+        'card.row.aria': '{name}, used {count} times{meta}.',
+        'card.calls.one': '{count} call',
+        'card.calls.other': '{count} calls',
+        'card.loads.one': '{count} load',
+        'card.loads.other': '{count} loads',
+        'card.tokens.short': '~{tokens} tok',
+        'card.tokens.req': '~{tokens} tokens / request',
+        'card.tokens.catalog': '~{tokens} tokens in catalog',
+        'card.share.calls': '{calls} calls ({pct}% of {total})',
+        'card.share.loads': '{calls} loads ({pct}% of {total})',
+        'card.detail.source': 'Source',
+        'card.detail.usage': 'Usage',
+        'card.detail.cost': 'Context cost',
+        'card.detail.layer': 'Layer',
+        'card.detail.groups': 'Groups',
+        'card.detail.status': 'Status',
+        'card.status.available': 'Available in context',
+        'card.status.listed': 'Listed in catalog',
+        'card.status.unknown': 'Status unavailable',
+        'card.layer.profile': 'Profile',
+        'card.layer.preset': 'Agent preset',
+        'card.layer.agent': 'Session agent',
+        'card.noDescription': 'No description recorded.',
+        'card.open': 'Context Panel',
+        'card.open.section': 'Open {section} in Context Panel',
+        'card.foot.note': 'Counted from the session log',
+        'card.foot.toolsOne': '1 tool · {calls} calls',
+        'card.foot.toolsOther': '{shown} tools · {calls} calls',
+        'card.foot.skillsOne': '1 skill · {calls} loads',
+        'card.foot.skillsOther': '{shown} skills · {calls} loads',
+        'card.foot.groups': 'Groups on: {groups}',
+        'card.foot.groupsAll': 'Every skill group is on',
+        'card.foot.groupsNone': 'No skill group is on',
       },
       zh: {
         'title': '上下文面板',
@@ -390,6 +462,7 @@ window.__ModuleLoader__.load({
         'kind.connector': '连接器',
         'kind.builtin': '内置',
         'kind.other': '其他',
+        'kind.mcp': 'MCP',
         'kind.project.hint': '工作区 {cwd} 里的技能目录，只有这个工作区的会话能看到。',
         'kind.custom.hint': '在技能加载器上额外配置的目录。',
         'kind.user.hint': '主目录下的文件夹，在所有工作区都会读取。',
@@ -572,6 +645,77 @@ window.__ModuleLoader__.load({
         'mcp.note.no-editor': '此配置档无法编辑 MCP 设置，因此无法在这里开关这个服务器。',
         'mcp.note.removed': '这个服务器已被移除，DSH 仍在清理。',
         'mcp.note.unknown': '面板无法确定是什么在运行这个服务器，因此无法控制它。',
+        'card.title': '上下文',
+        'card.description': '本会话使用过的工具与技能',
+        'card.view.label': '视图',
+        'card.view.tools': '工具',
+        'card.view.skills': '技能',
+        'card.refresh': '刷新',
+        'card.loading': '正在读取本会话使用统计…',
+        'card.noSession': '打开一个会话以查看它的上下文。',
+        'card.filter.label': '按来源筛选',
+        'card.filter.hint': '{count} 个工具 · {calls} 次调用',
+        'card.filter.skillsHint': '{count} 个技能 · {calls} 次加载',
+        'card.filter.show': '点击显示',
+        'card.filter.hide': '点击隐藏',
+        'card.filter.allHidden': '所有来源都已隐藏，点击上方数字可重新显示。',
+        'card.filter.hiddenCount': '已隐藏 {count} 项',
+        'card.search.tools': '筛选已用工具',
+        'card.search.skills': '筛选已用技能',
+        'card.search.none': '没有匹配“{query}”的项目。',
+        'card.tools.title': '使用过的工具',
+        'card.skills.title': '使用过的技能',
+        'card.tools.summary': '{used}/{total} 可用',
+        'card.tools.summaryTitle': '本会话调用过 {used} 个工具，当前会话可用 {total} 个工具。',
+        'card.tools.summaryAlone.one': '已用 {used} 个工具',
+        'card.tools.summaryAlone.other': '已用 {used} 个工具',
+        'card.skills.summary': '{used}/{total} 在目录中',
+        'card.skills.summaryTitle': '本会话加载过 {used} 个技能，当前目录列出 {total} 个技能。',
+        'card.skills.summaryAlone.one': '已用 {used} 个技能',
+        'card.skills.summaryAlone.other': '已用 {used} 个技能',
+        'card.tools.emptyTitle': '还没有调用工具',
+        'card.tools.emptyHint': '本会话的工具调用会实时统计在这里。',
+        'card.skills.emptyTitle': '还没有加载技能',
+        'card.skills.emptyHint': '本会话加载过的技能会统计在这里。',
+        'card.error.title': '无法读取本会话的上下文',
+        'card.error.load': '无法读取本会话的上下文：{message}',
+        'card.restricted': '当前不可用',
+        'card.outOfContext': '不在上下文中',
+        'card.hiddenNow': '当前已隐藏',
+        'card.notInCatalog': '不在目录中',
+        'card.row.aria': '{name}，使用 {count} 次{meta}。',
+        'card.calls.one': '{count} 次调用',
+        'card.calls.other': '{count} 次调用',
+        'card.loads.one': '{count} 次加载',
+        'card.loads.other': '{count} 次加载',
+        'card.tokens.short': '~{tokens} tok',
+        'card.tokens.req': '~{tokens} tokens / 请求',
+        'card.tokens.catalog': '目录中约 {tokens} tokens',
+        'card.share.calls': '{calls} 次调用（占 {total} 次的 {pct}%）',
+        'card.share.loads': '{calls} 次加载（占 {total} 次的 {pct}%）',
+        'card.detail.source': '来源',
+        'card.detail.usage': '使用',
+        'card.detail.cost': '上下文占用',
+        'card.detail.layer': '层级',
+        'card.detail.groups': '所属分组',
+        'card.detail.status': '状态',
+        'card.status.available': '当前上下文可用',
+        'card.status.listed': '当前目录已列出',
+        'card.status.unknown': '状态未知',
+        'card.layer.profile': '全局配置',
+        'card.layer.preset': 'Agent 预设',
+        'card.layer.agent': '会话 Agent',
+        'card.noDescription': '暂无描述。',
+        'card.open': '上下文面板',
+        'card.open.section': '在上下文面板中打开{section}',
+        'card.foot.note': '统计自会话日志',
+        'card.foot.toolsOne': '1 个工具 · {calls} 次调用',
+        'card.foot.toolsOther': '{shown} 个工具 · {calls} 次调用',
+        'card.foot.skillsOne': '1 个技能 · {calls} 次加载',
+        'card.foot.skillsOther': '{shown} 个技能 · {calls} 次加载',
+        'card.foot.groups': '开启的分组：{groups}',
+        'card.foot.groupsAll': '已开启全部分组',
+        'card.foot.groupsNone': '未开启任何分组',
       },
     }
 
@@ -2958,6 +3102,832 @@ window.__ModuleLoader__.load({
       }
     }
 
+    // ---- Context side card -----------------------------------------------------------
+    //
+    // A "Context" tab beside Files, Tasks, and Side chat (in Better Sidebar's
+    // side card, or DSH's own right sidebar without it): what tools and skills
+    // this session has used, counted from its log by the contextPanelUsage
+    // projection, tied back to the Context Panel page that owns the session's
+    // tools and skill catalog.
+    //
+    // The shared side-card kit below is copied verbatim from the Memory,
+    // Sessions and Artifacts cards; kit- names are rewritten to this card's
+    // dcc- prefix, which cannot collide with the page's dcp- styles.
+    const contextCard = (() => {
+      const P = 'dcc'
+    // ==== side-card kit: begin ====================================================
+    //
+    // Shared by Artifacts (dsh-session-artifacts), Sessions (dsh-session-handoff),
+    // and Memory (dsh-session-memory): one type scale, softly tinted blocks, controls,
+    // activity timeline, and accessible selected/focus/reduced-motion states.
+    //
+    // Keep this entire marked block byte-identical in all three plugins. It is
+    // copied, not imported, so each ships one browser file without a build step
+    // and works independently. kit- names take the local prefix P at runtime.
+    //
+    // data-tone describes semantic states:
+    // accent, done, ok, warn, danger, neutral. Fine print remains compact only
+    // where geometry requires it; normal metadata is 12px and body copy 13–14px.
+
+    const KIT_CSS = `
+:where(.kit-root,.kit-float){
+  --kit-family:var(--dsw-font-family,system-ui,sans-serif);
+  --kit-mono:var(--ds-font-family-code,ui-monospace,monospace);
+  --kit-font-body:400 14px/22px var(--kit-family);
+  --kit-font-strong:600 14px/20px var(--kit-family);
+  --kit-font-small:400 13px/20px var(--kit-family);
+  --kit-font-meta:400 12px/18px var(--kit-family);
+  --kit-font-micro:400 11px/14px var(--kit-family);
+  --kit-font-eyebrow:600 12px/18px var(--kit-family);
+  --kit-ink:var(--dsw-alias-label-primary,#20242c);
+  --kit-ink-2:var(--dsw-alias-label-secondary,#525b68);
+  --kit-ink-3:color-mix(in srgb,var(--dsw-alias-label-tertiary,#737b87) 70%,var(--kit-ink-2));
+  --kit-accent:var(--dsw-alias-state-business-primary,var(--dsw-alias-brand-primary,#3b82f6));
+  --kit-done:var(--dsw-alias-state-done-primary,var(--dsw-alias-button-info-fill,#6b5cff));
+  --kit-ok:var(--dsw-alias-state-success-primary,#1f9d55);
+  --kit-warn:var(--dsw-alias-state-warn-primary,#d99a06);
+  --kit-warn-ink:var(--dsw-alias-state-warn-label,color-mix(in srgb,var(--kit-warn) 65%,var(--kit-ink)));
+  --kit-danger:var(--dsw-alias-state-error-primary,#d33);
+  --kit-l1:var(--dsw-alias-border-l1,rgba(127,127,127,.12));
+  --kit-l2:var(--dsw-alias-border-l2,rgba(127,127,127,.2));
+  --kit-base:#fff;
+  --kit-layer:var(--kit-base);
+  --kit-surface:var(--kit-base);
+  --kit-canvas:var(--kit-base);
+  --kit-interaction:var(--kit-brand,var(--kit-accent));
+  --kit-hover:color-mix(in srgb,var(--kit-interaction) 7%,var(--kit-layer));
+  --kit-selected:color-mix(in srgb,var(--kit-interaction) 12%,var(--kit-layer));
+  --kit-selected-ink:color-mix(in srgb,var(--kit-interaction) 78%,var(--kit-ink));
+  --kit-panel-shadow:none;
+  --kit-ease-out:cubic-bezier(.23,1,.32,1);
+  --kit-feedback:120ms;
+  --kit-radius:10px;--kit-control-radius:8px;--kit-gutter:16px;
+  color:var(--kit-ink);font:var(--kit-font-small);-webkit-font-smoothing:antialiased
+}
+:where(.kit-root,.kit-float) :where(*,*::before,*::after){box-sizing:border-box}
+/* Keep resets below the specificity of the individual components. */
+:where(.kit-root,.kit-float) :is(button,input,textarea){font:inherit;color:inherit}
+:where(.kit-root,.kit-float) :focus-visible{outline:2px solid var(--kit-accent);outline-offset:-2px}
+:where(.kit-root,.kit-float) [data-tone="accent"]{--kit-tone:var(--kit-accent);--kit-tone-ink:color-mix(in srgb,var(--kit-accent) 82%,var(--kit-ink))}
+:where(.kit-root,.kit-float) [data-tone="done"]{--kit-tone:var(--kit-done);--kit-tone-ink:color-mix(in srgb,var(--kit-done) 82%,var(--kit-ink))}
+:where(.kit-root,.kit-float) [data-tone="ok"]{--kit-tone:var(--kit-ok);--kit-tone-ink:color-mix(in srgb,var(--kit-ok) 82%,var(--kit-ink))}
+:where(.kit-root,.kit-float) [data-tone="warn"]{--kit-tone:var(--kit-warn);--kit-tone-ink:var(--kit-warn-ink)}
+:where(.kit-root,.kit-float) [data-tone="danger"]{--kit-tone:var(--kit-danger);--kit-tone-ink:color-mix(in srgb,var(--kit-danger) 82%,var(--kit-ink))}
+:where(.kit-root,.kit-float) [data-tone="neutral"]{--kit-tone:var(--kit-ink-3);--kit-tone-ink:var(--kit-ink-2)}
+.kit-root{flex:1;min-width:0;min-height:0;height:100%;display:flex;flex-direction:column;overflow:hidden;background:var(--kit-canvas);container-type:inline-size;container-name:kit-box}
+[data-ds-dark-theme] :where(.kit-root,.kit-float){
+  --kit-base:var(--dsw-alias-bg-base,#17181c);
+  --kit-layer:var(--dsw-alias-bg-layer-1,var(--kit-base));
+  --kit-surface:color-mix(in srgb,var(--kit-ink) 4%,var(--kit-layer))
+}
+.kit-icon{flex:none;display:block}
+.kit-mono{font-family:var(--kit-mono);font-size:12px;overflow-wrap:anywhere}
+.kit-faint{margin:0;color:var(--kit-ink-3);font:var(--kit-font-meta)}
+.kit-eyebrow{font:var(--kit-font-eyebrow);color:var(--kit-ink-2)}
+.kit-pulse{flex:none;width:5px;height:5px;border-radius:50%;background:currentColor;animation:kit-pulse 1.4s ease-in-out infinite}
+
+/* A calm, consistent toolbar; identity colour is separate from status colour. */
+.kit-header{flex:none;display:flex;align-items:center;gap:8px;height:48px;padding:0 10px 0 var(--kit-gutter);border-bottom:1px solid var(--kit-l1);background:var(--kit-layer)}
+.kit-views{flex:none;display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--kit-l1);border-radius:var(--kit-control-radius);background:var(--kit-surface)}
+.kit-views button{display:inline-flex;align-items:center;gap:5px;min-height:27px;padding:0 8px;border:0;border-radius:5px;background:transparent;color:var(--kit-ink-2);font:var(--kit-font-small);font-weight:600;white-space:nowrap;cursor:pointer;transition:background-color var(--kit-feedback) ease,color var(--kit-feedback) ease}
+@media (hover:hover) and (pointer:fine){
+  .kit-views button:not([aria-selected="true"]):hover,.kit-segment button:not([aria-pressed="true"]):hover:not(:disabled){background:var(--kit-hover);color:var(--kit-selected-ink)}
+  .kit-icon-button:hover:not(:disabled):not([data-done="true"]){background:var(--kit-hover);color:var(--kit-selected-ink)}
+  .kit-button:hover:not(:disabled){background:var(--kit-hover)}
+}
+.kit-views button[aria-selected="true"]{background:var(--kit-selected);color:var(--kit-selected-ink)}
+.kit-views button[aria-selected="true"]:focus-visible{outline-offset:1px}
+.kit-badge{min-width:18px;height:18px;padding:0 5px;border-radius:5px;background:var(--kit-hover);color:var(--kit-ink-2);font:var(--kit-font-micro);line-height:18px;text-align:center;font-variant-numeric:tabular-nums}
+.kit-views button[aria-selected="true"] .kit-badge{background:color-mix(in srgb,currentColor 16%,transparent);color:inherit}
+.kit-new-dot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--kit-accent)}
+.kit-summary{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font:var(--kit-font-meta);color:var(--kit-ink-3)}
+.kit-summary[data-tone],.kit-summary [data-tone]{color:var(--kit-tone-ink)}
+.kit-icon-button{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;border-radius:var(--kit-control-radius);background:transparent;color:var(--kit-ink-2);cursor:pointer}
+.kit-icon-button[data-done="true"]{background:color-mix(in srgb,var(--kit-ok) 10%,var(--kit-layer));color:color-mix(in srgb,var(--kit-ok) 75%,var(--kit-ink))}
+.kit-icon-button,.kit-button,.kit-segment button{transition:background-color var(--kit-feedback) ease,color var(--kit-feedback) ease,opacity var(--kit-feedback) ease,scale 110ms var(--kit-ease-out)}
+@media (prefers-reduced-motion:no-preference){
+  :is(.kit-icon-button,.kit-button):not(:disabled):active:not(:focus-visible){scale:.96}
+}
+.kit-icon-button:disabled{opacity:.4;cursor:default}
+.kit-icon-button[data-size="small"]{width:24px;height:24px;border-radius:6px}
+.kit-icon-button[data-spin="true"] svg{animation:kit-spin .8s linear infinite}
+.kit-icon-button[aria-expanded="true"]{background:var(--kit-hover);color:var(--kit-ink)}
+
+/* Compact controls share one surface and retain explicit selected states. */
+.kit-segment{flex:none;display:inline-flex;gap:2px;padding:2px;border:1px solid var(--kit-l1);border-radius:var(--kit-control-radius);background:var(--kit-surface)}
+.kit-segment button{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border:0;border-radius:5px;background:transparent;color:var(--kit-ink-2);font:var(--kit-font-meta);font-weight:600;white-space:nowrap;cursor:pointer}
+.kit-segment button[aria-pressed="true"]{background:var(--kit-selected);color:var(--kit-selected-ink)}
+.kit-segment button:disabled{opacity:.45;cursor:default}
+.kit-banner{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px var(--kit-gutter) 0;color:var(--kit-ink-3);font:var(--kit-font-meta)}
+.kit-banner[data-tone]{padding:10px 12px;border:1px solid color-mix(in srgb,var(--kit-tone) 20%,var(--kit-l1));border-radius:var(--kit-radius);background:color-mix(in srgb,var(--kit-tone) 6%,transparent);color:var(--kit-tone-ink);font:var(--kit-font-small)}
+
+/* The body scrolls; a view can instead pin its own toolbar and scroll a child. */
+.kit-body{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.kit-body[data-pinned="true"]{overflow:hidden}
+.kit-scroll{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding-bottom:20px;scrollbar-width:thin}
+.kit-scroll>*{flex:none}
+.kit-scroll>.kit-empty{flex:1}
+.kit-foot{flex:none;display:flex;align-items:center;gap:8px;min-height:42px;padding:8px var(--kit-gutter);border-top:1px solid var(--kit-l1);background:var(--kit-layer);color:var(--kit-ink-3);font:var(--kit-font-meta)}
+.kit-foot-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Empty and loading states use the same rhythm as real content. */
+.kit-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:32px 24px;text-align:center;color:var(--kit-ink-3)}
+.kit-empty p{margin:0;max-width:300px}
+.kit-empty-title{color:var(--kit-ink);font:var(--kit-font-strong)}
+.kit-empty-hint{font:var(--kit-font-meta)}
+.kit-blank{margin:0;padding:12px 14px;border:1px dashed var(--kit-l2);border-radius:var(--kit-radius);background:var(--kit-surface);color:var(--kit-ink-3)}
+.kit-skeleton{display:flex;flex-direction:column;gap:10px;padding:16px var(--kit-gutter)}
+.kit-skeleton span{height:60px;border-radius:var(--kit-radius);background:linear-gradient(90deg,var(--kit-l1),var(--kit-l2),var(--kit-l1));background-size:200% 100%;animation:kit-shimmer 1.2s ease-in-out infinite}
+.kit-button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 11px;border:1px solid var(--kit-l2);border-radius:var(--kit-control-radius);background:transparent;font-weight:500;white-space:nowrap;cursor:pointer}
+.kit-button[aria-expanded="true"]{background:var(--kit-hover)}
+.kit-button:disabled{opacity:.45;cursor:default}
+.kit-button[data-size="small"]{height:26px;padding:0 8px;font-weight:400}
+.kit-button[data-kind="primary"]{border-color:transparent;background:var(--dsw-alias-button-primary-fill,var(--kit-ink));color:var(--kit-base)}
+.kit-button[data-kind="danger"]{border-color:transparent;background:var(--kit-danger);color:#fff}
+.kit-button[data-kind="primary"]:hover:not(:disabled),.kit-button[data-kind="danger"]:hover:not(:disabled){opacity:.9}
+.kit-button[data-kind="primary"]:hover:not(:disabled){background:var(--dsw-alias-button-primary-fill,var(--kit-ink))}
+.kit-button[data-kind="danger"]:hover:not(:disabled){background:var(--kit-danger)}
+.kit-button[data-kind="warning"]{border-color:color-mix(in srgb,var(--kit-danger) 30%,transparent);color:var(--kit-danger)}
+
+/* Count tiles retain their semantic colour: a pale fill and a stronger edge. */
+.kit-tiles{flex:none;display:flex;align-items:stretch;gap:6px;padding:14px var(--kit-gutter);border-bottom:1px solid var(--kit-l1)}
+.kit-tile{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px;border:1px solid var(--kit-l2);border-radius:var(--kit-radius);background:var(--kit-layer);box-shadow:var(--kit-panel-shadow);text-align:left;cursor:pointer;transition:background-color 140ms var(--kit-ease-out),border-color 140ms var(--kit-ease-out)}
+@media (hover:hover) and (pointer:fine){
+  .kit-tile:hover{background:color-mix(in srgb,var(--kit-tone,var(--kit-ink-3)) 6%,var(--kit-layer));border-color:color-mix(in srgb,var(--kit-tone,var(--kit-ink-3)) 38%,var(--kit-layer))}
+}
+.kit-tile:active{background:var(--kit-selected)}
+.kit-tile-top{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%}
+.kit-tile-top svg{flex:none;box-sizing:content-box;padding:3px;border-radius:5px;background:color-mix(in srgb,var(--kit-tone,var(--kit-ink-3)) 14%,transparent);color:var(--kit-tone-ink,var(--kit-ink-3))}
+.kit-tile-count{min-width:0;overflow:hidden;text-overflow:ellipsis;font:600 16px/20px var(--kit-family);font-variant-numeric:tabular-nums;color:var(--kit-ink)}
+.kit-tile-label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 11.5px/16px var(--kit-family);color:var(--kit-ink-2)}
+.kit-tile[data-off="true"]{border-color:var(--kit-l2);border-style:dashed;background:transparent;box-shadow:none}
+.kit-tile[data-off="true"] svg{background:transparent;color:var(--kit-ink-3)}
+.kit-tile[data-off="true"] .kit-tile-count{color:var(--kit-ink-3)}
+.kit-tile[data-off="true"] .kit-tile-label{color:var(--kit-ink-3);text-decoration:line-through;text-decoration-color:currentColor}
+.kit-tile[data-empty="true"] .kit-tile-count{color:var(--kit-ink-3)}
+
+/* Sticky day headings, a quiet rail, readable event text and metadata. */
+.kit-day{position:sticky;top:0;z-index:1;display:flex;align-items:baseline;gap:8px;margin:0;padding:14px var(--kit-gutter) 10px;background:var(--kit-canvas);font:var(--kit-font-eyebrow);color:var(--kit-ink-2)}
+.kit-day-count{font-weight:400;font-variant-numeric:tabular-nums;color:var(--kit-ink-3)}
+.kit-timeline{list-style:none;margin:0;padding:2px var(--kit-gutter) 6px}
+.kit-timeline>li{position:relative;display:flex;gap:10px;padding:0 0 20px}
+.kit-timeline>li:not(:last-child)::before{content:'';position:absolute;left:12.5px;top:30px;bottom:5px;width:1px;background:var(--kit-l1)}
+.kit-timeline>li[data-fresh="true"]{animation:kit-drop 180ms var(--kit-ease-out) backwards}
+.kit-tl-icon{flex:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;border:1px solid color-mix(in srgb,var(--kit-tone,var(--kit-ink-3)) 20%,var(--kit-l1));background:color-mix(in srgb,var(--kit-tone,transparent) 6%,var(--kit-base));color:var(--kit-tone-ink,var(--kit-ink-3))}
+.kit-tl-main{flex:1;min-width:0;padding-top:2px}
+.kit-tl-text{color:var(--kit-ink-2);overflow-wrap:anywhere}
+.kit-tl-text::after{content:'';display:table;clear:both}
+.kit-tl-time{float:right;margin-left:10px;font:var(--kit-font-meta);line-height:20px;font-variant-numeric:tabular-nums;color:var(--kit-ink-3);white-space:nowrap}
+.kit-tl-name{font-weight:600;color:var(--kit-ink)}
+.kit-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.kit-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;height:22px;padding:0 7px;border:1px solid var(--kit-l1);border-radius:6px;background:var(--kit-surface);color:var(--kit-ink-2);font:var(--kit-font-meta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kit-chip.kit-mono{font-family:var(--kit-mono);font-size:11.5px}
+.kit-chip[data-tone]{border-color:color-mix(in srgb,var(--kit-tone) 25%,var(--kit-l1));color:var(--kit-tone-ink)}
+.kit-chip[data-fill="true"]{background:color-mix(in srgb,var(--kit-tone,var(--kit-ink-3)) 7%,transparent)}
+.kit-chip[data-dashed="true"]{border-style:dashed}
+.kit-quote{margin-top:8px;padding:4px 8px;border:1px solid var(--kit-l1);border-radius:6px;background:var(--kit-surface);color:var(--kit-ink-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+
+/* Keep labels at ordinary sidebar widths; only the tightest layout drops them. */
+@container kit-box (max-width:340px){.kit-tiles{gap:4px}.kit-tile{padding:7px 5px}.kit-tile-top{gap:4px}.kit-tile-label{font-size:11px}}
+@container kit-box (max-width:280px){.kit-tile{align-items:center}.kit-tile-top svg{padding:2px}.kit-tile-label{display:none}.kit-header{gap:5px}.kit-views button{padding-inline:6px}}
+@container kit-box (max-width:300px){.kit-header .kit-summary{display:none}}
+@media (hover:none){.kit-icon-button{min-width:30px;min-height:30px}}
+@keyframes kit-spin{to{transform:rotate(360deg)}}
+@keyframes kit-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes kit-shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@keyframes kit-rise{from{opacity:.42;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes kit-drop{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+/* Motion is decoration: every state is also written in words. */
+@media (prefers-reduced-motion: reduce){
+  :where(.kit-root,.kit-float),:where(.kit-root,.kit-float) :where(*,*::before,*::after){animation:none!important;transition:none!important}
+}
+`
+
+    /** A stylesheet written with `kit-` names, under this card's own prefix. */
+    const kitCss = text => text.replace(/\bkit-/gu, `${P}-`)
+
+    function readStored(key) {
+      try { return window.localStorage.getItem(key) } catch { return null }
+    }
+
+    function writeStored(key, value) {
+      try { window.localStorage.setItem(key, value) } catch { /* storage is off; the choice lasts this page */ }
+    }
+
+    /** The kinds of activity a reader has hidden, kept across reloads: [hidden, toggle]. */
+    function useHidden(key, kinds, initial = []) {
+      const [hidden, setHidden] = useState(() => {
+        try {
+          const stored = readStored(key)
+          const list = stored === null ? initial : JSON.parse(stored)
+          return new Set(Array.isArray(list) ? list.filter(kind => kinds.includes(kind)) : initial)
+        } catch { return new Set(initial) }
+      })
+      const toggle = useCallback(kind => setHidden((previous) => {
+        const next = new Set(previous)
+        if (next.has(kind)) next.delete(kind)
+        else next.add(kind)
+        writeStored(key, JSON.stringify([...next]))
+        return next
+      }), [key])
+      return [hidden, toggle]
+    }
+
+    function Icon({ size = 14, d, children, className, ...rest }) {
+      return h('svg', { className: `${P}-icon${className ? ` ${className}` : ''}`, width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, ...rest },
+        d ? h('path', { d }) : null, children)
+    }
+
+    /** The header's view switch, as underlined words: `views` is [{ key, label, title?, badge?, dot? }]. */
+    function ViewTabs({ views, value, onChange, label }) {
+      return h('div', { className: `${P}-views`, role: 'tablist', 'aria-label': label },
+        views.map(view => h('button', {
+          key: view.key,
+          type: 'button',
+          role: 'tab',
+          'aria-selected': value === view.key ? 'true' : 'false',
+          title: view.title,
+          onClick: () => onChange(view.key),
+        },
+        view.label,
+        view.badge ? h('span', { className: `${P}-badge` }, view.badge) : null,
+        view.dot ? h('span', { className: `${P}-new-dot`, 'aria-hidden': true }) : null)))
+    }
+
+    /** An either-or control: `options` is [{ key, label, title?, icon?, disabled? }]. */
+    function Segment({ options, value, onChange, label, title }) {
+      return h('div', { className: `${P}-segment`, role: 'group', 'aria-label': label, title },
+        options.map(option => h('button', {
+          key: option.key,
+          type: 'button',
+          'aria-pressed': value === option.key ? 'true' : 'false',
+          'aria-label': option.title,
+          disabled: option.disabled === true,
+          onClick: () => onChange(option.key),
+        }, option.icon ?? null, option.label)))
+    }
+
+    /** One kind of activity as a neutral tile: its glyph, its count, its name. A click hides or shows the kind. */
+    function Tile({ tone, icon, count, label, title, shown, onToggle }) {
+      return h('button', {
+        type: 'button',
+        className: `${P}-tile`,
+        'data-tone': tone,
+        'data-off': shown ? undefined : 'true',
+        'data-empty': count === 0 ? 'true' : undefined,
+        'aria-pressed': shown ? 'true' : 'false',
+        title,
+        onClick: onToggle,
+      },
+      h('span', { className: `${P}-tile-top` }, icon, h('span', { className: `${P}-tile-count` }, String(count))),
+      h('span', { className: `${P}-tile-label` }, label))
+    }
+
+    /** The heading over one day of a timeline, with how many rows it holds. */
+    function DayHead({ label, count }) {
+      return h('h3', { className: `${P}-day` }, label, h('span', { className: `${P}-day-count` }, String(count)))
+    }
+
+    // ==== side-card kit: end ======================================================
+      const TAB_ID = 'dsh-context-panel:context'
+      const POLL_MS = 2500
+      const VIEW_KEY = 'dsh-context-panel:card-view'
+      const HIDDEN_TOOLS_KEY = 'dsh-context-panel:tools-hidden'
+      const HIDDEN_SKILLS_KEY = 'dsh-context-panel:skills-hidden'
+      const TOOL_KINDS = ['builtin', 'plugin', 'mcp', 'other']
+      const SKILL_KINDS = ['project', 'user', 'plugin', 'connector', 'builtin', 'custom', 'other']
+      const TOOL_TONE = { builtin: 'accent', plugin: 'done', mcp: 'ok', other: 'neutral' }
+      const SKILL_TONE = { project: 'ok', custom: 'ok', plugin: 'done', connector: 'done', user: 'accent', builtin: 'accent', other: 'neutral' }
+      const ICON = {
+        tool: 'm14 6 4 4M3 21l6-6M14 3a6 6 0 0 0-7 7l-4 4 7 7 4-4a6 6 0 0 0 7-7l-4 4-7-7 4-4Z',
+        skills: 'M12 3 3 7.5 12 12l9-4.5L12 3ZM3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5',
+        builtin: 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM8 9l3 3-3 3M13 15h3',
+        plugin: 'M12 3.4 20 7.7v8.6L12 20.6 4 16.3V7.7zM4 7.7 12 12l8-4.3M12 12v8.6',
+        mcp: 'M12 2v4M8 6h8v4a4 4 0 0 1-8 0zM12 14v8M9 19h6',
+        other: 'M5 12h.01M12 12h.01M19 12h.01',
+        project: 'M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z',
+        user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20a8 8 0 0 1 16 0',
+        connector: 'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71',
+        custom: 'M12 3v18M3 12h18',
+        search: 'M11 17.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM16 16l4 4',
+        chevron: 'm6 9 6 6 6-6',
+        refresh: 'M20 11a8 8 0 1 0-2.3 6.7M20 5v6h-6',
+        arrow: 'M5 12h14m-6-6 6 6-6 6',
+      }
+
+      const toolKindOf = item => (typeof item?.kind === 'string' && Object.hasOwn(TOOL_TONE, item.kind) ? item.kind : 'other')
+      const skillKindOf = item => (typeof item?.kind === 'string' && Object.hasOwn(SKILL_TONE, item.kind) ? item.kind : 'other')
+
+      function matchesQuery(item, query, t) {
+        const needle = query.trim().toLowerCase()
+        if (needle === '') return true
+        const haystack = `${item.name}\n${item.description ?? ''}\n${originLabel(item.origin, t)}\n${(item.groups ?? []).join(' ')}`.toLowerCase()
+        return haystack.includes(needle)
+      }
+
+      /** The tab glyph: the Context Panel's stacked layers. */
+      function TabGlyph(size = 16) {
+        const s = typeof size === 'number' ? size : 16
+        return h('span', { className: `${P}-tab-glyph`, 'aria-hidden': true },
+          h('svg', { width: s, height: s, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' },
+            h('path', { d: 'M12 3 3 7.5 12 12l9-4.5L12 3Z', fill: 'currentColor', fillOpacity: 0.1 }),
+            h('path', { d: 'm3 12 9 4.5 9-4.5' }),
+            h('path', { d: 'm3 16.5 9 4.5 9-4.5', opacity: 0.55 })))
+      }
+
+      /** Poll the session's usage while the card is visible and the window is in front. */
+      function useUsage(sessionId, visible) {
+        // The snapshot is tagged with the session it belongs to, so switching
+        // sessions never shows the previous session's tools for a frame.
+        const [snapshot, setSnapshot] = useState(null)
+        const alive = useRef(true)
+        const target = useRef(sessionId)
+        target.current = sessionId
+        const sequence = useRef(0)
+
+        const load = useCallback(async ({ force = false } = {}) => {
+          const id = target.current
+          if (typeof id !== 'string' || id === '') return
+          const seq = ++sequence.current
+          try {
+            const value = await call('usage/state', { sessionId: id, force })
+            if (!alive.current || sequence.current !== seq || target.current !== id) return
+            setSnapshot({ id, data: value, error: null })
+          } catch (failure) {
+            if (!alive.current || sequence.current !== seq || target.current !== id) return
+            const message = failure instanceof Error ? failure.message : String(failure)
+            setSnapshot(current => current !== null && current.id === id
+              ? { ...current, error: message }
+              : { id, data: null, error: message })
+          }
+        }, [])
+
+        useEffect(() => {
+          alive.current = true
+          return () => { alive.current = false }
+        }, [])
+
+        useEffect(() => {
+          // A new session view starts a fresh answer: earlier in-flight replies are dropped.
+          sequence.current += 1
+          if (!visible || typeof sessionId !== 'string' || sessionId === '') return undefined
+          load({ force: true })
+          const timer = setInterval(() => {
+            if (document.visibilityState === 'visible') load()
+          }, POLL_MS)
+          const onFocus = () => load()
+          window.addEventListener('focus', onFocus)
+          return () => {
+            clearInterval(timer)
+            window.removeEventListener('focus', onFocus)
+          }
+        }, [visible, sessionId, load])
+
+        const reload = useCallback(() => load({ force: true }), [load])
+        const current = snapshot !== null && snapshot.id === sessionId ? snapshot : null
+        return { data: current === null ? null : current.data, error: current === null ? null : current.error, reload }
+      }
+
+      /** One expandable tool or skill block with description, call-share bar, metadata and detail drawer. */
+      function ItemCard({ item, section, totalCalls, maxCalls, open, onToggle, t, onOpen }) {
+        const isTools = section === 'tools'
+        const kind = isTools ? toolKindOf(item) : skillKindOf(item)
+        const tone = isTools ? TOOL_TONE[kind] : SKILL_TONE[kind]
+        const pct = totalCalls > 0 ? Math.max(1, Math.round((item.calls / totalCalls) * 100)) : 0
+        const barWidth = maxCalls > 0 ? Math.max(6, Math.round((item.calls / maxCalls) * 100)) : 0
+        const groups = Array.isArray(item.groups) ? item.groups : []
+        const status = isTools
+          ? (item.restricted === true ? { label: t('card.restricted'), tone: 'warn' }
+            : item.gone === true ? { label: t('card.outOfContext'), tone: 'warn' }
+              : item.unknown === true ? { label: t('card.status.unknown'), tone: 'neutral' }
+                : { label: t('card.status.available'), tone: 'ok', quiet: true })
+          : (item.hidden === true ? { label: t('card.hiddenNow'), tone: 'warn' }
+            : item.gone === true ? { label: t('card.notInCatalog'), tone: 'warn' }
+              : item.unknown === true ? { label: t('card.status.unknown'), tone: 'neutral' }
+                : { label: t('card.status.listed'), tone: 'ok', quiet: true })
+        const hasKind = typeof item.kind === 'string' && item.kind !== ''
+        const kindLabel = hasKind ? t(`kind.${item.kind}`) : null
+        const originName = originLabel(item.origin, t)
+        const sourceText = originName !== '' && originName !== kindLabel ? originName : null
+        const tokens = typeof item.tokens === 'number' && item.tokens > 0 ? item.tokens : null
+        const desc = typeof item.description === 'string' && item.description.trim() !== '' ? item.description.trim() : ''
+        const sectionName = t(`section.${section}`)
+        const spokenParts = [kindLabel, sourceText, status.quiet ? null : status.label].filter(Boolean)
+        const metaText = spokenParts.length === 0 ? '' : ', ' + spokenParts.join(', ')
+        const ariaLabel = t('card.row.aria', { name: item.name, count: item.calls, meta: metaText })
+        const countTitle = t(isTools
+          ? (item.calls === 1 ? 'card.calls.one' : 'card.calls.other')
+          : (item.calls === 1 ? 'card.loads.one' : 'card.loads.other'), { count: item.calls })
+        const shownGroups = groups.slice(0, 2)
+        const extraGroups = groups.length - shownGroups.length
+        const sourceDisplay = [kindLabel, sourceText].filter(Boolean).join(' · ')
+
+        return h('li', { className: `${P}-card`, 'data-tone': tone, 'data-open': open ? 'true' : undefined },
+          h('button', {
+            type: 'button',
+            className: `${P}-card-main`,
+            'aria-expanded': open ? 'true' : 'false',
+            'aria-label': ariaLabel,
+            onClick: onToggle,
+          },
+            h('span', { className: `${P}-card-heading` },
+              h('span', { className: `${P}-card-name`, 'data-mono': isTools ? 'true' : undefined }, item.name),
+              h('span', { className: `${P}-card-right` },
+                h('span', { className: `${P}-count-pill`, title: countTitle }, `×${item.calls}`),
+                h('span', { className: `${P}-card-chevron`, 'aria-hidden': true }, h(Icon, { size: 12, d: ICON.chevron })))),
+            open || desc === '' ? null : h('span', { className: `${P}-card-desc` }, desc),
+            h('span', { className: `${P}-bar`, 'aria-hidden': true }, h('span', { style: { width: `${barWidth}%` } })),
+            h('span', { className: `${P}-card-foot` },
+              h('span', { className: `${P}-card-chips` },
+                kindLabel === null ? null : h('span', { className: `${P}-origin-badge` }, kindLabel),
+                isTools && sourceText !== null ? h('span', { className: `${P}-chip` }, sourceText) : null,
+                !isTools ? shownGroups.map(group => h('span', { key: group, className: `${P}-chip` }, group)) : null,
+                !isTools && extraGroups > 0 ? h('span', { className: `${P}-chip` }, `+${extraGroups}`) : null,
+                status.quiet ? null : h('span', { className: `${P}-chip`, 'data-tone': status.tone }, status.label)),
+              h('span', { className: `${P}-card-stats` },
+                isTools && totalCalls > 0 ? h('span', { className: `${P}-stat-pct` }, `${pct}%`) : null,
+                isTools && totalCalls > 0 && tokens !== null ? h('span', { className: `${P}-stat-sep`, 'aria-hidden': true }, '·') : null,
+                tokens === null ? null : h('span', { className: `${P}-stat-tok` }, t('card.tokens.short', { tokens: formatTokens(tokens) }))))),
+          open ? h('div', { className: `${P}-card-open` },
+            h('p', { className: `${P}-card-deck`, 'data-muted': desc === '' ? 'true' : undefined }, desc === '' ? t('card.noDescription') : desc),
+            h('dl', { className: `${P}-kv` },
+              sourceDisplay === '' ? null : h('div', { className: `${P}-kv-row` },
+                h('dt', null, t('card.detail.source')),
+                h('dd', null, sourceDisplay)),
+              h('div', { className: `${P}-kv-row` },
+                h('dt', null, t('card.detail.usage')),
+                h('dd', null, t(isTools ? 'card.share.calls' : 'card.share.loads', { calls: item.calls, pct, total: totalCalls }))),
+              tokens === null ? null : h('div', { className: `${P}-kv-row` },
+                h('dt', null, t('card.detail.cost')),
+                h('dd', null, t(isTools ? 'card.tokens.req' : 'card.tokens.catalog', { tokens: formatTokens(tokens) }))),
+              isTools && typeof item.layer === 'string' && item.layer !== '' ? h('div', { className: `${P}-kv-row` },
+                h('dt', null, t('card.detail.layer')),
+                h('dd', null, t(`card.layer.${item.layer}`))) : null,
+              !isTools && groups.length > 0 ? h('div', { className: `${P}-kv-row` },
+                h('dt', null, t('card.detail.groups')),
+                h('dd', null, groups.join(' · '))) : null,
+              h('div', { className: `${P}-kv-row` },
+                h('dt', null, t('card.detail.status')),
+                h('dd', { 'data-tone': status.tone }, status.label))),
+            h('div', { className: `${P}-card-actions` },
+              h('button', {
+                type: 'button',
+                className: `${P}-button ${P}-open-btn`,
+                'data-size': 'small',
+                onClick: onOpen,
+              }, t('card.open.section', { section: sectionName }), h(Icon, { size: 12, d: ICON.arrow })))) : null)
+      }
+
+      function makeCard(ctx, bound) {
+        const openPage = pageOpener(ctx)
+        return function ContextCard({ sessionId, visible }) {
+          const t = bound
+          const usage = useUsage(sessionId, visible !== false)
+          const [view, setViewState] = useState(() => readStored(VIEW_KEY) === 'skills' ? 'skills' : 'tools')
+          const [spinning, setSpinning] = useState(false)
+          const [query, setQuery] = useState('')
+          const [openName, setOpenName] = useState(null)
+          const [hiddenTools, toggleToolKind] = useHidden(HIDDEN_TOOLS_KEY, TOOL_KINDS, [])
+          const [hiddenSkills, toggleSkillKind] = useHidden(HIDDEN_SKILLS_KEY, SKILL_KINDS, [])
+          const spinTimer = useRef(null)
+          const cardAlive = useRef(true)
+          const setView = useCallback(next => {
+            setViewState(next)
+            setQuery('')
+            setOpenName(null)
+            writeStored(VIEW_KEY, next)
+          }, [])
+
+          useEffect(() => {
+            setQuery('')
+            setOpenName(null)
+          }, [sessionId])
+
+          useEffect(() => {
+            cardAlive.current = true
+            return () => {
+              cardAlive.current = false
+              if (spinTimer.current !== null) {
+                clearTimeout(spinTimer.current)
+                spinTimer.current = null
+              }
+            }
+          }, [])
+
+          if (typeof sessionId !== 'string' || sessionId === '') {
+            return h('div', { className: `${P}-root` },
+              h('div', { className: `${P}-empty` }, TabGlyph(28), h('p', { className: `${P}-empty-title` }, t('card.noSession'))))
+          }
+
+          const data = usage.data
+          const tools = data?.tools ?? null
+          const skills = data?.skills ?? null
+          const contextTools = data?.context?.tools ?? null
+          const contextSkills = data?.context?.skills ?? null
+          const available = contextTools === null ? null : contextTools.available
+          const listed = contextSkills === null ? null : contextSkills.listed
+          const isTools = view === 'tools'
+          const activeTotal = isTools ? available : listed
+          const activeTokens = isTools ? (contextTools?.tokens ?? 0) : (contextSkills?.tokens ?? 0)
+          const activeBucket = data === null ? null : (isTools ? tools : skills)
+          const items = activeBucket === null ? [] : activeBucket.used
+          const totalCalls = activeBucket === null ? 0 : activeBucket.calls
+          const maxCalls = items.reduce((top, item) => Math.max(top, item.calls), 0)
+
+          // Per-origin counts for the interactive filter tiles.
+          const kindStats = {}
+          for (const item of items) {
+            const kind = isTools ? toolKindOf(item) : skillKindOf(item)
+            const bucket = kindStats[kind] ?? (kindStats[kind] = { count: 0, calls: 0 })
+            bucket.count += 1
+            bucket.calls += item.calls
+          }
+
+          const toolTileKinds = kindStats.other?.count > 0 ? TOOL_KINDS : ['builtin', 'plugin', 'mcp']
+          const skillTileKinds = SKILL_KINDS.filter(kind => (kindStats[kind]?.count ?? 0) > 0)
+          const activeTiles = data === null || items.length === 0
+            ? []
+            : isTools
+              ? toolTileKinds
+              : (skillTileKinds.length >= 2 ? skillTileKinds : [])
+          const hiddenSet = isTools ? hiddenTools : hiddenSkills
+          const toggleKind = isTools ? toggleToolKind : toggleSkillKind
+
+          const kindFiltered = activeTiles.length === 0
+            ? items
+            : items.filter(item => !hiddenSet.has(isTools ? toolKindOf(item) : skillKindOf(item)))
+          const shown = kindFiltered.filter(item => matchesQuery(item, query, t))
+          const shownCalls = shown.reduce((sum, item) => sum + item.calls, 0)
+          const hiddenCount = items.length - kindFiltered.length
+          const coveragePct = activeTotal !== null && activeTotal > 0
+            ? Math.min(100, Math.round((activeBucket?.distinct ?? 0) / activeTotal * 100))
+            : 0
+
+          const summaryText = data === null
+            ? null
+            : isTools
+              ? available === null
+                ? t(tools.distinct === 1 ? 'card.tools.summaryAlone.one' : 'card.tools.summaryAlone.other', { used: tools.distinct })
+                : t('card.tools.summary', { used: tools.distinct, total: available })
+              : listed === null
+                ? t(skills.distinct === 1 ? 'card.skills.summaryAlone.one' : 'card.skills.summaryAlone.other', { used: skills.distinct })
+                : t('card.skills.summary', { used: skills.distinct, total: listed })
+          const summaryTitle = data === null
+            ? undefined
+            : isTools
+              ? (available === null ? undefined : t('card.tools.summaryTitle', { used: tools.distinct, total: available }))
+              : (listed === null ? undefined : t('card.skills.summaryTitle', { used: skills.distinct, total: listed }))
+
+          const openSection = () => openPage(view)
+          const refresh = () => {
+            setSpinning(true)
+            usage.reload().finally(() => {
+              if (!cardAlive.current) return
+              if (spinTimer.current !== null) clearTimeout(spinTimer.current)
+              spinTimer.current = setTimeout(() => {
+                spinTimer.current = null
+                setSpinning(false)
+              }, 400)
+            })
+          }
+
+          const onHeaderKeyDown = event => {
+            if (event.target?.getAttribute?.('role') !== 'tab') return
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+            event.preventDefault()
+            setView(isTools ? 'skills' : 'tools')
+          }
+
+          const sectionStats = data === null ? '' : [
+            t(isTools ? (totalCalls === 1 ? 'card.calls.one' : 'card.calls.other') : (totalCalls === 1 ? 'card.loads.one' : 'card.loads.other'), { count: totalCalls }),
+            activeTokens > 0 ? t('card.tokens.short', { tokens: formatTokens(activeTokens) }) : null,
+          ].filter(Boolean).join(' · ')
+
+          let body
+          if (data === null) {
+            body = usage.error === null
+              ? h('div', { className: `${P}-skeleton`, role: 'status', 'aria-label': t('card.loading') }, [0, 1, 2].map(index => h('span', { key: index })))
+              : h('div', { className: `${P}-empty`, role: 'alert' },
+                h('p', { className: `${P}-empty-title` }, t('card.error.title')),
+                h('p', { className: `${P}-empty-hint` }, t('card.error.load', { message: usage.error })))
+          } else if (items.length === 0) {
+            body = h('div', { className: `${P}-empty` },
+              TabGlyph(28),
+              h('p', { className: `${P}-empty-title` }, t(`card.${view}.emptyTitle`)),
+              h('p', { className: `${P}-empty-hint` }, t(`card.${view}.emptyHint`)))
+          } else {
+            const listContent = kindFiltered.length === 0
+              ? h('p', { className: `${P}-blank` }, t('card.filter.allHidden'))
+              : shown.length === 0
+                ? h('p', { className: `${P}-blank` }, t('card.search.none', { query }))
+                : h('ul', { className: `${P}-list` },
+                  shown.map(item => h(ItemCard, {
+                    key: item.name,
+                    item,
+                    section: view,
+                    totalCalls,
+                    maxCalls,
+                    open: openName === item.name,
+                    onToggle: () => setOpenName(current => current === item.name ? null : item.name),
+                    t,
+                    onOpen: openSection,
+                  })))
+            body = h('div', { className: `${P}-scroll` },
+              h('div', { className: `${P}-list-wrap` },
+                items.length > 5 || query !== '' ? h('label', { className: `${P}-search` },
+                  h(Icon, { size: 13, d: ICON.search }),
+                  h('input', {
+                    value: query,
+                    placeholder: t(`card.search.${view}`),
+                    'aria-label': t(`card.search.${view}`),
+                    onChange: event => setQuery(event.target.value),
+                    onKeyDown: event => { if (event.key === 'Escape') setQuery('') },
+                  })) : null,
+                h('section', { className: `${P}-section`, 'data-tone': isTools ? 'accent' : 'ok' },
+                  h('header', { className: `${P}-section-head` },
+                    h('span', { className: `${P}-section-mark`, 'aria-hidden': true }, h(Icon, { size: 13, d: isTools ? ICON.tool : ICON.skills })),
+                    h('span', { className: `${P}-eyebrow` }, t(`card.${view}.title`)),
+                    h('span', { className: `${P}-section-count`, title: summaryTitle }, sectionStats)),
+                  activeTotal !== null && activeTotal > 0
+                    ? h('div', { className: `${P}-meter`, 'aria-hidden': true }, h('span', { style: { width: `${coveragePct}%` } }))
+                    : null,
+                  listContent)))
+          }
+
+          const groups = contextSkills?.groups ?? []
+          const hiddenNote = hiddenCount > 0 ? t('card.filter.hiddenCount', { count: hiddenCount }) : null
+          const foot = data === null
+            ? t('card.foot.note')
+            : !isTools && contextSkills !== null
+              ? [
+                contextSkills.preset === 'all'
+                  ? t('card.foot.groupsAll')
+                  : groups.length === 0
+                    ? t('card.foot.groupsNone')
+                    : t('card.foot.groups', { groups: groups.join(' + ') }),
+                hiddenNote,
+              ].filter(Boolean).join(' · ')
+              : items.length === 0
+                ? t('card.foot.note')
+                : [
+                  t(shown.length === 1
+                    ? (isTools ? 'card.foot.toolsOne' : 'card.foot.skillsOne')
+                    : (isTools ? 'card.foot.toolsOther' : 'card.foot.skillsOther'), { shown: shown.length, calls: shownCalls }),
+                  hiddenNote,
+                ].filter(Boolean).join(' · ')
+
+          return h('div', { className: `${P}-root` },
+            h('div', { className: `${P}-header`, onKeyDown: onHeaderKeyDown },
+              h(ViewTabs, {
+                label: t('card.view.label'),
+                value: view,
+                onChange: setView,
+                views: [
+                  { key: 'tools', label: t('card.view.tools'), badge: data === null ? null : String(tools.distinct) },
+                  { key: 'skills', label: t('card.view.skills'), badge: data === null ? null : String(skills.distinct) },
+                ],
+              }),
+              h('span', { className: `${P}-summary`, title: summaryTitle },
+                summaryText === null ? null : h('span', { className: `${P}-summary-main` }, summaryText),
+                data !== null && activeTokens > 0 ? h('span', { className: `${P}-summary-sep`, 'aria-hidden': true }, '·') : null,
+                data !== null && activeTokens > 0 ? h('span', { className: `${P}-summary-tok` }, t('card.tokens.short', { tokens: formatTokens(activeTokens) })) : null),
+              h('button', {
+                type: 'button',
+                className: `${P}-icon-button`,
+                title: t('card.refresh'),
+                'aria-label': t('card.refresh'),
+                'aria-busy': spinning ? 'true' : undefined,
+                'data-spin': spinning ? 'true' : undefined,
+                onClick: refresh,
+              }, h(Icon, { size: 14, d: ICON.refresh }))),
+            usage.error !== null && data !== null
+              ? h('div', { className: `${P}-banner`, 'data-tone': 'danger', role: 'alert' }, h('span', null, t('card.error.load', { message: usage.error })))
+              : null,
+            activeTiles.length === 0
+              ? null
+              : h('div', { className: `${P}-tiles`, role: 'group', 'aria-label': t('card.filter.label') },
+                activeTiles.map(kind => {
+                  const stat = kindStats[kind] ?? { count: 0, calls: 0 }
+                  const isOff = hiddenSet.has(kind)
+                  const label = t(`kind.${kind}`)
+                  const hint = t(isTools ? 'card.filter.hint' : 'card.filter.skillsHint', { count: stat.count, calls: stat.calls })
+                  return h(Tile, {
+                    key: kind,
+                    tone: isTools ? TOOL_TONE[kind] : SKILL_TONE[kind],
+                    icon: h(Icon, { size: 12, d: ICON[kind] ?? ICON.other }),
+                    count: stat.count,
+                    label,
+                    title: `${label} — ${hint} · ${t(isOff ? 'card.filter.show' : 'card.filter.hide')}`,
+                    shown: !isOff,
+                    onToggle: () => toggleKind(kind),
+                  })
+                })),
+            h('div', { className: `${P}-body`, 'data-pinned': data !== null && items.length > 0 ? 'true' : undefined }, body),
+            h('div', { className: `${P}-foot` },
+              h('span', { className: `${P}-foot-text`, title: !isTools && groups.length > 0 ? groups.join(' + ') : undefined }, foot),
+              h('button', {
+                type: 'button',
+                className: `${P}-link`,
+                title: t('card.open.section', { section: t(`section.${view}`) }),
+                'aria-label': t('card.open.section', { section: t(`section.${view}`) }),
+                onClick: openSection,
+              }, t('card.open'), h(Icon, { size: 12, d: ICON.arrow }))))
+        }
+      }
+
+      const OWN_CSS = `
+/* Identity hue and semantic origin palette — light and dark tuned for >=4.5:1 contrast. */
+.${P}-root,.${P}-tab-glyph{--${P}-brand:#3d6fbf;--${P}-ease:cubic-bezier(.22,1,.36,1);--${P}-builtin:#2867bc;--${P}-plugin:#7950ad;--${P}-mcp:#087968;--${P}-other:#64748b}
+[data-ds-dark-theme] :is(.${P}-root,.${P}-tab-glyph){--${P}-brand:#93bdf2;--${P}-builtin:#8cbcff;--${P}-plugin:#c8a6ff;--${P}-mcp:#6edbc3;--${P}-other:#94a3b8}
+.${P}-tab-glyph{display:inline-flex;align-items:center;justify-content:center;color:var(--${P}-brand)}
+.${P}-root :is(.${P}-section,.${P}-card,.${P}-tile)[data-tone="accent"]{--${P}-tone:var(--${P}-builtin)}
+.${P}-root :is(.${P}-section,.${P}-card,.${P}-tile)[data-tone="done"]{--${P}-tone:var(--${P}-plugin)}
+.${P}-root :is(.${P}-section,.${P}-card,.${P}-tile)[data-tone="ok"]{--${P}-tone:var(--${P}-mcp)}
+.${P}-root :is(.${P}-section,.${P}-card,.${P}-tile)[data-tone="neutral"]{--${P}-tone:var(--${P}-other)}
+.${P}-root :is(.${P}-section,.${P}-card,.${P}-tile)[data-tone]{--${P}-tone-ink:color-mix(in srgb,var(--${P}-tone) 76%,var(--${P}-ink))}
+
+/* Header summary: brand-tinted coverage ratio + quiet token footprint. */
+.${P}-summary{display:flex;align-items:baseline;justify-content:flex-end;gap:5px;min-width:0;overflow:hidden;font-variant-numeric:tabular-nums}
+.${P}-summary-main{color:var(--${P}-ink-2);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.${P}-summary-sep,.${P}-summary-tok{flex:none;color:var(--${P}-ink-3);white-space:nowrap}
+@container ${P}-box (max-width:340px){.${P}-summary-sep,.${P}-summary-tok{display:none}}
+
+/* Filter tiles: match Memory & Sessions tactile feel with crisp press scale. */
+.${P}-root .${P}-tile{transition:background-color 150ms var(--${P}-ease),border-color 150ms var(--${P}-ease),transform 140ms var(--${P}-ease),opacity 150ms var(--${P}-ease)}
+.${P}-root .${P}-tile:not([data-off="true"]){background:var(--${P}-surface);border-color:var(--${P}-l2)}
+@media (hover:hover) and (pointer:fine){
+  .${P}-root .${P}-tile:not([data-off="true"]):hover{background:color-mix(in srgb,var(--${P}-tone) 8%,var(--${P}-base));border-color:color-mix(in srgb,var(--${P}-tone) 34%,var(--${P}-l2))}
+}
+.${P}-root .${P}-tile:active,.${P}-icon-button:active,.${P}-open-btn:active,.${P}-link:active{transform:scale(0.97)}
+
+/* Search bar & section header + 3px coverage meter (aligned with Memory side card). */
+.${P}-list-wrap{padding:14px var(--${P}-gutter) 16px}
+.${P}-search{display:flex;align-items:center;gap:8px;height:34px;margin-bottom:14px;padding:0 10px;border:1px solid var(--${P}-l2);border-radius:var(--${P}-control-radius,8px);background:var(--${P}-layer);color:var(--${P}-ink-2);transition:border-color 150ms var(--${P}-ease),box-shadow 150ms var(--${P}-ease)}
+.${P}-search:focus-within{border-color:var(--${P}-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--${P}-accent) 12%,transparent)}
+.${P}-search input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:transparent;color:var(--${P}-ink);font:400 13px/20px var(--${P}-family)}
+.${P}-search input::placeholder{color:var(--${P}-ink-3);opacity:1}
+.${P}-section-head{display:flex;align-items:center;gap:8px;min-height:28px}
+.${P}-section-head .${P}-eyebrow{color:var(--${P}-ink);font-size:13px;font-weight:650}
+.${P}-section-mark{display:inline-flex;padding:4px;border-radius:6px;background:color-mix(in srgb,var(--${P}-tone) 15%,transparent);color:var(--${P}-tone-ink)}
+.${P}-section-count{margin-left:auto;font:var(--${P}-font-meta);font-variant-numeric:tabular-nums;color:var(--${P}-tone-ink);white-space:nowrap}
+.${P}-meter{height:3px;margin:6px 0 10px;border-radius:2px;background:var(--${P}-l1);overflow:hidden}
+.${P}-meter span{display:block;height:100%;border-radius:2px;background:color-mix(in srgb,var(--${P}-tone) 88%,transparent);transition:width 240ms var(--${P}-ease)}
+.${P}-blank{margin:12px 2px;font:var(--${P}-font-small);color:var(--${P}-ink-2)}
+
+/* Rich expandable item cards (Memory NoteCard elevation & typographic rhythm). */
+.${P}-list{list-style:none;margin:0;padding:0;border:1px solid var(--${P}-l2);border-radius:var(--${P}-radius);background:var(--${P}-layer);box-shadow:var(--${P}-panel-shadow);overflow:hidden}
+.${P}-list>li+li{border-top:1px solid var(--${P}-l1)}
+.${P}-card{position:relative;transition:background-color 150ms var(--${P}-ease)}
+.${P}-card[data-open="true"]{background:color-mix(in srgb,var(--${P}-tone) 4%,var(--${P}-layer))}
+.${P}-card-main{display:flex;flex-direction:column;gap:6px;width:100%;padding:12px 13px;border:0;background:transparent;text-align:left;color:var(--${P}-ink);cursor:pointer;transition:background-color var(--${P}-feedback) ease}
+@media (hover:hover) and (pointer:fine){
+  .${P}-card-main:hover{background:color-mix(in srgb,var(--${P}-tone) 5%,transparent)}
+  .${P}-card-main:hover .${P}-card-chevron{color:var(--${P}-tone-ink)}
+}
+.${P}-card-main:active{background:color-mix(in srgb,var(--${P}-tone) 9%,transparent)}
+.${P}-card-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;width:100%}
+.${P}-card-name{min-width:0;font:650 13.5px/20px var(--${P}-family);color:var(--${P}-ink);overflow-wrap:anywhere}
+.${P}-card-name[data-mono="true"]{font-family:var(--${P}-mono);font-size:12.5px;font-weight:600;line-height:19px}
+.${P}-card-right{flex:none;display:inline-flex;align-items:center;gap:6px}
+.${P}-count-pill{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;background:color-mix(in srgb,var(--${P}-tone) 11%,transparent);color:var(--${P}-tone-ink);font:600 12px/18px var(--${P}-mono);font-variant-numeric:tabular-nums}
+.${P}-card-chevron{flex:none;display:inline-flex;color:var(--${P}-ink-3);transition:transform 165ms var(--${P}-ease),color 140ms var(--${P}-ease)}
+.${P}-card[data-open="true"] .${P}-card-chevron{transform:rotate(180deg);color:var(--${P}-tone-ink)}
+.${P}-card-desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font:400 12.5px/19px var(--${P}-family);color:var(--${P}-ink-2)}
+.${P}-bar{display:block;width:100%;height:2.5px;border-radius:2px;background:color-mix(in srgb,var(--${P}-ink) 6%,transparent);overflow:hidden}
+.${P}-bar>span{display:block;height:100%;border-radius:2px;background:color-mix(in srgb,var(--${P}-tone) 70%,transparent);transition:width 240ms var(--${P}-ease)}
+.${P}-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;width:100%}
+.${P}-card-chips{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
+.${P}-origin-badge{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:5px;background:color-mix(in srgb,var(--${P}-tone) 11%,transparent);color:var(--${P}-tone-ink);font:600 11px/18px var(--${P}-family);white-space:nowrap}
+.${P}-card-chips .${P}-chip{height:20px;padding:0 6px;font-size:11px;line-height:18px;border-radius:5px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.${P}-card-stats{flex:none;display:inline-flex;align-items:center;gap:4px;font:var(--${P}-font-meta);font-size:11px;font-variant-numeric:tabular-nums;color:var(--${P}-ink-3);white-space:nowrap}
+.${P}-stat-pct{font-weight:600;color:var(--${P}-ink-2)}
+
+/* Expanded detail drawer. */
+.${P}-card-open{margin:0 13px;padding:10px 0 13px;border-top:1px solid var(--${P}-l1)}
+.${P}-card:not(:has(> .${P}-card-main:focus-visible)) > .${P}-card-open{animation:${P}-rise 170ms var(--${P}-ease-out) backwards}
+.${P}-card-main:focus-visible .${P}-card-chevron{transition:none}
+.${P}-card-deck{margin:0 0 10px;font:400 12.5px/19px var(--${P}-family);color:var(--${P}-ink-2);overflow-wrap:anywhere}
+.${P}-card-deck[data-muted="true"]{font-style:italic;color:var(--${P}-ink-3)}
+.${P}-kv{display:grid;gap:5px;margin:0;padding:8px 10px;border-radius:var(--${P}-control-radius,8px);background:var(--${P}-base);border:1px solid var(--${P}-l1)}
+.${P}-kv-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0;font:var(--${P}-font-meta)}
+.${P}-kv-row dt{flex:none;color:var(--${P}-ink-3)}
+.${P}-kv-row dd{margin:0;min-width:0;text-align:right;color:var(--${P}-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.${P}-kv-row dd[data-tone="ok"]{color:color-mix(in srgb,var(--${P}-ok) 80%,var(--${P}-ink));font-weight:500}
+.${P}-kv-row dd[data-tone="warn"]{color:var(--${P}-warn);font-weight:600}
+.${P}-card-actions{display:flex;justify-content:flex-end;margin-top:10px}
+.${P}-open-btn{display:inline-flex;align-items:center;gap:5px;min-height:30px;border-radius:var(--${P}-control-radius,8px);transition:background-color 150ms var(--${P}-ease),border-color 150ms var(--${P}-ease),transform 140ms var(--${P}-ease)}
+
+/* Footer link. */
+.${P}-link{flex:none;display:inline-flex;align-items:center;gap:4px;padding:0;border:0;background:transparent;color:var(--${P}-accent);font:var(--${P}-font-meta);font-weight:600;white-space:nowrap;cursor:pointer;border-radius:4px;transition:color 140ms var(--${P}-ease),transform 140ms var(--${P}-ease)}
+@media (hover:hover) and (pointer:fine){
+  .${P}-link:hover{color:var(--${P}-selected-ink)}
+}
+`
+
+      const CSS = `${kitCss(KIT_CSS)}${OWN_CSS}`
+      return { makeCard, TabGlyph, CSS, TAB_ID }
+    })()
+
     // ---- registration ---------------------------------------------------------------
 
     return {
@@ -2971,9 +3941,17 @@ window.__ModuleLoader__.load({
           document.head.appendChild(tag)
           return () => { tag.remove() }
         }, 'context-panel: styles')
+        ctx.effect(() => {
+          const tag = document.createElement('style')
+          tag.dataset.contextPanelCard = ''
+          tag.textContent = contextCard.CSS
+          document.head.appendChild(tag)
+          return () => { tag.remove() }
+        }, 'context-panel: card styles')
         const t = ctx.locale.bind(NS)
         const Page = makePage(t)
         const ComposerSkills = makeComposerChip(ctx, t)
+        const ContextCard = contextCard.makeCard(ctx, t)
 
         ctx.slots.inject('conversation.input.left', () => ctx.slots.register({
           name: 'conversation.input.left',
@@ -2987,6 +3965,61 @@ window.__ModuleLoader__.load({
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
           name: 'sidebar.panellist', id: PANEL_ID, order: 30, label: () => t('title'), locale: NS,
         }, props => h('span', { className: 'dcp-sidebar-icon' }, h(PanelIcon, { size: typeof props?.size === 'number' ? props.size : undefined }))))
+
+        // The Context side card: a tab beside Files, Tasks and Side chat (or in DSH's
+        // own right sidebar without Better Sidebar), like the Memory and Sessions cards.
+        const CARD_TAB_ID = contextCard.TAB_ID
+        const descriptor = {
+          id: CARD_TAB_ID,
+          title: () => t('card.title'),
+          description: () => t('card.description'),
+          icon: contextCard.TabGlyph,
+          order: 37,
+          single: true,
+        }
+        let sideCard = false
+        let dropNative = () => {}
+        ctx.inject(['betterSidebar'], scoped => {
+          sideCard = true
+          // Better Sidebar mirrors its tabs into the native sidebar itself.
+          dropNative()
+          scoped.effect(() => scoped.betterSidebar.registerTab({
+            ...descriptor,
+            component: ({ scope, visible }) => h(ContextCard, { sessionId: scope?.sessionId ?? null, visible }),
+          }), 'context-panel: context side card tab')
+          scoped.effect(() => () => { sideCard = false }, 'context-panel: context side card presence')
+        })
+        // Without Better Sidebar, the same view is a tab of DSH's own right sidebar.
+        // Waiting a moment lets a Better Sidebar that loads later claim the tab first.
+        // DSH's right sidebar reports visibility through the slot-owned tab hook
+        // (`useTabInfo`); `props.visible` is a Better Sidebar prop.
+        function NativeContextCard(props) {
+          const info = props.useTabInfo()
+          return h(ContextCard, { sessionId: typeof props.sessionId === 'string' ? props.sessionId : null, visible: info.tab.visible })
+        }
+        ctx.inject(['sidebarRightTabs'], scoped => {
+          let disposeNative
+          const timer = setTimeout(() => {
+            if (sideCard) return
+            const disposeType = scoped.sidebarRightTabs.register({
+              id: CARD_TAB_ID,
+              kind: CARD_TAB_ID,
+              title: () => t('card.title'),
+              guide: [{ id: CARD_TAB_ID, order: 37, title: () => t('card.title'), description: () => t('card.description'), icon: () => contextCard.TabGlyph(16) }],
+            })
+            const disposeSlot = scoped.slots.inject('sidebar.right.pane.tab', () => scoped.slots.register({ name: 'sidebar.right.pane.tab', key: CARD_TAB_ID, locale: NS }, NativeContextCard))
+            disposeNative = () => {
+              disposeNative = undefined
+              try { disposeType?.() } catch { /* already gone */ }
+              try { disposeSlot?.() } catch { /* already gone */ }
+            }
+            dropNative = () => disposeNative?.()
+          }, 1500)
+          scoped.effect(() => () => {
+            clearTimeout(timer)
+            disposeNative?.()
+          }, 'context-panel: native right tab')
+        })
       },
     }
   },

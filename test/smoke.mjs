@@ -339,6 +339,110 @@ await test('brief describe: the same counts, no skill entries', async () => {
   }
 })
 
+await test('execution host: skill lookups use the selected host and its only-machine policy', async () => {
+  const session = { header: { cwd: '/local/project' } }
+  const agent = { id: 'h', session }
+  const preset = { preset: true }
+  globalThis.__contextPanelTestScope = preset
+  try {
+    const calls = []
+    const skills = {
+      async snapshot(options) { calls.push({ kind: 'snapshot', options }); return { skills: [], complete: true } },
+      async get(name, options) { calls.push({ kind: 'get', name, options }); return undefined },
+    }
+    let ensured = 0
+    const makeCtx = policy => ({
+      skills,
+      logger: { warn() {} },
+      get: name => {
+        if (name === 'workingDirectory') {
+          return {
+            host: value => (value === session ? { id: 'remote-1', cwd: '/srv/app' } : undefined),
+            async ensure() { ensured += 1; return '/local/project' },
+          }
+        }
+        return name === 'execHostPolicy' ? policy : undefined
+      },
+    })
+    const options = { readSkillsets: () => [], stateOf: () => undefined, maskingAvailable: true }
+
+    // execHostPolicy.canSwitchHosts(session) decides only-machine.
+    const runtime04 = new SkillsRuntime(makeCtx({ canSwitchHosts: value => value !== session }), options)
+    const described = await runtime04.describe(agent, undefined, { sources: true })
+    assert.equal(ensured, 0, 'a host Session is not validated against the local disk')
+    assert.equal(calls.length, 2, 'preset layer, then global layer')
+    for (const call of calls) {
+      assert.equal(call.options.cwd, '/srv/app')
+      assert.equal(call.options.host, 'remote-1')
+      assert.equal(call.options.hostIsOnlyMachine, true)
+    }
+    assert.equal(calls[0].options.scope, preset)
+    assert.equal(calls[1].options.scope, undefined, 'the global view stays global')
+    assert.equal(described.cwd, '/srv/app')
+    calls.length = 0
+    await runtime04.loadSkill(agent, 'bytedance-tce')
+    assert.equal(calls[0].kind, 'get')
+    assert.equal(calls[0].options.host, 'remote-1')
+    assert.equal(calls[0].options.hostIsOnlyMachine, true)
+    assert.equal(calls[0].options.scope, preset)
+
+    // A model that may switch hosts still names the host, with no only-machine flag.
+    calls.length = 0
+    const runtimeSwitch = new SkillsRuntime(makeCtx({ canSwitchHosts: () => true }), options)
+    await runtimeSwitch.describe(agent)
+    assert.equal(calls[0].options.host, 'remote-1')
+    assert.equal(Object.hasOwn(calls[0].options, 'hostIsOnlyMachine'), false)
+
+    // Without execHostPolicy no host is treated as the agent's only machine.
+    calls.length = 0
+    const noPolicyCtx = {
+      skills,
+      logger: { warn() {} },
+      get: name => name === 'workingDirectory'
+        ? { host: () => ({ id: 'remote-1', cwd: '/srv/app' }) }
+        : undefined,
+    }
+    const noPolicy = new SkillsRuntime(noPolicyCtx, options)
+    await noPolicy.describe(agent)
+    assert.equal(calls[0].options.host, 'remote-1')
+    assert.equal(Object.hasOwn(calls[0].options, 'hostIsOnlyMachine'), false)
+
+    // Mask reads unwrap at the preset layer with the caller's host target intact.
+    let provider
+    const maskCalls = []
+    const maskSkills = {
+      async snapshot(value) { maskCalls.push({ kind: 'snapshot', options: value }); return { skills: [], complete: true } },
+      async get(name, value) { maskCalls.push({ kind: 'get', name, options: value }); return undefined },
+    }
+    const maskAgent = {
+      id: 'masked',
+      session,
+      ctx: { get: name => (name === 'skills' ? { registerProvider(create) { provider = create({}); return () => {} } } : undefined) },
+    }
+    const maskCtx = { skills: maskSkills, logger: { warn() {} }, get: () => undefined }
+    const maskRuntime = new SkillsRuntime(maskCtx, { readSkillsets: () => RAW, stateOf: () => undefined, maskingAvailable: true })
+    const undo = installMask(maskCtx, maskRuntime, maskAgent)
+    const signal = new AbortController().signal
+    const lookup = { cwd: '/srv/app', host: 'remote-1', hostIsOnlyMachine: true, signal }
+    await provider.list(lookup)
+    assert.equal(maskCalls[0].kind, 'snapshot')
+    assert.equal(maskCalls[0].options.cwd, '/srv/app')
+    assert.equal(maskCalls[0].options.host, 'remote-1')
+    assert.equal(maskCalls[0].options.hostIsOnlyMachine, true)
+    assert.equal(maskCalls[0].options.signal, signal)
+    assert.equal(maskCalls[0].options.scope, preset)
+    await provider.get({ locator: 'bytedance-tce' }, lookup)
+    assert.equal(maskCalls[1].kind, 'get')
+    assert.equal(maskCalls[1].name, 'bytedance-tce')
+    assert.equal(maskCalls[1].options.host, 'remote-1')
+    assert.equal(maskCalls[1].options.hostIsOnlyMachine, true)
+    assert.equal(maskCalls[1].options.scope, preset)
+    undo()
+  } finally {
+    delete globalThis.__contextPanelTestScope
+  }
+})
+
 await test('switch routes log one lifecycle pair, not a command', async () => {
   const { registry, agentSkills } = fakeRegistry()
   const session = {
@@ -787,9 +891,18 @@ await test('tools runtime: layers, hidden, sent, MCP servers', async () => {
       getAll: () => [def('run_code')],
       get: name => name === 'run_code' ? def('run_code') : undefined,
     }
-    assert.deepEqual(await runtime.describe(agent), view, 'the PTC root does not replace the tool catalog')
+    const ptcView = await runtime.describe(agent)
+    const ptcByName = new Map(ptcView.tools.map(tool => [tool.name, tool]))
+    assert.equal(ptcView.tools.length, 5, 'PTC bindings stay in the catalog and run_code is included')
+    assert.equal(ptcView.total.count, 5, 'the program entry counts as an available tool')
+    assert.equal(ptcView.sent.count, 3, 'run_code was not in this request header')
+    assert.equal(ptcByName.get('run_code').sent, false)
+    assert.ok(ptcByName.get('run_code').tokens > 5)
+    assert.deepEqual(ptcView.hidden.map(tool => tool.name), ['restricted_one'])
+    for (const tool of view.tools) assert.deepEqual(ptcByName.get(tool.name), tool, 'registered bindings are unchanged')
     assert.deepEqual(runtime.detail(agent, 'read'), detail)
     assert.equal(runtime.detail(agent, 'restricted_one').description, 'restricted_one tool')
+    assert.equal(runtime.detail(agent, 'run_code')?.description, 'run_code tool', 'the PTC program entry can be inspected')
 
     const mcp = await runtime.servers(agent)
     assert.equal(mcp.servers.length, 1)
